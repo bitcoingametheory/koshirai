@@ -12,6 +12,10 @@ A shared caption can have multiple owners. Distinguish an explicit empty owner
 set from an unknown set. Score whole pictures and complete related passages on
 the same held original pages. Record contrary evidence, both reader decisions,
 regressions and whether the check was fresh or a replay.
+Account for each retained region as a passage reference, graphic, or explicit hold.
+Keep supplemental wording tied to its native region. Preserve selected OCR offsets.
+Check table bands against original rule lines and numbered legends at character offsets.
+Record the competing picture assignments before checking the original.
 
 One application lives in kanji_translator/. document_parser.py routes inputs;
 image_regions.py and document_layout.py own structure; readers/ocr owns explicit

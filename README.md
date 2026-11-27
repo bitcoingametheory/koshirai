@@ -16,6 +16,8 @@ A book-level implementation can start with the selected text and positioned regi
 
 Determine the writing mode locally. In a traditional vertical Japanese spread, body text normally starts at the top of the rightmost column on the right leaf, proceeds down, and moves left. English prose normally moves across each line from left to right and down the page. Running heads, figure labels and tables can use a different arrangement. A learned margin proposes a boundary. Check the full scan for clipped strokes and separate marginal text before using the crop.
 
+Account for every retained rectangle. Cite a matching selected passage or keep the supplementary reading with its original coordinates and region identifier. Preserve the recorded text source when an earlier transcription supplies a missing optical reading. For a ruled table, use the retained bands and cells to predict a reading order, then locate the printed rules on the original. For a numbered illustration, trace the marker to the exact characters in its legend. Two captions can share one OCR line. Save ambiguous picture matches and the first missing observation for the checker.
+
 For verification, freeze alternatives before opening an independent reading. Measure section location, line order, whole-subject containment and the complete set of passages that describe each picture separately. Preserve the forecast when evidence is missing. Compare rule changes against the current parser on separate original pages and count earlier correct assignments that broke. A corpus operator supplies the edition-specific evidence, reviewer receipts and qualification history.
 
 ## One end-to-end process
