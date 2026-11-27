@@ -10,6 +10,14 @@ translation and PostgreSQL storage are deployment responsibilities; the `scan`
 command does not automatically perform them. Private books, scans and passages
 stay outside public releases. Public examples retain their rights and attribution.
 
+## Reading a whole edition
+
+A book-level implementation can start with the selected text and positioned regions already available for each scan. The contents, printed folios and repeated headings establish the section. Within that section, the opening of the next entry limits how far a biography or catalogue description can extend. A caption or inscription may refer to one view, several views, or the entry as a whole. Record each relationship with the original page, coordinates and text offsets.
+
+Determine the writing mode locally. In a traditional vertical Japanese spread, body text normally starts at the top of the rightmost column on the right leaf, proceeds down, and moves left. English prose normally moves across each line from left to right and down the page. Running heads, figure labels and tables can use a different arrangement. A learned margin proposes a boundary. Check the full scan for clipped strokes and separate marginal text before using the crop.
+
+For verification, freeze alternatives before opening an independent reading. Measure section location, line order, whole-subject containment and the complete set of passages that describe each picture separately. Preserve the forecast when evidence is missing. Compare rule changes against the current parser on separate original pages and count earlier correct assignments that broke. A corpus operator supplies the edition-specific evidence, reviewer receipts and qualification history.
+
 ## One end-to-end process
 
 ```mermaid

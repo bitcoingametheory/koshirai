@@ -4,6 +4,15 @@ README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
 limits. benchmarks/README.md owns counting, reproducibility and comparisons.
 Use those owners; do not duplicate their workflow or create another parser/queue.
 
+For book-level structure use the Reading a whole edition section in README.md.
+Input order: original and edition identity, selected OCR and rectangles, contents
+and folios, section boundaries, entry and paragraph order, then picture owners.
+Retain each original's coordinates, text offsets, writing mode and reading order.
+A shared caption can have multiple owners. Distinguish an explicit empty owner
+set from an unknown set. Score whole pictures and complete related passages on
+the same held original pages. Record contrary evidence, both reader decisions,
+regressions and whether the check was fresh or a replay.
+
 One application lives in kanji_translator/. document_parser.py routes inputs;
 image_regions.py and document_layout.py own structure; readers/ocr owns explicit
 English, printed Japanese and historical Japanese adapters. comparison_engine
