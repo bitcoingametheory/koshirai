@@ -22,3 +22,6 @@ Runtime boundary: file mode runs independently. Manifest, review and supervisor 
 Column prior: learn-columns TRAINING_PAGES EVIDENCE writes JSON. Apply using parse TARGET --prior PRIOR. Observations carry scan/source/receipt and ordered heads. Measure with verify and column_fields. See README for the schema and missing-field semantics.
 Vertical contents: contents_rows preserves leader-delimited labels and literal folio candidates. Confirm destinations at their target headings.
 Published images: match asset_url to source-hashed document asset_references. Verify citing_scans separately from view-specific prose.
+Outline: python -m book_layout outline TREE or outline INDEX --work KEY. Inspect sections[].origin, basis, start, end_before and parent. Picture counts and reviewed-passage counts have different denominators. No model calls.
+Reviewed picture owners: retain independently recorded rectangles and their passage alternatives, including explicit empty sets. Only exact rectangles inherit a review; a neighboring detection stays unreviewed.
+Contents fallback: on a titled contents page, require two different title/folio pairs, unique later title lines, one shared scan offset and agreement with existing folio observations. sections[].contents records all accepted row witnesses.

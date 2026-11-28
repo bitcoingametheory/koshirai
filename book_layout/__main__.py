@@ -23,6 +23,9 @@ def main(argv=None):
         return supervise_figures(args[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    outline=commands.add_parser('outline',help='Read the headings and coverage from a saved document tree or corpus index')
+    outline.add_argument('file',help='Frozen JSON or gzip tree, or an index.json when using --work')
+    outline.add_argument('--work',help='Work key in the supplied index')
     parse=commands.add_parser('parse',help='Infer the hierarchy of a whole PDF or a set of existing OCR regions')
     parse.add_argument('file',nargs='?',help='PDF or JSON with a pages array')
     parse.add_argument('--manifest',help='Use the selected corpus manifest with --work')
@@ -69,6 +72,10 @@ def main(argv=None):
     prepare.add_argument('--limit', type=int, default=12)
     prepare.add_argument('--seconds', type=float, default=30)
     options = parser.parse_args(args)
+    if options.command=='outline':
+        from .document import read_outline
+        print(json.dumps(read_outline(options.file,options.work),ensure_ascii=False))
+        return 0
     if options.command=='learn-columns':
         from pathlib import Path
         from .document import fit_column_prior,load_pages

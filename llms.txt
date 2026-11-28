@@ -99,3 +99,4 @@ Run appropriate checks, update the existing file-purpose inventory once, and sca
 checkout, index and reachable history before publication. Stop auditing after acceptance.
 
 The portable book_layout suite supports learn-columns, parse --prior and held comparison of vertical register fields. Input and evidence contracts are in [the parser manual](book_layout/README.md).
+Use python -m book_layout outline TREE to inspect the section hierarchy and picture review coverage from a saved parse. A collection index also accepts --work KEY.

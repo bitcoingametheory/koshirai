@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "d1eb0ca9055fbdcdb7b229a68aebf7a1d3879022867df18cdfd968d976762a62"
+      "sha256": "6b5277f73f1501fd694a34e54ca52839daadd5dde4fd8f30e7b7acdd9ddfc138"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,21 +300,21 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "673681882bbc13549b418c3a32aa9790eafd7c80044beb24050460cbb1130f60"
+      "sha256": "0e5d0b63d10aa4c0d1228a9d92f95d67ecf261d9abadd4345f17c8032f907b94"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "008dfd53c8c269e0d2a8cb27e1963d2be4e028c95ca25289fe81155f7c233896"
+      "sha256": "3ad9b2c9ac25360c236f4c2f9b17c3bcb4ccabc37cb72462df2f762c72005220"
     },
     {
       "path": "book_layout/__main__.py",
       "role": "book layout",
       "reason_retained": "Run the source controller or its workstation supervisor.",
       "runtime_required": false,
-      "sha256": "c7f2a7b51050d401801c7bdb3e33778aaa677bcbb240b56d06758cd7118563b9"
+      "sha256": "63566432cc9e2a33e51e696359ee03adc31e0829f723e718402aa9b07e78e4ba"
     },
     {
       "path": "book_layout/agreement.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "65a0866903f35ce40deb76390ff01a02d2e3ccf710915edb6445cd0398fae6de"
+      "sha256": "efc365232d41f486874d4b2fd1cada922e73b8b4224f7fbe5b2d06c5d9c2622f"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -363,7 +363,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "94efa97571a0dd2df0874191ffdac2657d431f6863a010cabdd48a6e1d1e8c2d"
+      "sha256": "3bd7b043c7f013f3d4c0b66bf5075c0624a94d3e09092783109542e2ece85004"
     },
     {
       "path": "book_layout/control.py",
@@ -377,7 +377,7 @@
       "role": "book layout",
       "reason_retained": "Infer a document tree from native lines and regions. Input IDs carry no layout meaning.",
       "runtime_required": false,
-      "sha256": "c74b0e05398af46124628841b0b5a4ab8901bcf63329f118fd5b8a0ad68232c5"
+      "sha256": "35dc57d0d926c77bc7e0e0bef6711d0f7b2362d7830fff07cefaaa942483eeb8"
     },
     {
       "path": "book_layout/forecast.py",
@@ -405,7 +405,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "1cf125efafb865c68111a2c308f94dc3878df041dcafcb0b0c0ad3c308d3438c"
+      "sha256": "55c28177bb4263e263d0047a9e019c6a9d14c0915035f478e05ae730d0a86c57"
     },
     {
       "path": "book_layout/local_review.py",
@@ -916,7 +916,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "908b9fb3cc0877e01d68dda1478f6a46d1d11f9f56fa69f43ec3cc0104968bfd"
+      "sha256": "f7d76b229f011be9469da75465bcbd926516a5afb1762b2d6932bd14480d7920"
     },
     {
       "path": "pyproject.toml",
@@ -958,7 +958,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "b7d18f8afdd076b929819a1e79a15d701804dedaaad7e2d09ab328f05c42905a"
+      "sha256": "13e69cd4cd742d0463c6ba12ad2ca371da7598c6a8807d8ec89f0340f619b87e"
     },
     {
       "path": "tests/test_dictionary_sources.py",

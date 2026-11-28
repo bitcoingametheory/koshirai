@@ -13,7 +13,7 @@ translation and PostgreSQL storage are deployment responsibilities; the `scan`
 command does not automatically perform them. Private books, scans and passages
 stay outside public releases. Public examples retain their rights and attribution.
 
-The parser can learn vertical register spacing on witnessed columns and compare its proposals on another work. The [book layout manual](book_layout/README.md) gives the training schema and paired verification commands.
+The parser can learn vertical register spacing on witnessed columns and compare its proposals on another work. Run `python -m book_layout outline TREE.json` to read the saved chapter hierarchy and see which pictures have reviewed passages. The [book layout manual](book_layout/README.md) gives the training schema and paired verification commands.
 
 ## Reading a whole edition
 

@@ -111,3 +111,56 @@ def test_column_evidence_and_published_asset_links():
     assert literal[i:j].decode()==url and citation['source']==original['source']
     observation=dict(scan=2,region='view',source='photograph',field='citing_scans',status='observed',expected=[1],receipt='independent register')
     assert compare_books(first,second,dict(edition=first['edition'],observations=[observation]))['counts']['gains']==1
+
+
+def test_numbered_heading_and_prose_reference(tmp_path, capsys):
+    import gzip
+    from hashlib import sha256
+
+    texts=['Chapter I', 'Chapter II, as explained above.', 'Chapter III describes the collection.']
+    page=dict(scan=1, source='reference-page', dimensions=[200,170],
+              regions=[dict(id=str(i),kind='line',text=t,bbox=[10,25+30*i,190,40+30*i]) for i,t in enumerate(texts)])
+    tree=infer_book([page])
+    assert [s['title'] for s in tree['sections']]==texts[:1]
+    path=tmp_path/'tree.json.gz'
+    path.write_bytes(gzip.compress(json.dumps(tree).encode()))
+    row=dict(file=path.name,sha256=sha256(path.read_bytes()).hexdigest(),forecast=tree['forecast'],expected=1,title='Reference')
+    index=tmp_path/'index.json'
+    index.write_text(json.dumps(dict(sources={'example':row},collection='test')))
+    assert main(['outline',str(index),'--work','example'])==0
+    outline=json.loads(capsys.readouterr().out)
+    assert outline['sections'][0]['origin']=='inferred'
+    assert outline['sections'][0]['basis']=='numbered opening'
+    assert outline['pages']==outline['declared_pages']==1
+    path.write_bytes(b'changed')
+    with pytest.raises(ValueError,match='checksum'):
+        main(['outline',str(index),'--work','example'])
+
+
+def test_prior_picture_rectangle_remains_addressable():
+    review=dict(original='scan',rect_per_10000=[1000,1000,4000,9000],status='agreed',alternatives=[dict(passages=[])])
+    detector=dict(id='image',kind='image',bbox=[11,10,40,90])
+    page=dict(scan=1,source='scan',dimensions=[100,100],regions=[detector],verified_picture_passages=[review])
+    result=infer_book([page])['pages'][0]
+    links={v['image']:v for v in result['picture_links']}
+    assert links['image']['verified_sets']==[]
+    reviewed,=[r for r in result['regions'] if r.get('basis')=='original rectangle in prior passage review']
+    assert reviewed['bbox']==[10,10,40,90] and links[reviewed['id']]['verified_sets']==[0]
+    detector['bbox']=[10,10,40,90]
+    link,=infer_book([page])['pages'][0]['picture_links']
+    assert link['image']=='image' and link['verified_sets']==[0]
+
+
+def test_two_contents_rows_confirm_an_unprinted_scan_offset():
+    def page(scan,texts):
+        return dict(scan=scan,source=str(scan),dimensions=[450,300],regions=[
+            dict(id=str(i),kind='line',bbox=[25,20+30*i,420,40+30*i],text=t) for i,t in enumerate(texts)])
+    toc=page(1,['Contents','History … … Doe … 15','Exhibitions … … 16'])
+    pages=[toc,page(2,['History']),page(3,['Exhibitions'])]
+    sections=infer_book(pages)['sections']
+    assert [(s['title'],s['contents']) for s in sections]==[('History',[[1,'1',15]]),('Exhibitions',[[1,'2',16]])]
+    toc['regions'][2]['text']='Exhibitions … … 19'
+    assert not infer_book(pages)['sections']
+    toc['regions'][2]['text']='Exhibitions … … 16'
+    pages.append(page(4,['History']))
+    assert not infer_book(pages)['sections']

@@ -29,37 +29,52 @@ def pdf_pages(path):
     with open(path, 'rb') as stream:
         from hashlib import file_digest
         original = file_digest(stream, 'sha256').hexdigest()
-    pages = []
     with pymupdf.open(path) as doc:
-        for scan, page in enumerate(doc, 1):
-            width, height = page.cropbox.width, page.cropbox.height
-            regions = []
-            flags = pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES
-            for block in page.get_text('dict', flags=flags)['blocks']:
-                for index, line in enumerate(block.get('lines', [])):
-                    spans = [s for s in line['spans'] if s['text']]
-                    if not spans:
-                        continue
-                    style = max(spans, key=lambda s: len(s['text'].strip()))
-                    regions.append(dict(id=f"b{block['number']}l{index}", kind='line', bbox=line['bbox'],
-                                        text=''.join(s['text'] for s in spans), size=style['size'],
-                                        font=style['font'], bold=bool(style['flags'] & 16),
-                                        mode='vertical' if line['wmode'] or abs(line['dir'][1])>.8 else 'horizontal',
-                                        block=block['number']))
-            offset=0;native_text=[]
-            for r in regions:
-                r['offsets']=[offset,offset+len(r['text'])]
-                native_text.append(r['text'])
-                offset+=len(r['text'])+1
-            for index, im in enumerate(page.get_image_info()):
-                box = im['bbox']
-                background = (box[2]-box[0])*(box[3]-box[1]) >= .90*width*height
-                regions.append(dict(id=f'image{index}', kind='page_image' if background else 'image', bbox=box))
-            for index, box in enumerate(page.cluster_drawings()):
-                if box.width >= 12 and box.height >= 12:
-                    regions.append(dict(id=f'drawing{index}',kind='graphic',bbox=list(box)))
-            pages.append(dict(scan=scan,source=original,dimensions=[width,height],unit='pt',
-                              rotation=page.rotation,selected_ocr='\n'.join(native_text),regions=regions))
+        return pdf_observations(doc, original)
+
+
+def pdf_region(region):
+    """Keep zero-area PDF paint operations as source evidence without assigning a visible rectangle."""
+    box=region.get('bbox')
+    if box and (box[0]>=box[2] or box[1]>=box[3]):
+        return dict(region,bbox=None,unusable_source_bbox=box)
+    return region
+
+
+def pdf_observations(doc, original, scans=None):
+    """Read selected physical pages of an opened, source-identified PDF."""
+    import pymupdf
+    pages = []
+    for scan in range(1,len(doc)+1) if scans is None else scans:
+        page=doc[scan-1]
+        width, height = page.cropbox.width, page.cropbox.height
+        regions = []
+        flags = pymupdf.TEXTFLAGS_DICT & ~pymupdf.TEXT_PRESERVE_IMAGES
+        for block in page.get_text('dict', flags=flags)['blocks']:
+            for index, line in enumerate(block.get('lines', [])):
+                spans = [s for s in line['spans'] if s['text']]
+                if not spans:
+                    continue
+                style = max(spans, key=lambda s: len(s['text'].strip()))
+                regions.append(dict(id=f"b{block['number']}l{index}", kind='line', bbox=line['bbox'],
+                                    text=''.join(s['text'] for s in spans), size=style['size'],
+                                    font=style['font'], bold=bool(style['flags'] & 16),
+                                    mode='vertical' if line['wmode'] or abs(line['dir'][1])>.8 else 'horizontal',
+                                    block=block['number']))
+        offset=0;native_text=[]
+        for r in regions:
+            r['offsets']=[offset,offset+len(r['text'])]
+            native_text.append(r['text'])
+            offset+=len(r['text'])+1
+        for index, im in enumerate(page.get_image_info()):
+            box = im['bbox']
+            background = (box[2]-box[0])*(box[3]-box[1]) >= .90*width*height
+            regions.append(dict(id=f'image{index}', kind='page_image' if background else 'image', bbox=box))
+        for index, box in enumerate(page.cluster_drawings()):
+            if box.width >= 12 and box.height >= 12:
+                regions.append(dict(id=f'drawing{index}',kind='graphic',bbox=list(box)))
+        pages.append(dict(scan=scan,source=original,dimensions=[width,height],unit='pt',
+                          rotation=page.rotation,selected_ocr='\n'.join(native_text),regions=[pdf_region(r) for r in regions]))
     return pages
 
 
@@ -234,6 +249,7 @@ def _contents(pages,offsets):
     """Read printed contents and confirm the same heading on the indicated physical scan."""
     matches=defaultdict(list)
     positions={p['scan']:p for p in pages}
+    titled=[]
     active=False
     for page in pages:
         lines=page['_lines']
@@ -247,6 +263,8 @@ def _contents(pages,offsets):
                 tail=text[leader.end():].strip()
                 page['contents_rows'].append(dict(region=r['id'],label=text[:leader.start()].strip(),
                                                  folio_literal=tail if re.fullmatch(r'\d{1,4}',tail) else None))
+        if has_title:
+            titled.append(page)
         active=has_title or bool(page.get('contents_rows')) or (active and len(rows)>=2)
         if not active:
             continue
@@ -259,6 +277,39 @@ def _contents(pages,offsets):
                 for r in positions[target]['_lines']:
                     if _key(r['text'])==_key(m[1]):
                         matches[target,r['id']].append([page['scan'],row['id'],int(m[2])])
+    if matches or not titled:
+        return matches
+    # Some contents rows print an author between the title and folio. Two
+    # different titles must independently imply the same scan-to-folio offset.
+    occurrences=defaultdict(list)
+    for page in pages:
+        for line in page['_lines']:
+            if line.get('bbox'):
+                occurrences[_key(line['text'])].append((page['scan'],line['id']))
+    for page in titled:
+        by_offset=defaultdict(list)
+        for line in page['_lines']:
+            if not line.get('bbox'):
+                continue
+            parts=re.split(r'(?:[.・…‥]\s*){2,}',line['text'],maxsplit=1)
+            if len(parts)!=2:
+                continue
+            title=_key(parts[0])
+            folio=re.search(r'(?:^|[.・…‥\s])(\d{1,4})\s*$',parts[1])
+            if len(title)<3 or not folio:
+                continue
+            targets=[pos for pos in occurrences[title] if pos[0]>page['scan']]
+            if len(targets)==1:
+                target=targets[0]
+                printed=int(folio[1])
+                delta=printed-target[0]
+                if not offsets or delta in offsets:
+                    by_offset[delta].append((target,[page['scan'],line['id'],printed],title))
+        consistent=[rows for rows in by_offset.values()
+                    if len({w[2] for _,w,_ in rows})>=2 and len({title for _,_,title in rows})>=2]
+        if len(consistent)==1:
+            for target,witness,_ in consistent[0]:
+                matches[target].append(witness)
     return matches
 
 
@@ -532,6 +583,11 @@ def _infer_book(observations,calibration):
         for r in lines:
             t=r['text'].strip();pos=[scan,r['id']];style=r['_style']
             number=_NUMBERED.match(t)
+            opening=_OPENING.match(t)
+            tail=t[opening.end():].lstrip() if opening else ''
+            # A reference in running prose can start a line with the same printed number.
+            numbered_heading=opening and (not opening[1] or not tail or
+                                          (tail[0]!=',' and not tail[0].islower()))
             folio=t.isdecimal() and len(t)<=4 and scan in offsets.get(int(t)-scan,[]) and '_edge' in r
             furniture=r.get('_edge') in headers and (style,_key(t)) not in interior_display
             refs=list(_figure_refs(r['text']))
@@ -544,7 +600,7 @@ def _infer_book(observations,calibration):
             if witnesses or (not furniture and not caption and not navigation and not cross_reference and len(t)<=130 and not folio):
                 if number and (witnesses or style in style_votes or r['kind'] in ('heading','title')):
                     level=1+number[1].count('.')
-                elif _OPENING.match(t) or witnesses:
+                elif numbered_heading or witnesses:
                     level=levels.get(style[0],1)
                 elif style in style_votes and style[0] in levels:
                     level=levels[style[0]]
@@ -561,7 +617,7 @@ def _infer_book(observations,calibration):
                 while stack and stack[-1]['level']>=level:
                     stack.pop()['end_before']=pos
                 section=dict(start=pos,title=t,level=level,parent=stack[-1]['start'] if stack else None,
-                             basis='printed contents and folio' if witnesses else 'numbered opening' if number or _OPENING.match(t) else 'retained heading region' if style not in style_votes else 'repeated display style',
+                             basis='printed contents and folio' if witnesses else 'numbered opening' if number or numbered_heading else 'retained heading region' if style not in style_votes else 'repeated display style',
                              contents=witnesses,end_before=None)
                 sections.append(section);stack.append(section);entry=None;role='heading'
             elif folio or furniture:
@@ -660,6 +716,22 @@ def _infer_book(observations,calibration):
             if reviewed['original']!=p['source']:
                 raise ValueError('Prior ownership reading belongs to another physical source')
             by_box[tuple(reviewed['rect_per_10000'])].append(index)
+        # A prior passage review identifies its own physical rectangle. Keep a
+        # separate source region when no detector supplied that exact rectangle.
+        if by_box:
+            detected={tuple(round(v*10000/p['dimensions'][i%2]) for i,v in enumerate(image['bbox'])) for image in pictures}
+            ids={r['id'] for r in p['regions']}
+            for box in sorted(by_box.keys()-detected):
+                if len(box)!=4 or not (0<=box[0]<box[2]<=10000 and 0<=box[1]<box[3]<=10000):
+                    raise ValueError('Invalid source rectangle in prior picture review')
+                name='reviewed-picture:'+','.join(map(str,box))
+                while name in ids:
+                    name+='+'
+                ids.add(name)
+                image=dict(id=name,kind='image',bbox=[v*p['dimensions'][i%2]/10000 for i,v in enumerate(box)],
+                           basis='original rectangle in prior passage review')
+                p['regions'].append(image)
+                pictures.append(image)
         p['picture_links']=[]
         for image in pictures:
             rect=tuple(round(v*10000/p['dimensions'][i%2]) for i,v in enumerate(image['bbox']))
@@ -776,3 +848,49 @@ def compare_books(before,after,evidence):
         counts.update(judged=1,before=int(a),after=int(b),regressions=int(a and not b),gains=int(b and not a))
         row.update(before=guesses[0],after=guesses[1],disposition='regression' if a and not b else 'gain' if b and not a else 'unchanged')
     return dict(edition=edition,counts=dict(counts),questions=rows)
+
+
+def source_outline(tree):
+    """Summarize one frozen tree, retaining heading origins and the extent of picture review."""
+    if tree.get('schema') != 'book-layout-v1':
+        raise ValueError('Expected a frozen book-layout-v1 document')
+    pages=tree['pages']
+    sections=[]
+    for origin,rows in [('retained',tree['registered_sections']),('inferred',tree['sections'])]:
+        for row in rows:
+            item={k:row[k] for k in ('title','level','start','end_scan','end_before','end_uncertain_after','parent','parent_candidates','basis') if k in row}
+            item['origin']=origin
+            if row.get('receipt'):
+                item['receipt']=row['receipt']
+            sections.append(item)
+    sections.sort(key=lambda s:(s['start'][0],s.get('level',0)))
+    links=[link for page in pages for link in page['picture_links']]
+    return dict(edition=tree['edition'],forecast=tree['forecast'],pages=len(pages),
+                writing_modes=dict(Counter(p['writing_mode'] for p in pages)),sections=sections,
+                paragraphs=sum(len(p['paragraphs']) for p in pages),entries=len(tree['entries']),
+                column_fields=sum(len(p.get('column_entries',[])) for p in pages),
+                pictures=len(links),pictures_with_reviewed_passages=sum(bool(link['verified_sets']) for link in links),
+                pictures_cited_by_record=sum(bool(link.get('document_citations')) for link in links))
+
+
+def read_outline(path, work=None):
+    import gzip
+    from hashlib import file_digest
+    source=Path(path)
+    if work:
+        index=json.loads(source.read_bytes())
+        record=index['sources'][work]
+        tree=(source.parent/record['file']).resolve()
+        if not tree.is_relative_to(source.parent.resolve()):
+            raise ValueError('Tree is outside the supplied index directory')
+        with tree.open('rb') as stream:
+            if file_digest(stream,'sha256').hexdigest()!=record['sha256']:
+                raise ValueError('Stored tree checksum differs from its index')
+        source=tree
+    with (gzip.open(source,'rt',encoding='utf-8') if source.suffix=='.gz' else source.open(encoding='utf-8')) as stream:
+        result=source_outline(json.load(stream))
+    if work:
+        if result['forecast']!=record['forecast']:
+            raise ValueError('Stored forecast differs from the source index')
+        result.update(work=work,title=record['title'],declared_pages=record['expected'],collection=index['collection'])
+    return result

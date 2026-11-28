@@ -3133,7 +3133,7 @@
   ],
   "token_accounting": {
     "unit": "native input plus output; cached input is included in input",
-    "cutoff_utc": "2026-11-28 17:41:28",
+    "cutoff_utc": "2026-11-28 18:26:16",
     "direct_task_totals": {
       "Picture association and whole-page review": {
         "input": 1478920205,
@@ -3144,20 +3144,20 @@
         "last_record_utc": "2026-11-27 14:29:25"
       },
       "Sectioning, general parser and publication": {
-        "input": 228164044,
-        "cached_input": 225791872,
-        "uncached_input": 2372172,
-        "output": 719857,
-        "total": 228883901,
-        "last_record_utc": "2026-11-28 17:41:28"
+        "input": 254322051,
+        "cached_input": 251816704,
+        "uncached_input": 2505347,
+        "output": 803288,
+        "total": 255125339,
+        "last_record_utc": "2026-11-28 18:26:16"
       }
     },
     "combined_direct_tasks": {
-      "input": 1707084249,
-      "cached_input": 1642858752,
-      "uncached_input": 64225497,
-      "output": 8344898,
-      "total": 1715429147
+      "input": 1733242256,
+      "cached_input": 1668883584,
+      "uncached_input": 64358672,
+      "output": 8428329,
+      "total": 1741670585
     },
     "earlier_related_english_proof": {
       "total": 1103121,
@@ -3856,6 +3856,17 @@
         "uncached_input": 188836,
         "output": 72162,
         "total": 19246598
+      },
+      {
+        "hour_utc": "2026-11-28T18:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 5,
+        "input": 26158007,
+        "cached_input": 26024832,
+        "uncached_input": 133175,
+        "output": 83431,
+        "total": 26241438
       }
     ],
     "nested_windows": [
@@ -3902,9 +3913,9 @@
       {
         "name": "Source acquisition, ingestion and transfer verification snapshot",
         "start_total": 210418376,
-        "spent": 18465525,
+        "spent": 44706963,
         "allowance": 50000000,
-        "as_of_utc": "2026-11-28 17:41:28"
+        "as_of_utc": "2026-11-28 18:26:16"
       }
     ],
     "per_method_tokens": null,
@@ -4413,5 +4424,79 @@
     "whole_reference_editions_qualified": 0,
     "whole_reference_editions_tested": 3,
     "accuracy_scope": "Targeted field and catalogue-reference questions. Full picture-to-passage ownership and population-level accuracy are unmeasured."
+  },
+  "paired_geometry_and_ownership": {
+    "corpus": {
+      "sources": 2075,
+      "declared": 82136,
+      "originals_before": 82046,
+      "originals_after": 82047,
+      "positioned_before": 61251,
+      "positioned_after": 78103,
+      "new_scans": 1,
+      "new_positioned_scans": 1,
+      "same_scan_gains": 16851,
+      "same_scan_losses": 0,
+      "zero_positioned_before": 644,
+      "zero_positioned_after": 37,
+      "picture_regions": 296446,
+      "reviewed_picture_regions": 16,
+      "with_detected_or_retained_section": 447,
+      "pages_with_section_evidence": 23586,
+      "keywords": 2074,
+      "summary_cells": 2075
+    },
+    "native_pdf_sources": 406,
+    "native_pdf_sources_recovered": 406,
+    "directed_english_heading_controls": {
+      "works": 5,
+      "before": 2,
+      "after": 6,
+      "total": 6,
+      "retained_true_openings": 2
+    },
+    "koto_prior_picture_ownership": {
+      "source_scans": [
+        11,
+        16,
+        20,
+        183
+      ],
+      "before_addressable": 0,
+      "after_addressable": 6,
+      "with_passages": 5,
+      "observed_empty": 1,
+      "confirmed_whole_extents": 2,
+      "unconfirmed_whole_extents": 3,
+      "unspecified_whole_extents": 1,
+      "new_predictions_verified": 0
+    }
+  },
+  "paired_contents_folios": {
+    "counts": {
+      "copied_or_read_trees": 2075,
+      "with_section_before": 447,
+      "with_section_after": 587,
+      "new_source_sections": 140,
+      "lost_source_sections": 0,
+      "pages_with_sections_before": 23586,
+      "pages_with_sections_after": 28657,
+      "changed_forecasts": 153,
+      "new_heading_anchors": 633,
+      "lost_heading_anchors": 0,
+      "changed_parents": 2
+    },
+    "screen": {
+      "sectionless": 1628,
+      "literal_contents_marker": 221,
+      "marker_occurrences": 224,
+      "unselected_sources": 145,
+      "unselected_rows": 605,
+      "originals_judged": 4,
+      "correct_before": 0,
+      "correct_after": 4,
+      "unresolved_control_editions": 2
+    },
+    "interpretation": "Corpus counts measure located headings. Only four directed positive destinations on two issues received a visual comparison."
   }
 }

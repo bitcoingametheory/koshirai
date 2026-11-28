@@ -7,10 +7,10 @@ The public file parser can reconstruct and test meaningful parts of a book. The 
 | Research task | Input | Cached within input | Output | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Picture association and whole-page review | 1,478,920,205 | 1,417,066,880 | 7,625,041 | 1,486,545,246 |
-| Sectioning, general parser and publication | 228,164,044 | 225,791,872 | 719,857 | 228,883,901 |
-| Both recorded tasks | 1,707,084,249 | 1,642,858,752 | 8,344,898 | 1,715,429,147 |
+| Sectioning, general parser and publication | 254,322,051 | 251,816,704 | 803,288 | 255,125,339 |
+| Both recorded tasks | 1,733,242,256 | 1,668,883,584 | 8,428,329 | 1,741,670,585 |
 
-Native ledger cutoff **2026-11-28 17:41:28 UTC**. The current acquisition and transfer window accounts for **18,465,525 of 50,000,000** tokens through that cutoff. Earlier windows and the 24-hour retrospective have their own endpoints in the machine-readable ledger.
+Native ledger cutoff **2026-11-28 18:26:16 UTC**. The current acquisition and transfer window accounts for **44,706,963 of 50,000,000** tokens through that cutoff. Earlier windows and the 24-hour retrospective have their own endpoints in the machine-readable ledger.
 
 Input includes cached input. The total is input plus output. These are native token counts across planning, implementation, management and review. They do not give a dollar cost, tokens per vision crop, or tokens attributable to each layout algorithm. The machine-readable ledger groups every recorded increment for the two directly scoped tasks by UTC hour and phase. It also preserves overlapping windows separately, including the overnight retrospective and the publication allowance. Earlier related English reference book proof work is listed separately. The accounting cutoff is a timestamp, so later work can be added without recounting the historical sessions. [Ledger, method register and scores](results.json)
 
@@ -84,3 +84,17 @@ The catalogue importer reopened 2,075 trees at the tested input checkpoint. An o
 A vertical-register prior learned from twelve visually read columns recovered 12/12 literal fields on a different original in the same book. On another publication three original entries contained a name and a province, and all 3/3 were recovered. Two other volumes used the same geometry for illustrated contents. Using dotted leaders raised correct abstentions on six directed examples from 0/6 to 6/6. A province can also form part of an official title. Learning this exception changed 0/11 to 11/11 on another scan and 0/6 to 6/6 in a separate publication, with the three positive controls retained. These tests sampled known candidates. Corpus-wide precision, recall and whole-book comprehension remain unmeasured.
 
 In two museum catalogues, exact URLs and original byte offsets linked four and two photographs to their respective records. Separate publisher gallery data verified all six links. Each photograph's complete set of related passages requires additional evidence. The machine-readable measurements are in [results.json](results.json).
+
+## Matched source geometry and picture owners
+
+All 2,075 compressed document trees reopened and matched their stored checksums and forecasts. The catalogue declared 82,136 source units. At this checkpoint 82,047 were present and 78,103 contained positioned text. The previous checkpoint had 61,251 such pages among 82,046 units. On identical originals, 16,851 pages gained positioned text and 0 lost it. The additional scan contributed 1 positioned page. The parser reused retained OCR boxes and embedded text from 406 original PDFs. 37 sources still had no positioned text; 447 sources had at least one retained or inferred section. Source units include museum records and their photographs.
+
+Four typed prose references began with a chapter or part number. Two genuine chapter openings formed the controls. On these six original regions from five works the parser improved from 2/6 to 6/6 correct. Both original headings survived. The trial assesses a specific error found while reading a saved outline.
+
+On Kotō scans 11, 16, 20 and 183, six prior reviews had precise picture rectangles. Small differences from detector boxes had left all six inaccessible from the picture index. Preserving the source rectangles made all six reviews reachable. Five contain passages and one records an observed empty set. Two reviews confirm the full image extent, three leave it unconfirmed and one does not specify it. Replaying these observations adds zero fresh whole-book credit.
+
+## Contents titles with folio and author columns
+
+Of 1,628 sources without a detected or retained heading at the preceding checkpoint, 221 contained a positioned contents marker. Searching their printed rows produced 605 candidate destinations in 145 sources. Each candidate needed a unique later title and a second title/folio pair that implied the same offset. The selected rule also checks all observed folio offsets. Four frozen destinations from two journal issues matched their original printed contents entries and heading regions, previously 0/4. Two volumes with ambiguous year-based contents remained unresolved.
+
+The number of sources with at least one inferred or retained section increased from 447 to 587. The number of pages carrying a section increased from 23,586 to 28,657. On all 2,075 saved trees, 633 new heading anchors appeared, 0 previous anchors disappeared and 2 previous anchors changed parent. The four original checks measure the stated destinations. Other proposed boundaries and parent relationships still require independent observations.

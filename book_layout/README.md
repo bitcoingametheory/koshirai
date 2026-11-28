@@ -12,6 +12,12 @@ python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 
 python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --page 63 --output shinto.json
 ```
 
+To inspect the saved hierarchy, run `python -m book_layout outline atlas.json`. It reports where each heading begins and ends, its parent, and whether the parser inferred it or recovered it from a source register. It also counts paragraphs, pictures and reviewed picture-to-passage sets. With a collection index, use `python -m book_layout outline index.json --work WORK_KEY`. This checks the tree checksum and forecast before returning the same outline. Both commands read local files and use no model calls.
+
+If the usual folio check finds no chapter openings, the parser revisits pages explicitly marked as contents. It reads a title before the dotted leader and a folio at the end of the row. An author's name can appear between them. It looks for a unique later line with the same title. Two distinct titles and folios must imply the same scan offset, and any independently established folio offsets must allow it. Competing offsets or repeated destination titles keep the opening unresolved. Each accepted heading links back to the contents row and the printed number.
+
+When an earlier passage review names a rectangle, the tree links its complete passage set to that exact box. A detector may have drawn the same picture a few pixels wider. In that case both rectangles remain addressable, and only the reviewed rectangle inherits the previous reading. An explicitly empty passage set is a recorded observation.
+
 For a PDF with selectable text, install the PDF reader and run the same command. Native lines, font measurements, image rectangles and drawing clusters become observations.
 
 ```sh
