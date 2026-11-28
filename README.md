@@ -4,6 +4,9 @@ Koshirai turns Japanese sword pages into traceable text, terms, names and cited
 meanings. It keeps the original lettering separate from lookup variants, English
 interpretation and historical identity. A plausible smith name is not proof of a reading.
 
+For a compact guide to OCR inputs, book structure and source verification, read
+the [agent guide (llms.txt)](llms.txt).
+
 The public package provides OCR adapters, layout and entry parsing, cited meaning
 selection, and review/import contracts. Full-book visual review, complete English
 translation and PostgreSQL storage are deployment responsibilities; the `scan`

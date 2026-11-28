@@ -4,7 +4,7 @@ README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
 limits. benchmarks/README.md owns counting, reproducibility and comparisons.
 Use those owners; do not duplicate their workflow or create another parser/queue.
 
-For book-level structure use the Reading a whole edition section in README.md.
+For book-level structure, see [Reading a whole edition](README.md#reading-a-whole-edition).
 Input order: original and edition identity, selected OCR and rectangles, contents
 and folios, section boundaries, entry and paragraph order, then picture owners.
 Retain each original's coordinates, text offsets, writing mode and reading order.
@@ -17,11 +17,18 @@ Keep supplemental wording tied to its native region. Preserve selected OCR offse
 Check table bands against original rule lines and numbered legends at character offsets.
 Record the competing picture assignments before checking the original.
 
-Private book parser contract: README.md, “Running the private book parser”.
-Inference: python -m book_layout parse INPUT --output tree.json
-Selected OCR and rectangles: parse --manifest MANIFEST --work WORK --output tree.json
-Apply witnessed changes: parse INPUT --feedback feedback.json --output revised.json
-Compare separate originals: python -m book_layout verify tree.json revised.json held.json
+Run these commands from the private Sword checkout’s `code` directory.
+The input format and feedback fields are documented in [Running the private book parser](README.md#running-the-private-book-parser).
+
+```sh
+python -m book_layout parse INPUT --output tree.json
+python -m book_layout parse INPUT --feedback feedback.json --output revised.json
+python -m book_layout verify tree.json revised.json held.json
+
+# Read an edition with existing corpus OCR and rectangles.
+python -m book_layout parse --manifest MANIFEST --work WORK --output corpus-tree.json
+```
+
 Input schema: pages[].{scan,source,dimensions,unit,regions}; each region has id,kind,bbox,text when present.
 Output schema: book-layout-v1; edition and forecast hashes, sections, entries, captions, pages with original regions and links.
 Coordinates: left,top,right,bottom. Locations: [physical scan, local region ID].
