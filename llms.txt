@@ -109,6 +109,8 @@ Use the denominators for claim text, ownership, caption association, layout tran
 
 ## Section and paragraph evidence
 
+Read `publisher_method_reexamination.fujishiro.shinto_scan_63` for the two F2 rectangles and each reader’s inventory status. Use `whole_books` under `publisher_method_reexamination` for the full-book denominator. Sol’s 10 and Terra’s 7 are candidate-view counts. Both inventories are incomplete. [Public results](book_layout/benchmark/results.json)
+
 Use the opposite-volume section and leaf replay for the two Fujishiro books. Keep a separate name for each leaf on the mixed end-matter spreads. Compare exact paragraphs and their owners on CompHRDoc. The normal parser recognizes supported implicit patent claim openings. The machine register key is `publisher_method_reexamination`. [Replay commands](book_layout/README.md#replay-the-section-and-paragraph-experiments) · [Source audit and limits](book_layout/benchmark/RESULTS.md#source-re-examination-and-independent-tests)
 
 DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-derived line boxes. [OCR import and verified example](book_layout/README.md#read-existing-djvuxml-paragraphs)

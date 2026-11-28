@@ -4,7 +4,7 @@ Original goal, candidate methods and references: [RESEARCH.md](RESEARCH.md)
 Observed outcomes, token definitions and limits: [benchmark/RESULTS.md](benchmark/RESULTS.md)
 Machine-readable results, unit-level comparisons, method register and accounting: [benchmark/results.json](benchmark/results.json)
 Entry point: python -m book_layout
-File input: JSON, gzip-compressed JSON, or PDF with native text (install layout extra).
+File input: ordered OCR JSON or DjVuXML (plain or gzip-compressed), or a PDF with native text (install the layout extra).
 Input order: increasing physical scan. Page identity: source, scan, dimensions, unit and optional frame.
 Evidence: preserve original region ID, bbox, text, mode, offsets and any missing geometry.
 Inference: fit edition-wide body style, edge repeats, folio offsets and odd/even margins. Confirm contents titles at predicted scans. Nest headings and entries, assign paragraphs, link numbered references to captions and candidate image components.
@@ -35,6 +35,8 @@ The related_publication_search field records the title screen, its stopping rule
 For each pinned repository, complete_tree_url opens the author’s Git tree. repositories.format_review records the second read of the nine files flagged during strict format parsing.
 
 ## Section and paragraph evidence
+
+For Shintō scan 63, read `publisher_method_reexamination.fujishiro.shinto_scan_63`. Its rectangles are in full-scan coordinates. Keep the selected F2 box, the proposed box and each reader’s incomplete inventory distinct. `fresh_page_credit` is zero. [Machine-readable results](benchmark/results.json) · [Measurement and original](benchmark/RESULTS.md#shinto-scan-63)
 
 Use the opposite-volume section and leaf replay for the two Fujishiro books. Keep a separate name for each leaf on the mixed end-matter spreads. Compare exact paragraphs and their owners on CompHRDoc. The normal parser recognizes supported implicit patent claim openings. The machine register key is `publisher_method_reexamination`. [Replay commands](README.md#replay-the-section-and-paragraph-experiments) · [Source audit and limits](benchmark/RESULTS.md#source-re-examination-and-independent-tests)
 

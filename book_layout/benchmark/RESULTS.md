@@ -25,6 +25,17 @@ The public file parser can reconstruct and test meaningful parts of a book. The 
 
 **What remained intact.** Geometry and reading-order checks use the existing rectangles and OCR. Training opposite-volume page labels and testing all target scans each require only local arithmetic. The grouping benchmark calls the actual upstream PDFMiner method on horizontal lines without block IDs, in buckets defined by the existing section and entry predictions. All six experimental grouping methods reproduced their forecasts on all 500 test documents. A Fujishiro prior applied to the third English-language reference abstained on all 376 scans. Both priors also abstained throughout six unrelated English papers. These passes made zero model API calls. Prior OCR, earlier reviews and the agent work recorded in the ledger consumed resources. No matched end-to-end vision-token savings were measured. Zero of three benchmark books has complete independently verified picture and passage ownership. [Research and test boundaries](../RESEARCH.md#re-examination-against-the-printed-originals)
 
+## Shinto scan 63
+
+On this Fujishiro Shintō spread the frozen forecast contains six picture rectangles. F2 is the middle view on the left leaf. Coordinates below run from 0 to 10,000 on each axis, starting at the top left of the full 3,616 × 2,795 pixel original.
+
+| F2 rectangle | Left | Top | Right | Bottom |
+| --- | ---: | ---: | ---: | ---: |
+| Selected forecast | 2,469 | 2,803 | 2,729 | 7,426 |
+| Wider candidate from the printed outline | 2,320 | 2,780 | 2,812 | 7,426 |
+
+Both readers saw the same 2,000 × 1,546 rendering. Sol marked 10 candidate views and questioned whether the narrow strips between broader impressions were separate views. Terra marked 7 and left the boundaries of some central views and inscriptions uncertain. Both marked their inventories incomplete. Neither supplied a complete subject extent. The replay kept the selected rectangle and earned zero fresh-page credit. The status of the wider candidate is **unverified**. The machine-readable record includes the original image hash, both rectangles and the counts from each reading. [Original at the National Diet Library](https://dl.ndl.go.jp/pid/1116191/1/63) · [Measured results](results.json)
+
 ## Scholarly picture and caption comparison
 
 Both extractors received the same original PDFs. Each number below requires a subject at or above 0.80 intersection over union **and** the entire normalized caption. The answer is scored against the authors' annotated figure, page and caption position. The comparison includes every labelled object in each selected paper.
@@ -46,10 +57,10 @@ The prose check asks whether a larger proposed image rectangle takes in multiple
 | Research task | Input | Cached within input | Output | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Picture association and whole-page review | 1,478,920,205 | 1,417,066,880 | 7,625,041 | 1,486,545,246 |
-| Sectioning, general parser and publication | 334,335,357 | 331,277,440 | 1,064,933 | 335,400,290 |
-| Both recorded tasks | 1,813,255,562 | 1,748,344,320 | 8,689,974 | 1,821,945,536 |
+| Sectioning, general parser and publication | 344,483,069 | 341,329,536 | 1,094,915 | 345,577,984 |
+| Both recorded tasks | 1,823,403,274 | 1,758,396,416 | 8,719,956 | 1,832,123,230 |
 
-Native ledger cutoff **2026-11-28 23:08:00 UTC**. The current research re-examination window accounts for **33,551,872 of 50,000,000** tokens through that cutoff. Earlier windows and the 24-hour retrospective have their own endpoints in the machine-readable ledger.
+Native ledger cutoff **2026-11-28 23:38:53 UTC**. The current research re-examination window accounts for **43,729,566 of 50,000,000** tokens through that cutoff. Earlier windows and the 24-hour retrospective have their own endpoints in the machine-readable ledger.
 
 Input includes cached input. The total is input plus output. These are native token counts across planning, implementation, management and review. They do not give a dollar cost, tokens per vision crop, or tokens attributable to each layout algorithm. The machine-readable ledger groups every recorded increment for the two directly scoped tasks by UTC hour and phase. It also preserves overlapping windows separately, including the overnight retrospective and the publication allowance. Earlier related English reference book proof work is listed separately. The accounting cutoff is a timestamp, so later work can be added without recounting the historical sessions. [Ledger, method register and scores](results.json)
 
@@ -110,6 +121,8 @@ The public figure scores retain each before/after label, complete-caption verdic
 The initial proposal includes HRDoc, Archival Structures, LayoutDM, PaddleOCR, Surya, MinerU, Docling, Marker, YomiToku, NDL Koten OCR, Chapter Segmentation and OmniDocBench. It also proposes five end-to-end configurations, including a full-page vision baseline. No matched five-way token-savings result was established. [Archival Structures author repository](https://github.com/Data-Scopes/archival-structures) · [Original research brief and project links](../RESEARCH.md)
 
 ## Release verification
+
+The publisher-method release at `4e35b6c` passed 169 tests with 11 skipped in a fresh public checkout. The inventory check covered 163 files. The replay parsed all 243 Kotō scans and 258 Shintō scans. The 500-paper replay reproduced 3,606 gains and 134 losses for exact paragraph boundaries with the correct section owner. The earlier packaging check below documents the first public suite. [Verified publisher-method release](https://github.com/bitcoingametheory/koshirai/commit/4e35b6ca575c9d06879c1b04f65a2695c3c642a9)
 
 The public package carries all 16 source modules and their 265 original function definitions, with a portable runtime for file hashing, numerical labels, geometry and edition bindings. The isolated checkout test run passed 159 tests and skipped 11. An installed wheel imported all 17 modules and parsed the two full Fujishiro editions before returning the requested spreads. The printer replay from the installed wheel reproduced all six expected counts. The ownership and full-book scores above retain their original verification status.
 

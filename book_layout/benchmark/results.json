@@ -3133,7 +3133,7 @@
   ],
   "token_accounting": {
     "unit": "native input plus output; cached input is included in input",
-    "cutoff_utc": "2026-11-28 23:08:00",
+    "cutoff_utc": "2026-11-28 23:38:53",
     "direct_task_totals": {
       "Picture association and whole-page review": {
         "input": 1478920205,
@@ -3144,20 +3144,20 @@
         "last_record_utc": "2026-11-27 14:29:25"
       },
       "Sectioning, general parser and publication": {
-        "input": 334335357,
-        "cached_input": 331277440,
-        "uncached_input": 3057917,
-        "output": 1064933,
-        "total": 335400290,
-        "last_record_utc": "2026-11-28 23:08:00"
+        "input": 344483069,
+        "cached_input": 341329536,
+        "uncached_input": 3153533,
+        "output": 1094915,
+        "total": 345577984,
+        "last_record_utc": "2026-11-28 23:38:53"
       }
     },
     "combined_direct_tasks": {
-      "input": 1813255562,
-      "cached_input": 1748344320,
-      "uncached_input": 64911242,
-      "output": 8689974,
-      "total": 1821945536
+      "input": 1823403274,
+      "cached_input": 1758396416,
+      "uncached_input": 65006858,
+      "output": 8719956,
+      "total": 1832123230
     },
     "earlier_related_english_proof": {
       "total": 1103121,
@@ -3916,12 +3916,12 @@
         "hour_utc": "2026-11-28T23:00Z",
         "task": "Sectioning, general parser and publication",
         "phase": "implementation",
-        "events": 2,
-        "input": 9865433,
-        "cached_input": 9841152,
-        "uncached_input": 24281,
-        "output": 26477,
-        "total": 9891910
+        "events": 4,
+        "input": 20013145,
+        "cached_input": 19893248,
+        "uncached_input": 119897,
+        "output": 56459,
+        "total": 20069604
       }
     ],
     "nested_windows": [
@@ -3987,9 +3987,13 @@
       {
         "name": "Re-examination of publisher research and prospective tests",
         "start_total": 301848418,
-        "spent": 33551872,
+        "spent": 43729566,
         "allowance": 50000000,
-        "as_of_utc": "2026-11-28 23:08:00"
+        "as_of_utc": "2026-11-28 23:38:53",
+        "published_snapshot": {
+          "as_of_utc": "2026-11-28 23:08:00",
+          "spent": 33551872
+        }
       }
     ],
     "per_method_tokens": null,
@@ -11960,7 +11964,63 @@
         }
       }
     ],
-    "scope": "Registered names at source-spread level. The leaf experiment is a directed original comparison. The complete original remains authoritative for all source units, including gutter crossings."
+    "scope": "Registered names at source-spread level. The leaf experiment is a directed original comparison. The complete original remains authoritative for all source units, including gutter crossings.",
+    "shinto_scan_63": {
+      "source": "https://dl.ndl.go.jp/pid/1116191/1/63",
+      "original_sha256": "67450b2b3ff31c697314dcd9cfc26138e6d14d738cc47ec2315438e32a8621a2",
+      "native_size_px": [
+        3616,
+        2795
+      ],
+      "picture": "F2",
+      "location": "Middle forecast view on the left leaf",
+      "forecast_view_count": 6,
+      "coordinate_order": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "coordinate_origin": "top left of full scan",
+      "axis_range": [
+        0,
+        10000
+      ],
+      "selected_rectangle": [
+        2469,
+        2803,
+        2729,
+        7426
+      ],
+      "proposed_rectangle": [
+        2320,
+        2780,
+        2812,
+        7426
+      ],
+      "proposed_rectangle_status": "unverified",
+      "readers": {
+        "sol": {
+          "candidate_views": 10,
+          "inventory_complete": false,
+          "whole_subject_extents_supplied": 0,
+          "rendered_size_px": [
+            2000,
+            1546
+          ]
+        },
+        "terra": {
+          "candidate_views": 7,
+          "inventory_complete": false,
+          "whole_subject_extents_supplied": 0,
+          "rendered_size_px": [
+            2000,
+            1546
+          ]
+        }
+      },
+      "fresh_page_credit": 0
+    }
   },
   "whole_books": {
     "qualified": 0,
@@ -12595,6 +12655,19 @@
       }
     },
     "scope": "Local runtime JDK 11.0.13.1. Scala compiler 2.12.16, the build.sbt source dependencies, and unmodified source from the pinned author commit. 40 physical PDFs. 173 annotated questions. Full normalized captions compared independently of 0.80 subject IoU. Reference caption must contain the candidate caption center within two PDF points."
-  }
+  },
+    "public_checkout_verification": {
+      "revision": "60f663adaa3b5220ddf8463885b17725490d4c90",
+      "tests_passed": 169,
+      "tests_skipped": 11,
+      "inventory_files": 163,
+      "fujishiro_scans": {
+        "koto": 243,
+        "shinto": 258
+      },
+      "papers": 500,
+      "paragraph_grouping_gains": 3606,
+      "paragraph_grouping_losses": 134
+    }
 }
 }
