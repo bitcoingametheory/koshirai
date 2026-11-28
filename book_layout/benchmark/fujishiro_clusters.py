@@ -1,14 +1,15 @@
-"""Test geometry-only section transfer between the two published Fujishiro registers."""
+"""Test cross-volume section transfer from geometry, or predict from the source text and sequence."""
 
 from pathlib import Path
 import argparse, gzip, hashlib, json, importlib.metadata
 from collections import Counter
-import pandas as pd
-import pagexml.model.physical_document_model as pdm
-from archival_structures.analysis.relational_layout_clustering import cluster_relational_layouts
 
 
 def run(source):
+    import pandas as pd
+    import pagexml.model.physical_document_model as pdm
+    from archival_structures.analysis.relational_layout_clustering import cluster_relational_layouts
+
     all_pages = []
     features = {}
     labels = {}
@@ -110,8 +111,128 @@ def run(source):
     return r
 
 
+def section_forecast(source, target, regions_only=False):
+    """Learn section names and transitions in one register and predict an ordered second work."""
+    import unicodedata
+    import numpy as np
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.preprocessing import normalize
+
+    def observed(page):
+        text = "" if regions_only else page.get("selected_ocr", "")
+        text = text or "\n".join(region.get("text", "") for region in page["regions"])
+        return "".join(c for c in unicodedata.normalize("NFKC", text) if c.isalpha()).lower()
+
+    labels = {}
+    for page in source:
+        for section in page.get("section_openings", []):
+            for scan in range(page["scan"], section["end_scan"] + 1):
+                if scan in labels:
+                    raise ValueError("The training register has overlapping section names")
+                labels[scan] = section["title"]
+    if not labels or not source or not target:
+        raise ValueError("Supply a labelled source and at least one target scan")
+    # A separate state is learned for the source's scans outside the register.
+    names = list(dict.fromkeys([None, *labels.values()]))
+    state = np.array([names.index(labels.get(page["scan"])) for page in source])
+    vocabulary = TfidfVectorizer(analyzer="char", ngram_range=(1, 2), sublinear_tf=True)
+    train = vocabulary.fit_transform(map(observed, source))
+    centroids = np.stack(
+        [
+            np.asarray(train[state == i].mean(axis=0)).ravel()
+            if np.any(state == i)
+            else np.zeros(train.shape[1])
+            for i in range(len(names))
+        ]
+    )
+    similarity = np.asarray(vocabulary.transform(map(observed, target)) @ normalize(centroids).T)
+    transitions = np.full((len(names), len(names)), 0.1)
+    for current, following in zip(state, state[1:]):
+        transitions[current, following] += 1
+    transitions = np.log(transitions / transitions.sum(axis=1, keepdims=True))
+    initial = np.full(len(names), 0.1)
+    initial[state[0]] += 1
+    scores = np.log(initial / initial.sum()) + 12 * similarity[0]
+    ancestors = []
+    for evidence in similarity[1:]:
+        paths = scores[:, None] + transitions
+        best = np.argmax(paths, axis=0)
+        ancestors.append(best)
+        scores = paths[best, np.arange(len(names))] + 12 * evidence
+    path = [int(np.argmax(scores))]
+    for best in reversed(ancestors):
+        path.append(int(best[path[-1]]))
+    return [
+        {"scan": page["scan"], "predicted_section": names[i]}
+        for page, i in zip(target, reversed(path), strict=True)
+    ]
+
+
+def split_leaves(pages, labels):
+    """Project spread rectangles onto right then left leaves. Keep gutter crossings unresolved."""
+    leaves = []
+    for page in pages:
+        scan = page["scan"]
+        gutter = page["dimensions"][0] / 2
+        for side in ("right", "left"):
+            regions = []
+            crossing = []
+            for region in page["regions"]:
+                box = region.get("bbox")
+                if not box or not region.get("text"):
+                    continue
+                if box[0] < gutter < box[2]:
+                    crossing.append(region["id"])
+                elif (box[0] >= gutter) == (side == "right"):
+                    regions.append(region)
+            number = len(leaves) + 1
+            label = labels.get(str(scan), {}).get(side)
+            openings = [{"title": label, "end_scan": number}] if label else []
+            leaves.append(
+                dict(
+                    scan=number,
+                    original_scan=scan,
+                    side=side,
+                    regions=regions,
+                    crossing_regions=crossing,
+                    section_openings=openings,
+                )
+            )
+    return leaves
+
+
+def read_pages(path):
+    raw = path.read_bytes()
+    obj = json.loads(gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw)
+    return obj["pages"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("registers", type=Path)
+    parser.add_argument(
+        "registers", type=Path, help="Benchmark directory, or labelled source with --predict"
+    )
+    parser.add_argument("--predict", type=Path, help="Ordered target register, JSON or gzip")
+    parser.add_argument(
+        "--regions-only", action="store_true", help="Use only the OCR attached to rectangles"
+    )
+    parser.add_argument(
+        "--leaf-labels",
+        type=Path,
+        help="Source names by scan and side. Predict right and left leaves separately.",
+    )
     args = parser.parse_args()
-    print(json.dumps(run(args.registers)))
+    if args.predict:
+        source, target = read_pages(args.registers), read_pages(args.predict)
+        if args.leaf_labels:
+            source = split_leaves(source, json.loads(args.leaf_labels.read_bytes()))
+            target = split_leaves(target, {})
+        result = section_forecast(source, target, args.regions_only)
+        if args.leaf_labels:
+            for prediction, leaf in zip(result, target, strict=True):
+                prediction.update(
+                    scan=leaf["original_scan"], side=leaf["side"], crossing_regions=leaf["crossing_regions"]
+                )
+    else:
+        result = run(args.registers)
+    print(json.dumps(result, ensure_ascii=False))

@@ -4,6 +4,8 @@ from pathlib import Path
 from collections import Counter, defaultdict
 import argparse, json, gzip, re, zipfile, hashlib
 
+from statistics import median
+
 MINIMUM_PAGES = 3
 
 
@@ -139,12 +141,133 @@ def score(archive, directory):
     print(scores)
 
 
+def rect(box):
+    return box and box[2] > box[0] and box[3] > box[1]
+
+
+def union(rows):
+    return [
+        min(v[0] for v in rows),
+        min(v[1] for v in rows),
+        max(v[2] for v in rows),
+        max(v[3] for v in rows),
+    ]
+
+
+def inside(r, box):
+    return all((r[0] >= box[0], r[1] >= box[1], r[2] <= box[2], r[3] <= box[3]))
+
+
+def scopes(t):
+    pages = t["pages"]
+    raw = []
+    for page in pages:
+        w, h = page["dimensions"]
+        boxes = [v["bbox"] for v in page["regions"] if v.get("role") == "body" and rect(v.get("bbox"))]
+        raw.append([n / d for n, d in zip(union(boxes), (w, h, w, h))] if boxes else None)
+    out = []
+    for i, pg in enumerate(pages):
+        train = [box for j, box in enumerate(raw) if box and i % 2 == j % 2 and j != i]
+        if len(train) < 2:
+            train = [box for j, box in enumerate(raw) if box and j != i]
+        if not train:
+            out.append(None)
+            continue
+        w, h = pg["dimensions"]
+        prior = [median(v[k] for v in train) * d for k, d in enumerate((w, h, w, h))]
+        # The expanded window consults predicted body rectangles only. Gold roles are unavailable.
+        cur = [v["bbox"] for v in pg["regions"] if v.get("role") == "body" and rect(v.get("bbox"))]
+        out.append(dict(prior=prior, expanded=union([prior, *cur]), pages=len(train)))
+    return out
+
+
+def margin_test(src, archive, dest):
+    """Compare out-of-sample physical-page margins against annotated body lines."""
+    from .comphrdoc import TEST, ARCHIVE_SHA256
+
+    with archive.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != ARCHIVE_SHA256:
+            raise ValueError("Supply the pinned CompHRDoc archive")
+
+    def rd(f):
+        return json.loads(gzip.decompress(f.read_bytes()))
+
+    def save(f, v):
+        f.write_bytes(gzip.compress(json.dumps(v, separators=(",", ":")).encode(), mtime=0))
+
+    for f in sorted(src.glob("*/layout.json.gz")):
+        k = f.parent.name
+        t = rd(f)
+        save(dest / (k + ".json.gz"), dict(forecast=t["forecast"], boxes=scopes(t)))
+    out = {}
+    with zipfile.ZipFile(archive) as z:
+        for f in sorted(src.glob("*/layout.json.gz")):
+            k = f.parent.name
+            t = rd(f)
+            pred = rd(dest / (k + ".json.gz"))
+            g = json.loads(z.read(TEST + "test_eval/" + k + ".json"))
+            stats = Counter()
+            ex = {}
+            bad = defaultdict(set)
+            for i, v in enumerate(g):
+                if v["class"] not in ["fstline", "paraline"]:
+                    continue
+                idx = v["page"]
+                r = v["box"]
+                bb = pred["boxes"][idx]
+                if not rect(r) or not bb:
+                    continue
+                prior = inside(r, bb["prior"])
+                exp = inside(r, bb["expanded"])
+                stats.update(asked=1, hard_clipped=int(not prior), expanded_clipped=int(not exp))
+                if not prior:
+                    bad["prior"].add(idx)
+                if not exp:
+                    bad["expanded"].add(idx)
+                if not prior and exp:
+                    ex.setdefault(
+                        "recovered",
+                        dict(
+                            page=idx + 1, annotation=i, gold_box=r, prior=bb["prior"], actual=bb["expanded"]
+                        ),
+                    )
+                if not exp:
+                    ex.setdefault(
+                        "still_clipped",
+                        dict(
+                            page=idx + 1, annotation=i, gold_box=r, prior=bb["prior"], actual=bb["expanded"]
+                        ),
+                    )
+            stats.update(
+                physical=len(t["pages"]),
+                with_prior=sum(bool(v) for v in pred["boxes"]),
+                pages_with_clipped=len(bad["prior"]),
+                pages_with_expanded_clipped=len(bad["expanded"]),
+            )
+            out[k] = dict(
+                counts=stats,
+                examples=ex,
+                forecast_sha256=hashlib.sha256((dest / (k + ".json.gz")).read_bytes()).hexdigest(),
+            )
+    (dest / "margin-inventory.json").write_text(json.dumps(out))
+    c = Counter()
+    for v in out.values():
+        c.update(v["counts"])
+    return dict(c)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trees", type=Path, help="Output directory of the CompHRDoc replay")
     parser.add_argument("archive", type=Path, help="CompHRDoc.zip with the independent answers")
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--margins", action="store_true", help="Measure clipped body lines against same-parity margins"
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    print(predict(args.trees, args.output))
-    score(args.archive, args.output)
+    if args.margins:
+        print(margin_test(args.trees, args.archive, args.output))
+    else:
+        print(predict(args.trees, args.output))
+        score(args.archive, args.output)

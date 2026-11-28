@@ -33,3 +33,11 @@ Read the `publisher_method_audit` object in [the measured results](benchmark/res
 Use the denominators for claim text, ownership, caption association, layout transfer and complete books separately. The 500-document comparison starts from supplied OCR-like text and geometry. Unreviewed passage sets remain unknown.
 The related_publication_search field records the title screen, its stopping rule, each publication and companion, original-print availability, and the second paired claim comparison.
 For each pinned repository, complete_tree_url opens the author’s Git tree. repositories.format_review records the second read of the nine files flagged during strict format parsing.
+
+## Section and paragraph evidence
+
+Use the opposite-volume section and leaf replay for the two Fujishiro books. Keep a separate name for each leaf on the mixed end-matter spreads. Compare exact paragraphs and their owners on CompHRDoc. The normal parser recognizes supported implicit patent claim openings. The machine register key is `publisher_method_reexamination`. [Replay commands](README.md#replay-the-section-and-paragraph-experiments) · [Source audit and limits](benchmark/RESULTS.md#source-re-examination-and-independent-tests)
+
+DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-derived line boxes. [OCR import and verified example](README.md#read-existing-djvuxml-paragraphs)
+
+Compare both scholarly figure proposals with `python -m book_layout.benchmark.figure_pairs`. A complete caption and an overlapping subject constitute one measured pair. [Upstream replay](README.md#compare-scholarly-figure-extractors-on-an-original)

@@ -10,6 +10,7 @@ import zipfile
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
+from statistics import median
 
 from book_layout.document import infer_book
 
@@ -97,6 +98,177 @@ def word_break_groups(page):
         current.append((page["scan"], key))
         previous = region
     return [g for g in groups if len(g) > 1]
+
+
+def eligible(r):
+    return (
+        r.get("role") == "body"
+        and r.get("mode") == "horizontal"
+        and r.get("block") is None
+        and r.get("bbox")
+        and r["bbox"][2] > r["bbox"][0]
+        and r["bbox"][3] > r["bbox"][1]
+    )
+
+
+def forecasts(page):
+    byid = {r["id"]: r for r in page["regions"]}
+    lines = [byid[k] for k in page["reading_order"]]
+    eligible_lines = [r["bbox"] for r in lines if eligible(r)]
+    groups = {k: [] for k in ("spacing", "typeset", "boundaries")}
+    if not eligible_lines:
+        return groups
+    htyp = median(b[3] - b[1] for b in eligible_lines)
+    # Margins are measured on unlabelled text from this physical page, including adjacent columns.
+    local = defaultdict(list)
+    for b in eligible_lines:
+        if b[2] - b[0] >= 8 * htyp:
+            local[round(b[0] / htyp)].append(b)
+
+    def margins(b):
+        k = round(b[0] / htyp)
+        pool = [q for j in range(k - 2, k + 3) for q in local.get(j, ()) if abs(q[0] - b[0]) <= 2.2 * htyp]
+        if len(pool) < 3:
+            return None
+        median_left = median(w[0] for w in pool)
+        left = min(pool, key=lambda q: abs(q[0] - median_left))[0]
+        right = sorted(q[2] for q in pool)[round(0.75 * (len(pool) - 1))]
+        return left, right
+
+    prev = None
+    for r in lines:
+        if not eligible(r):
+            prev = None
+            continue
+        b = r["bbox"]
+        h = b[3] - b[1]
+        allowed = dict.fromkeys(groups, False)
+        if prev and prev.get("section") == r.get("section") and prev.get("entry") == r.get("entry"):
+            a = prev["bbox"]
+            ah = a[3] - a[1]
+            height = (h + ah) / 2
+            gap = (b[1] - a[3]) / height
+            overlap = min(a[2], b[2]) - max(a[0], b[0])
+            spacing = (
+                0.76 < h / ah < 1.32
+                and -0.24 <= gap <= 0.60
+                and max(a[2] - a[0], b[2] - b[0]) >= 6 * height
+                and overlap > 0
+                and abs(b[0] - a[0]) < 2.1 * height
+            )
+            allowed["spacing"] = spacing
+            m = margins(b)
+            if spacing and m:
+                left, right = m
+                indent = b[0] - left
+                prevfull = a[2] >= right - 1.8 * height
+                same_left = b[0] <= a[0] + 0.38 * height
+                natural = prevfull and same_left and indent < 0.60 * height
+                hyphen = bool(
+                    re.search(r"[A-Za-z][-‐]$", prev["text"].strip())
+                    and re.match(r"[a-z]", r["text"].lstrip())
+                )
+                allowed["typeset"] = natural or (hyphen and same_left)
+                lower = bool(re.match(r"[a-z]", r["text"].lstrip()))
+                allowed["boundaries"] = (
+                    natural and (lower or not re.search(r'[.!?:][\])"”’]*$', prev["text"].strip()))
+                ) or (hyphen and same_left)
+        for k in groups:
+            if not allowed[k]:
+                groups[k].append([])
+            groups[k][-1].append((page["scan"], r["id"]))
+        prev = r
+    return {k: [g for g in v if len(g) > 1] for k, v in groups.items()}
+
+
+def bounded(page):
+    regions = {r["id"]: r for r in page["regions"]}
+    lines = [regions[k] for k in page["reading_order"]]
+    out = []
+    n = len(lines)
+    for i in range(n - 2):
+        first = lines[i]
+        second = lines[i + 1]
+        if (
+            not eligible(first)
+            or not eligible(second)
+            or not re.match(r"^[A-Z][a-zA-Z]", first["text"].strip())
+        ):
+            continue
+        f = first["bbox"]
+        s = second["bbox"]
+        h = s[3] - s[1]
+        offset = (f[0] - s[0]) / h
+        if not 0.7 <= offset <= 2.4:
+            continue
+        if not 0.80 <= (f[3] - f[1]) / h <= 1.25 or not -0.15 <= (s[1] - f[3]) / h <= 0.50:
+            continue
+        if abs(first["bbox"][2] - s[0]) / h < 9 or not (
+            first["entry"] == second["entry"] and first["section"] == second["section"]
+        ):
+            continue
+        group = [first, second]
+        left = s[0]
+        right = max(f[2], s[2])
+        for later in lines[i + 2 :]:
+            if (
+                not eligible(later)
+                or first["section"] != later["section"]
+                or first["entry"] != later["entry"]
+            ):
+                break
+            q = later["bbox"]
+            pr = group[-1]
+            last = pr["bbox"]
+            if not 0.82 <= (q[3] - q[1]) / h <= 1.22 or not -0.15 <= (q[1] - last[3]) / h <= 0.52:
+                break
+            if abs(q[0] - f[0]) < 0.2 * h and re.match(r"^[A-Z][a-zA-Z]", later["text"].strip()):
+                if (
+                    re.search(r'[.?!][\])”"’]*$', pr["text"].strip())
+                    and last[2] < right - 1.1 * h
+                    and all(r["bbox"][2] >= right - 1.6 * h for r in group[:-1])
+                ):
+                    out.append([(page["scan"], r["id"]) for r in group])
+                break
+            if abs(q[0] - left) > 0.24 * h:
+                break
+            right = max(right, q[2])
+            group.append(later)
+    return out
+
+
+def pdfminer_groups(page):
+    from pdfminer.layout import LTTextLineHorizontal, LTLayoutContainer, LAParams
+
+    w, h = page["dimensions"]
+    para = LAParams()
+    bucket = defaultdict(list)
+    ids = {}
+    for r in page["regions"]:
+        if not eligible(r):
+            continue
+        x, y, u, v = r["bbox"]
+        line = LTTextLineHorizontal(para.word_margin)
+        line.set_bbox((x, h - v, u, h - y))
+        bucket[(tuple(r["section"] or []), tuple(r["entry"] or []))].append(line)
+        ids[line] = (page["scan"], r["id"])
+    result = []
+    for lines in bucket.values():
+        for box in LTLayoutContainer((0, 0, w, h)).group_textlines(para, lines):
+            ordered = sorted(box, key=lambda q: -q.y1)
+            if len(ordered) > 1:
+                result.append([ids[q] for q in ordered])
+    return result
+
+
+def paragraph_groups(page, method):
+    if method == "word-break":
+        return word_break_groups(page)
+    if method == "bounded":
+        return bounded(page)
+    if method == "pdfminer":
+        return pdfminer_groups(page)
+    return forecasts(page)[method]
 
 
 def evaluate(t, g, word_breaks):
@@ -224,7 +396,7 @@ def evaluate(t, g, word_breaks):
     return dict(counts=counter, first_failures=fails)
 
 
-def replay(archive, output):
+def replay(archive, output, method="word-break"):
     with archive.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != ARCHIVE_SHA256:
             raise ValueError("The supplied archive differs from the published evaluation release")
@@ -264,16 +436,28 @@ def replay(archive, output):
                     mtime=0,
                 )
             )
-            word_breaks = [group for p in tree["pages"] for group in word_break_groups(p)]
-            (folder / "word-breaks.json").write_text(json.dumps(word_breaks))
+            word_breaks = [group for p in tree["pages"] for group in paragraph_groups(p, method)]
+            (
+                folder / ("word-breaks.json" if method == "word-break" else method + "-groups.json")
+            ).write_text(json.dumps(word_breaks))
             gold = json.loads(bundle.read(TEST + "test_eval/" + edition + ".json"))
+            measured = evaluate(tree, gold, word_breaks)
+            if method != "word-break":
+                for metric in ("gains", "losses"):
+                    measured["counts"]["grouping_" + metric] = measured["counts"].pop(
+                        "word_break_" + metric
+                    )
+                failure = measured["first_failures"].pop("word_break_loss", None)
+                if failure:
+                    measured["first_failures"]["grouping_loss"] = failure
             results[edition] = dict(
                 source=source,
                 pages=len(pages),
                 forecast=tree["forecast"],
                 proposed_headings=len(tree["sections"]),
                 geometry_holds=sum("geometry_hold" in r for p in inputs for r in p["regions"]),
-                **evaluate(tree, gold, word_breaks),
+                paragraph_method=method,
+                **measured,
             )
     (output / "inventory.json").write_text(json.dumps(results, indent=2) + "\n")
     counts = Counter()
@@ -286,5 +470,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Pinned CompHRDoc.zip")
     parser.add_argument("output", type=Path, help="Local directory for frozen document trees and judgments")
+    parser.add_argument(
+        "--paragraph-method",
+        choices=["word-break", "spacing", "typeset", "boundaries", "bounded", "pdfminer"],
+        default="word-break",
+    )
     args = parser.parse_args()
-    print(json.dumps(replay(args.archive, args.output)))
+    print(json.dumps(replay(args.archive, args.output, args.paragraph_method)))

@@ -27,7 +27,7 @@ def main(argv=None):
     outline.add_argument('file',help='Frozen JSON or gzip tree, or an index.json when using --work')
     outline.add_argument('--work',help='Work key in the supplied index')
     parse=commands.add_parser('parse',help='Infer the hierarchy of a whole PDF or a set of existing OCR regions')
-    parse.add_argument('file',nargs='?',help='PDF or JSON with a pages array')
+    parse.add_argument('file',nargs='?',help='PDF, DjVuXML OCR, or JSON with a pages array')
     parse.add_argument('--manifest',help='Use the selected corpus manifest with --work')
     parse.add_argument('--work',help='Edition in the manifest')
     parse.add_argument('--page',type=int,help='Return one scan after fitting the entire edition')

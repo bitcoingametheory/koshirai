@@ -133,3 +133,53 @@ python -m book_layout.benchmark.fujishiro_clusters book_layout/benchmark
 ```
 
 The research brief links each project’s implementation at the exact commit. Its comparison gives the claimed units, the missing print originals, the benchmark answers and the methods that lost on held pages. [Pinned source and research comparison](RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [CompHRDoc archive](https://github.com/microsoft/CompHRDoc/blob/ca0fb394bdf01918f49ce2b61ef1564adb8e8b04/CompHRDoc.zip) · [Machine-readable scores](benchmark/results.json)
+
+## Read existing DjVuXML paragraphs
+
+Pass an Internet Archive DjVuXML file directly to the normal parser. It reads each OBJECT as a scan, each LINE as an addressable text region and each supplied PARAGRAPH as a block. Word boxes establish the full line extent. A missing word coordinate leaves that line's text and offsets available for review. A blank scan retains its place. The source ID is the SHA-256 of the supplied file, including its compressed bytes when using `.xml.gz`.
+
+```sh
+python -m book_layout parse stultiferanauisn00bran_djvu.xml --output book.json
+python -m book_layout outline book.json
+```
+
+On Fischer's GW5056 edition, all 6,978 nonempty lines retained their literal text offsets. Preserving the OCR's paragraph memberships recovered 2,406/2,558 complete source groups, including 1,560/1,649 multiline groups. With memberships withheld the normal parser recovered 846/2,558. This measures preservation of upstream structure. The archive OCR supplies no independent verdict on all passages belonging to a woodcut. [Public source and OCR downloads](https://archive.org/details/stultiferanauisn00bran)
+
+## Replay the section and paragraph experiments
+
+From the repository root, install the optional methods with `python -m pip install scikit-learn==1.7.2 pdfminer.six==20250506`. The normal book parser uses its existing layout dependencies. A register can supply selected OCR, positioned text, or both. Use a source volume with known section names and a second, ordered target volume. The predictor reads the source register’s names and outputs one candidate per target scan.
+
+```sh
+data=book_layout/benchmark
+python -m book_layout.benchmark.fujishiro_clusters "$data/fujishiro-koto.json.gz" \
+  --predict "$data/fujishiro-shinto.json.gz" > shinto-sections.json
+python -m book_layout.benchmark.fujishiro_clusters "$data/fujishiro-shinto.json.gz" \
+  --predict "$data/fujishiro-koto.json.gz" --regions-only > koto-region-sections.json
+```
+
+For two facing leaves on one scan, supply the source names by physical scan and side. The published observations for the two end-matter comparisons are in `fujishiro.source_labels`. Predict in right-leaf, left-leaf order. This trial assumes the gutter is at the image midpoint. A text box that straddles it is listed for review on the output and the source rectangle is preserved. Inputs from another binding or camera position require their own gutter evidence.
+
+```sh
+python -c 'import json; print(json.dumps(json.load(open("book_layout/benchmark/results.json"))["publisher_method_reexamination"]["fujishiro"]["source_labels"]["koto"]))' > koto-leaves.json
+python -m book_layout.benchmark.fujishiro_clusters "$data/fujishiro-koto.json.gz" \
+  --predict "$data/fujishiro-shinto.json.gz" --leaf-labels koto-leaves.json > shinto-leaves.json
+python -m book_layout.benchmark.comphrdoc CompHRDoc.zip academic-trees --paragraph-method pdfminer
+python -m book_layout.benchmark.folio_templates academic-trees CompHRDoc.zip margins --margins
+```
+
+Each academic replay freezes the tree and proposed joins before loading the reference hierarchy. `whole_paragraph_and_owner` counts the baseline. Add `grouping_gains` and subtract `grouping_losses` for the selected alternative. Choices also include `spacing`, `typeset`, `boundaries`, `bounded` and the original `word-break` replay. The margin experiment compares each held page with the median body extent of other pages of the same parity, falling back to other pages if necessary. Its two error counts cover literal clipping by the prior and clipping after expansion to include observed body boxes. Neither step modifies the original. [Author dataset](https://github.com/microsoft/CompHRDoc) · [Measured comparisons](benchmark/RESULTS.md#source-re-examination-and-independent-tests)
+
+
+### Compare scholarly figure extractors on an original
+
+Build PDFFigures2 from commit `3d7ad46753d4a315cccd1c2bcab398380e88c534` using the authors' `sbt assembly`. Generate its data file and a Koshirai tree from the same PDF. Use the paper's key from the pinned conference annotations. The comparator checks the tree's source hash and records the upstream output hash. It reports both proposals, the fallback and the effect of the prose check. A caption and rectangle still need independent evidence for any additional body passages.
+
+```sh
+mkdir -p figure-output
+java -jar pdffigures2.jar -d figure-output/ icml13_6.pdf
+python -m book_layout parse icml13_6.pdf --output paper-tree.json
+python -m book_layout.benchmark.figure_pairs icml13_6.pdf paper-tree.json \
+  figure-output/icml13_6.json annotations.json icml13_6 > comparison.json
+```
+
+[Upstream build instructions](https://github.com/allenai/pdffigures2/tree/3d7ad46753d4a315cccd1c2bcab398380e88c534) · [The matching annotation file](https://github.com/allenai/pdffigures2/blob/3d7ad46753d4a315cccd1c2bcab398380e88c534/evaluation/datasets/conference/annotations.json)

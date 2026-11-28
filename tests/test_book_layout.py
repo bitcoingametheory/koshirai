@@ -184,3 +184,41 @@ def test_unfinished_claim_keeps_interior_display_lines():
     assert regions['fragment']['entry'] == [1, 'first']
     assert regions['fragment2']['entry'] == [1, 'second']
     assert regions['appendix']['role'] == 'heading'
+
+
+@pytest.mark.parametrize("texts, expected", [
+    (["1. A method for grouping text.", "2. The method of claim 1 groups lines.",
+      "3. The method of claim 2 groups columns."], [1, 2, 3]),
+    (["1. Read the contents.", "2. Read the glossary.", "3. Read the index."], []),
+    (["1. A method for grouping text.", "2. The method of claim 1 groups lines.",
+      "3. The method of claim 2 groups columns.", "5. The method of claim 1 groups pages."], []),
+])
+def test_claim_register_without_a_printed_heading(texts, expected):
+    page = dict(scan=1, source='test publication', dimensions=[360, 260], regions=[
+        dict(id=str(i), kind='line', text=text, bbox=[20, 30*i+30, 330, 30*i+44])
+        for i, text in enumerate(texts)
+    ])
+    tree = infer_book([page])
+    assert [entry['number'] for entry in tree['entries'] if entry.get('kind') == 'claim'] == expected
+
+
+def test_djvu_observations_keep_source_groups_and_incomplete_lines(tmp_path):
+    from book_layout.document import load_pages
+    xml = tmp_path / 'sample.xml'
+    xml.write_text("""<DjVuXML><BODY><OBJECT width="120" height="180"><PARAGRAPH>
+      <LINE><WORD coords="8,32,80,16">First</WORD></LINE>
+      <LINE><WORD coords="8,51,66,35">Second</WORD></LINE></PARAGRAPH>
+      <PARAGRAPH><LINE><WORD coords="8,90,53,69">Third</WORD><WORD>line</WORD></LINE>
+      </PARAGRAPH></OBJECT><OBJECT width="120" height="180"/></BODY></DjVuXML>""")
+    page, blank = load_pages(xml)
+    assert blank['regions'] == [] and blank['scan'] == 2
+    assert page['selected_ocr'] == 'First\nSecond\nThird line'
+    first, second, last = page['regions']
+    assert first['bbox'] == [8, 16, 80, 32] and first['block'] == second['block'] != last['block']
+    assert last['bbox'] is None and last['offsets'] == [13, 23]
+    assert infer_book([page, blank])['pages'][0]['paragraphs'][0]['lines'][:2] == ['line-0', 'line-1']
+    import gzip
+    compressed = tmp_path / 'sample.xml.gz'
+    compressed.write_bytes(gzip.compress(xml.read_bytes()))
+    packed = load_pages(compressed)
+    assert packed[0]['regions'] == page['regions'] and packed[0]['source'] != page['source']

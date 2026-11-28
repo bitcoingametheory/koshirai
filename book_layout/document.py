@@ -19,6 +19,49 @@ _CLAIM_OPEN = re.compile(r'^(?:what is claimed is|the invention claimed is|claim
 _CLAIM_REF = re.compile(r'\bclaims?\s+(\d+)', re.I)
 
 
+
+def _implicit_claim_starts(pages):
+    """Locate consecutively numbered claims with explicit backward references."""
+    runs = []
+    current = []
+    for page in pages:
+        lines = page['_lines']
+        for i, line in enumerate(lines):
+            text = line['text'].strip()
+            if _CLAIM_OPEN.fullmatch(text):
+                return set()
+            number = re.match(r'^(\d+)\.\s+\S', text)
+            if not number:
+                continue
+            n = int(number[1])
+            if n == 1:
+                current = []
+                runs.append(current)
+            if not runs:
+                continue
+            opening = [text]
+            for following in lines[i+1:i+3]:
+                if re.match(r'^\d+\.\s+\S', following['text'].strip()):
+                    break
+                opening.append(following['text'])
+            references = re.finditer(r'\b(?:of|in|to|from|under|by|per|on)\s+claims?\s+(\d+)',
+                                     ' '.join(opening), re.I)
+            current.append((n, page['scan'], line['id'], any(0 < int(m[1]) < n for m in references)))
+    starts = set()
+    for run in runs:
+        end = 0
+        for n, scan, _, _ in run:
+            if n != end+1 or (end and scan > run[end-1][1]+2):
+                break
+            end += 1
+        if sum(row[3] for row in run[1:min(end,5)]) < 2:
+            continue
+        if any(n > end and refers_back for n, _, _, refers_back in run[end:]):
+            continue
+        starts.update((scan, key) for _, scan, key, _ in run[:end])
+    return starts
+
+
 def _key(text):
     return ''.join(c for c in unicodedata.normalize('NFKC', text).casefold() if c.isalnum())
 
@@ -78,18 +121,65 @@ def pdf_observations(doc, original, scans=None):
     return pages
 
 
+def _djvu_pages(stream, source):
+    """Read the existing OCR paragraphs in an Internet Archive DjVuXML export."""
+    from xml.etree import ElementTree
+
+    root = ElementTree.parse(stream).getroot()
+    if root.tag != 'DjVuXML':
+        raise ValueError('Expected a DjVuXML document')
+    pages = []
+    for scan, page in enumerate(root.iter('OBJECT'), 1):
+        blocks = {line: n for n, para in enumerate(page.iter('PARAGRAPH')) for line in para.iter('LINE')}
+        regions, texts = [], []
+        offset = 0
+        for index, line in enumerate(page.iter('LINE')):
+            words = [word for word in line.iter('WORD') if (word.text or '').strip()]
+            text = ' '.join(word.text.strip() for word in words)
+            if not text:
+                continue
+            region = dict(id=f'line-{index}', text=text, block=blocks.get(line),
+                          kind='line', bbox=None, offsets=[offset, offset + len(text)])
+            boxes = []
+            for word in words:
+                try:
+                    x, bottom, right, top = map(int, word.get('coords', '').split(',')[:4])
+                except ValueError:
+                    break
+                if right <= x or bottom == top:
+                    break
+                boxes.append((x, min(top, bottom), right, max(top, bottom)))
+            if len(boxes) == len(words):
+                region['bbox'] = [min(b[0] for b in boxes), min(b[1] for b in boxes),
+                                  max(b[2] for b in boxes), max(b[3] for b in boxes)]
+            else:
+                region.update(kind='unpositioned_line', geometry_hold='Incomplete DjVu word coordinates')
+            regions.append(region)
+            texts.append(text)
+            offset += len(text) + 1
+        pages.append(dict(scan=scan, source=source, dimensions=[int(page.get('width')), int(page.get('height'))],
+                          unit='px', selected_ocr='\n'.join(texts), regions=regions))
+    return pages
+
+
 def load_pages(path):
-    with Path(path).open('rb') as stream:
+    import gzip
+    import hashlib
+    path = Path(path)
+    with path.open('rb') as stream:
         header = stream.read(5)
-        if header[:2] == b'\x1f\x8b':
-            import gzip
-            stream.seek(0)
-            with gzip.GzipFile(fileobj=stream) as archive:
-                return json.load(archive)['pages']
-        if header==b'%PDF-':
+        if header == b'%PDF-':
             return pdf_pages(path)
+        compressed = header[:2] == b'\x1f\x8b'
+        suffixes = path.suffixes[:-1] if compressed else path.suffixes
+        xml = bool(suffixes and suffixes[-1].lower() == '.xml')
         stream.seek(0)
-        return json.load(stream)['pages']
+        source = hashlib.file_digest(stream, 'sha256').hexdigest() if xml else None
+        stream.seek(0)
+        if compressed:
+            with gzip.GzipFile(fileobj=stream) as archive:
+                return _djvu_pages(archive, source) if xml else json.load(archive)['pages']
+        return _djvu_pages(stream, source) if xml else json.load(stream)['pages']
 
 
 def _gap_order(lines, axis, vertical):
@@ -545,6 +635,7 @@ def _infer_book(observations,calibration):
     levels={n:i+1 for i,n in enumerate(sorted({s[0] for s,k in style_votes.items() if k>=2},reverse=True))}
     sections=[];stack=[];labels=defaultdict(list);mentions=[];entry=None;captions={}
     entries={};designs=defaultdict(Counter);registered=[];source_sections=[]
+    implicit_claims=_implicit_claim_starts(pages)
     claim_open=False;claim_continues=False;claims=defaultdict(list);dependencies=[]
     previous_scan=None
     source_references = defaultdict(list)
@@ -606,7 +697,7 @@ def _infer_book(observations,calibration):
                     level=levels[style[0]]
                 elif r['kind'] in ('heading','title','section_heading','chapter_heading'):
                     level=1
-            claim_start=number and claim_open and re.match(r'^\d+\.\s+\S',t)
+            claim_start=number and (claim_open or (scan,r['id']) in implicit_claims) and re.match(r'^\d+\.\s+\S',t)
             if _CLAIM_OPEN.fullmatch(t) and (t.lower().strip(':.')!='claims' or any(_CLAIM_REF.search(q['text']) for q in lines)):
                 level=1;claim_open=True
             elif claim_start:

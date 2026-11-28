@@ -1,0 +1,149 @@
+"""Compare figure subjects and captions from two frozen forecasts on the same PDF."""
+
+import argparse
+import gzip
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from book_layout.benchmark.patent_claims import normalized
+from book_layout.document import _figure_refs
+
+
+def book_candidates(tree):
+    captions = {tuple(c["start"]): c["lines"] for c in tree["captions"]}
+    output = defaultdict(list)
+    for page in tree["pages"]:
+        regions = {r["id"]: r for r in page["regions"]}
+        subjects = defaultdict(list)
+        for item in page["figures"]:
+            subjects[tuple(item["caption"])].append(item["bbox"])
+        for edge in page["relations"]:
+            if edge["kind"] != "caption_candidate":
+                continue
+            position = tuple(edge["passage"])
+            opening = regions[position[1]]
+            for (kind, number), span in _figure_refs(opening["text"]):
+                if list(span) != edge["span"]:
+                    continue
+                lines = captions.get(position, [position])
+                text = "".join(regions[k]["text"] for _, k in lines)
+                output[(page["scan"], kind.casefold(), number.casefold())].append(
+                    (opening["bbox"], text, subjects[position])
+                )
+    return output
+
+
+def upstream_candidates(figures):
+    def box(obj):
+        return [obj[k] for k in ("x1", "y1", "x2", "y2")]
+
+    output = defaultdict(list)
+    for item in figures:
+        key = (item["page"] + 1, item["figType"].casefold(), item["name"].casefold())
+        output[key].append((box(item["captionBoundary"]), item["caption"], [box(item["regionBoundary"])]))
+    return output
+
+
+def overlap(a, b):
+    intersection = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    area = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1])
+    return intersection / (area - intersection) if area > intersection else 0
+
+
+def prose_above_subject(page, key, local_box, upstream_box):
+    """Check whether the proposed image absorbs prose explicitly discussing this figure."""
+    left, top, right, _ = upstream_box
+    if top >= local_box[1] or overlap(local_box, upstream_box) <= 0:
+        return False
+    prose = []
+    for region in page["regions"]:
+        box = region.get("bbox")
+        text = region.get("text", "")
+        if not box or region.get("mode") != "horizontal" or len(text.split()) < 6:
+            continue
+        cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        if left <= cx <= right and top <= cy < local_box[1] and box[2] - box[0] >= (right - left) / 2:
+            prose.append(text)
+    return len(prose) >= 2 and any(label == key[1:] for text in prose for label, _ in _figure_refs(text))
+
+
+def compare(tree, figures, annotations):
+    local = book_candidates(tree)
+    upstream = upstream_candidates(figures)
+    # Select by a unique returned number, type and physical page before consulting the annotations.
+    fallback = dict(local)
+    fallback.update({key: values for key, values in upstream.items() if len(values) == 1})
+    guarded = dict(fallback)
+    pages = {page["scan"]: page for page in tree["pages"]}
+    for key in upstream.keys() & local.keys():
+        if len(upstream[key]) == len(local[key]) == 1:
+            local_boxes, remote_boxes = local[key][0][2], upstream[key][0][2]
+            if len(local_boxes) == len(remote_boxes) == 1 and prose_above_subject(
+                pages[key[0]], key, local_boxes[0], remote_boxes[0]
+            ):
+                guarded[key] = local[key]
+    results = []
+    for g in annotations:
+        key = (g["page"], g["figure_type"].casefold(), g["name"].casefold())
+        row = dict(scan=key[0], kind=g["figure_type"], label=g["name"])
+        x, y, u, v = g["caption_bb"]
+        for method, candidates in [
+            ("local", local),
+            ("upstream", upstream),
+            ("fallback", fallback),
+            ("guarded", guarded),
+        ]:
+            anchored = [
+                (text, boxes)
+                for cap, text, boxes in candidates.get(key, [])
+                if x - 2 <= (cap[0] + cap[2]) / 2 <= u + 2 and y - 2 <= (cap[1] + cap[3]) / 2 <= v + 2
+            ]
+            boxes = [box for _, choices in anchored for box in choices]
+            best = max((overlap(box, g["region_bb"]) for box in boxes), default=0)
+            correct_box = len(boxes) == 1 and best >= 0.8
+            caption = any(normalized(t) == normalized(g["caption"]) for t, _ in anchored)
+            row[method] = dict(
+                anchored=bool(anchored),
+                box=correct_box,
+                caption=caption,
+                joint=correct_box and caption,
+                best_iou=round(best, 4),
+            )
+        results.append(row)
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pdf", type=Path)
+    parser.add_argument("tree", type=Path, help="Frozen parser JSON or .json.gz for the source PDF")
+    parser.add_argument("upstream", type=Path, help="PDFFigures2 batch CLI data output from that PDF")
+    parser.add_argument("annotations", type=Path, help="Upstream conference annotations.json")
+    parser.add_argument("paper", help="The publication key in the annotations")
+    args = parser.parse_args()
+    raw = args.tree.read_bytes()
+    tree = json.loads(gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw)
+    with args.pdf.open("rb") as stream:
+        source = hashlib.file_digest(stream, "sha256").hexdigest()
+    if any(p["source"] != source for p in tree["pages"]):
+        raise ValueError("The tree does not describe this PDF")
+    output = args.upstream.read_bytes()
+    votes = compare(
+        tree, json.loads(output), json.loads(args.annotations.read_bytes())[args.paper]["figures"]
+    )
+    print(
+        json.dumps(
+            dict(
+                source=source,
+                parser_forecast=tree["forecast"],
+                upstream_sha256=hashlib.sha256(output).hexdigest(),
+                votes=votes,
+            )
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

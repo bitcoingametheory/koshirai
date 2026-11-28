@@ -106,3 +106,11 @@ Use python -m book_layout outline TREE to inspect the section hierarchy and pict
 Read [the method comparison](book_layout/RESEARCH.md#how-closely-the-parser-follows-the-research-brief) and [the replay commands](book_layout/README.md#replay-the-research-comparison).
 Read the `publisher_method_audit` object in [the measured results](book_layout/benchmark/results.json). It identifies patent publications, original-print coverage, Git commit and blob IDs, full-paper versus bibliographic evidence, and independent scores.
 Use the denominators for claim text, ownership, caption association, layout transfer and complete books separately. The 500-document comparison starts from supplied OCR-like text and geometry. Unreviewed passage sets remain unknown.
+
+## Section and paragraph evidence
+
+Use the opposite-volume section and leaf replay for the two Fujishiro books. Keep a separate name for each leaf on the mixed end-matter spreads. Compare exact paragraphs and their owners on CompHRDoc. The normal parser recognizes supported implicit patent claim openings. The machine register key is `publisher_method_reexamination`. [Replay commands](book_layout/README.md#replay-the-section-and-paragraph-experiments) · [Source audit and limits](book_layout/benchmark/RESULTS.md#source-re-examination-and-independent-tests)
+
+DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-derived line boxes. [OCR import and verified example](book_layout/README.md#read-existing-djvuxml-paragraphs)
+
+Compare both scholarly figure proposals with `python -m book_layout.benchmark.figure_pairs`. A complete caption and an overlapping subject constitute one measured pair. [Upstream replay](book_layout/README.md#compare-scholarly-figure-extractors-on-an-original)
