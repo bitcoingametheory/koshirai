@@ -455,3 +455,8 @@ The conceptual breakthrough is to stop treating document parsing as independent 
 A book is compressed information in two senses: its language follows a grammar, and its physical presentation follows another grammar.
 
 Your parser should learn both.
+
+
+## Implementation and tests on later acquisitions
+
+The file parser now learns relative column spacing from source-bound examples, checks candidate fields against repeated local geometry, preserves literal contents rows, and records exact source-to-image citations. The method adapts Fischer, Hartelt and Puppe’s use of background knowledge about a printed layout. Their experiments evaluate recognition of text lines. Field meaning and paragraph ownership require separate observations in this parser. Held examples include real positive entries, contents rows and titles that incorporate a place name. [Original Fischer paper](https://doi.org/10.3390/a16030136) · [Implementation and input schema](README.md) · [Measured comparisons](benchmark/RESULTS.md)

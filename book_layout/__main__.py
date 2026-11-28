@@ -29,6 +29,10 @@ def main(argv=None):
     parse.add_argument('--work',help='Edition in the manifest')
     parse.add_argument('--page',type=int,help='Return one scan after fitting the entire edition')
     parse.add_argument('--feedback',help='JSON with source-bound observed corrections from a previously frozen prediction')
+    parse.add_argument('--prior',help='A witnessed column-spacing prior saved by learn-columns')
+    learn=commands.add_parser('learn-columns',help='Fit relative spacing and head length from observed neighboring columns')
+    learn.add_argument('file')
+    learn.add_argument('evidence')
     parse.add_argument('--output',help='Write JSON atomically to this file')
     replay=commands.add_parser('replay',help='Score the published heading correction on the matching printer manual')
     replay.add_argument('pdf',help='Original printer-driver-foo2zjs manual PDF')
@@ -65,6 +69,11 @@ def main(argv=None):
     prepare.add_argument('--limit', type=int, default=12)
     prepare.add_argument('--seconds', type=float, default=30)
     options = parser.parse_args(args)
+    if options.command=='learn-columns':
+        from pathlib import Path
+        from .document import fit_column_prior,load_pages
+        print(json.dumps(fit_column_prior(load_pages(options.file),json.loads(Path(options.evidence).read_bytes())),ensure_ascii=False))
+        return 0
     if options.command not in ('verify','replay') and (options.command != 'parse' or options.manifest):
         require_registry()
     if options.command=='replay':
@@ -93,13 +102,14 @@ def main(argv=None):
         if options.output and options.file and Path(options.file).resolve()==Path(options.output).resolve():
             parser.error('Output would overwrite the input')
         calibration=json.loads(Path(options.feedback).read_text()) if options.feedback else None
+        prior=json.loads(Path(options.prior).read_bytes()) if options.prior else None
         if options.file:
-            result=infer_book(load_pages(options.file),calibration)
+            result=infer_book(load_pages(options.file),calibration,prior=prior)
         else:
             from db.library_store import connect
             from .sources import corpus_observations
             with connect(readonly=True) as db:
-                result=infer_book(corpus_observations(db,options.manifest,options.work),calibration)
+                result=infer_book(corpus_observations(db,options.manifest,options.work),calibration,prior=prior)
         if options.page is not None:
             result['pages']=[p for p in result['pages'] if p['scan']==options.page]
             if not result['pages']:

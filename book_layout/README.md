@@ -80,3 +80,25 @@ File mode runs from a public checkout. Registry commands (`--manifest`, `read`, 
 [Starting brief and research citations](RESEARCH.md) · [Experiments, failures and token accounting](benchmark/RESULTS.md) · [Machine-readable guide](llms.txt)
 
 The English corpus integration uses the logical edition prefix `book:EnglishReference:`, the SQL view `catalogue.english_reference_pages` and edition adapters named `english_reference`. An operator maps its own holdings onto those interfaces. Public Fujishiro inputs use NDL frame identifiers.
+
+
+## Reusing a column pattern across publications
+
+A vertical register can print a headword, a place or other qualifier, and several lines of detail in one column. Teach the parser the relative spacing on an identified original. It measures the distances between adjacent column centers in units of the median heading width. The saved prior contains this measurement, the length of the headword, the literal qualifier vocabulary and the evidence used to fit it. Target pages keep their own coordinates and text.
+
+```sh
+python -m book_layout learn-columns training-pages.json observed-heads.json > prior.json
+python -m book_layout parse target-pages.json --output baseline.json
+python -m book_layout parse target-pages.json --prior prior.json --output candidate.json
+python -m book_layout verify baseline.json candidate.json held-observations.json
+```
+
+In `observed-heads.json`, supply `qualifiers`, optional `ditto` literals and a `groups` array. Each group supplies its `scan`, original `source`, independent `receipt`, and at least three `heads` in visual order from right to left. Each head identifies its source `region` and the observed `name` and `qualifier` at the start of the region text. The reader rejects a group whose order, literal text or source identity disagrees.
+
+On the target the parser requires aligned vertical columns, compatible spacing and local literal evidence. Leader dots indicate navigation. Repeated ditto marks require an explicit qualifier in the same horizontal band before the parser proposes a field. Every proposal keeps its heading and candidate member regions. The name field remains a hypothesis until the entry's meaning is independently checked. A headword followed by a place can be part of an official title. An optional witnessed compound in the training evidence can veto this interpretation when the same suffix follows another literal qualifier.
+
+An optional `qualifier_compounds` array supplies negative evidence. Each example names the original `source`, `scan`, `region`, independent `receipt`, literal `qualifier` and the `suffix` that changes its meaning. Include its page in the training input. Future proposals abstain on that compound form. Separate original pages test whether the change removed genuine entries.
+
+For paired evaluation use `field: column_fields` with the source region ID and an expected two-element array of headword and literal qualifier. Supply JSON `null` when the original establishes that the requested register pair does not occur at that region. Training originals and missing observations have separate counts. Vertical contents pages also expose `contents_rows` with their literal labels. A numeric OCR suffix supplies a candidate printed folio. Confirm it against the printed number and target heading before accepting the destination.
+
+For a digital catalogue, `published_asset_references(source_bytes, urls)` records literal image URLs with their document checksum and byte offsets. Put its result in the citing page’s `asset_references` and retain `asset_url` on each image. The tree records the referring scans and exact spans in `document_citations`. A second publisher gallery or manifest can verify those links. Figure-specific caption and paragraph assignments require their own evidence.

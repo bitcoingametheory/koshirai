@@ -239,7 +239,15 @@ def _contents(pages,offsets):
         lines=page['_lines']
         has_title=any(_key(r['text']) in ('contents','tableofcontents','shortcontents','目次','目録') for r in lines)
         rows=[(r,m) for r in lines if (m:=_TOC_LINE.match(r['text'].strip()))]
-        active=has_title or (active and len(rows)>=2)
+        vertical_rows=[(r,m) for r in lines if page['_vertical'] and (m:=_LEADER.search(r['text']))]
+        if len(vertical_rows)>=3:
+            page['contents_rows']=[]
+            for r,leader in vertical_rows:
+                text=r['text']
+                tail=text[leader.end():].strip()
+                page['contents_rows'].append(dict(region=r['id'],label=text[:leader.start()].strip(),
+                                                 folio_literal=tail if re.fullmatch(r'\d{1,4}',tail) else None))
+        active=has_title or bool(page.get('contents_rows')) or (active and len(rows)>=2)
         if not active:
             continue
         for row,m in rows:
@@ -294,6 +302,23 @@ def _picture_group(caption, candidates, page):
     return dict(bbox=bounds,components=members,basis='caption alignment and neighboring graphic components')
 
 
+def published_asset_references(source_bytes, urls):
+    """Locate exact asset URLs in one captured document, preserving original byte offsets."""
+    from hashlib import sha256
+    source = sha256(source_bytes).hexdigest()
+    rows = []
+    for url in sorted(set(urls)):
+        if not isinstance(url, str) or not url.startswith(('https://', 'http://')):
+            raise ValueError('Expected an absolute published asset URL')
+        literal = url.encode('utf-8')
+        start = source_bytes.find(literal)
+        while start >= 0:
+            end = start + len(literal)
+            rows.append(dict(url=url, source=source, byte_span=[start, end]))
+            start = source_bytes.find(literal, end)
+    return rows
+
+
 def _edition_id(pages):
     from hashlib import sha256
     return sha256(json.dumps([(p['scan'],p['source'],p.get('frame'),p['dimensions'],p.get('unit'),p.get('rotation',0)) for p in pages],ensure_ascii=False).encode()).hexdigest()
@@ -332,9 +357,108 @@ def _feedback(pages, calibration, edition):
             row['disposition']='conflicting readings' if len(votes[style])>1 else 'apply style' if style in overrides else 'retain prediction'
     return overrides,record
 
-def infer_book(observations,calibration=None):
+def fit_column_prior(pages,evidence):
+    """Learn vertical register spacing from visually witnessed, right-to-left column heads."""
+    from hashlib import sha256
+    by_original={(p['scan'],p['source']):p for p in pages}
+    pitches=[];lengths=set();witnesses=[]
+    qualifiers=set(evidence['qualifiers'])
+    ditto=set(evidence.get('ditto',[]))
+    if not ditto<=qualifiers:
+        raise ValueError('A ditto mark must also be an allowed literal field')
+    for example in evidence['groups']:
+        page=by_original.get((example['scan'],example['source']))
+        if page is None or not example.get('receipt'):
+            raise ValueError('Register example lacks a matching original and observation receipt')
+        regions={r['id']:r for r in page['regions']}
+        heads=example['heads']
+        if len(heads)<3:
+            raise ValueError('A training group requires three adjacent, observed headings')
+        centers=[];group_widths=[]
+        for head in heads:
+            region=regions[head['region']]; x,y,u,b=region['bbox']
+            if (not head['name'] or head['qualifier'] not in qualifiers or
+                    not region.get('text','').strip().startswith(head['name']+head['qualifier']) or b-y<=u-x or u<=x):
+                raise ValueError('A training field differs from its original vertical region')
+            lengths.add(len(head['name']));centers.append((x+u)/2);group_widths.append(u-x)
+        gaps=[a-b for a,b in zip(centers,centers[1:])]
+        if min(gaps)<=0:raise ValueError('Training columns must be in physical right-to-left order')
+        pitches.extend(g/median(group_widths) for g in gaps)
+        witnesses.append(dict(scan=page['scan'],source=page['source'],receipt=example['receipt'],heads=heads))
+    if len(lengths)!=1 or not pitches or not qualifiers or any(not isinstance(q,str) or not q for q in qualifiers):
+        raise ValueError('A register prior needs consistent head lengths and literal qualifiers')
+    suffixes=set()
+    for counterexample in evidence.get('qualifier_compounds', []):
+        page=by_original.get((counterexample['scan'],counterexample['source']))
+        if page is None or not counterexample.get('receipt'):
+            raise ValueError('A compound exception needs an original and a reading receipt')
+        line=next((r for r in page['regions'] if r['id']==counterexample['region']),None)
+        suffix=counterexample['suffix']
+        qualifier=counterexample['qualifier']
+        if (not suffix or qualifier not in qualifiers-ditto or line is None or
+                not line.get('text','').strip()[next(iter(lengths)):].startswith(qualifier+suffix)):
+            raise ValueError('The observed qualifier and suffix do not match the printed field')
+        suffixes.add(suffix)
+        witnesses.append(dict(counterexample))
+    prior=dict(schema='vertical-register-prior-v1',name_length=lengths.pop(),qualifiers=sorted(qualifiers),
+               pitch_in_head_widths=median(pitches),ditto=sorted(ditto),compound_suffixes=sorted(suffixes),witnesses=witnesses)
+    prior['sha256']=sha256(json.dumps(prior,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    return prior
+
+
+def _transfer_register(page,prior,labels):
+    """Each target must independently exhibit aligned headwords at a repeated column spacing."""
+    candidates=[]
+    for r in page['regions']:
+        box=r.get('bbox');t=r.get('text','').strip();n=prior['name_length']
+        if not box or box[3]-box[1]<=box[2]-box[0] or r.get('mode')=='horizontal' or not t[:n].isalpha() or _LEADER.search(t):
+            continue
+        qualifier=next((q for q in labels if t[n:].startswith(q)),None)
+        if qualifier and qualifier not in prior.get('ditto',[]) and any(
+                t[n+len(qualifier):].startswith(suffix) for suffix in prior.get('compound_suffixes',[])):
+            continue
+        if qualifier:
+            candidates.append((box[1],(box[0]+box[2])/2,box[2]-box[0],r['id'],t[:n],qualifier))
+    bands=[]
+    for proposal in sorted(candidates):
+        if not bands or abs(proposal[0]-median(v[0] for v in bands[-1]))>.65*proposal[2]:
+            bands.append([])
+        bands[-1].append(proposal)
+    entries=[]
+    for band in bands:
+        if not any(v[-1] not in prior.get('ditto',[]) for v in band):
+            continue
+        pitch=prior['pitch_in_head_widths']*median(v[2] for v in band); groups=[]
+        for head in sorted(band,key=lambda v:-v[1]):
+            gap=groups[-1][-1][1]-head[1] if groups else None
+            if gap is None or gap>1.65*pitch: groups.append([])
+            elif gap<.55*pitch:continue
+            groups[-1].append(head)
+        for group in groups:
+            if len(group)<3:continue
+            local=median(a[1]-b[1] for a,b in zip(group,group[1:]))
+            for y,c,width,region,name,qualifier in group:
+                related=[r for r in page['regions'] if r.get('bbox') and r.get('text') and
+                         r['id']!=region and r['bbox'][1]>=y-.5*width and
+                         abs((r['bbox'][0]+r['bbox'][2])/2-c)<.48*local]
+                related.sort(key=lambda r:(round(r['bbox'][1]/max(1,width)),-r['bbox'][0]))
+                entries.append(dict(heading=region,name_candidate=name,qualifier_literal=qualifier,
+                                    regions=[region]+[r['id'] for r in related]))
+    return entries
+
+
+def infer_book(observations,calibration=None,*,prior=None):
     """Infer against a complete ordered edition. Keep input region identities and all exceptions."""
     observations=list(observations)
+    if prior is not None:
+        from hashlib import sha256
+        recipe={k:v for k,v in prior.items() if k!='sha256'}
+        if prior.get('schema')!='vertical-register-prior-v1' or prior.get('sha256')!=sha256(json.dumps(recipe,sort_keys=True,ensure_ascii=False).encode()).hexdigest():
+            raise ValueError('Invalid register prior or fingerprint')
+        labels=sorted(prior['qualifiers'],key=lambda q:(-len(q),q))
+        training_sources={w['source'] for w in prior['witnesses']}
+        observations=[dict(p,column_training=True) if p['source'] in training_sources else p for p in observations]
+        observations=[dict(p,column_entries=entries,column_prior=prior['sha256']) if (entries:=_transfer_register(p,prior,labels)) else p for p in observations]
     result=_infer_book(observations,None)
     if not calibration:
         return result
@@ -372,6 +496,13 @@ def _infer_book(observations,calibration):
     entries={};designs=defaultdict(Counter);registered=[];source_sections=[]
     claim_open=False;claims=defaultdict(list);dependencies=[]
     previous_scan=None
+    source_references = defaultdict(list)
+    for page in pages:
+        for citation in page.get('asset_references', []):
+            if citation['source'] != page['source']:
+                raise ValueError('Published asset references belong to another original')
+            source_references[citation['url']].append(dict(scan=page['scan'], source=page['source'],
+                                                          byte_span=citation['byte_span']))
     for p in pages:
         scan=p['scan'];lines=p.pop('_lines')
         discontinuity=previous_scan is not None and scan!=previous_scan+1
@@ -536,6 +667,8 @@ def _infer_book(observations,calibration):
             p['picture_links'].append(dict(image=image_id,captions=caption_owners[image_id],entry=contexts.get(image_id),
                 verified_sets=known,state='see prior source readings' if known else 'caption candidate' if caption_owners[image_id]
                 else 'entry context only' if image_id in contexts else 'unknown'))
+            if image.get('asset_url') in source_references:
+                p['picture_links'][-1]['document_citations'] = source_references[image['asset_url']]
         p['holds']=['Physical scans missing before this page'] if discontinuity else []
         if not any(r.get('bbox') for r in lines):
             p['holds'].append('No positioned text available for structure')
@@ -597,6 +730,7 @@ def compare_books(before,after,evidence):
                 {tuple(c['start']):c for c in book.get('captions',[])})
     predictors=[indices(b) for b in (before,after)]
     training={o['scan'] for b in (before,after) for o in b.get('calibration',[]) if o['status']=='observed'}
+    training.update(p['scan'] for b in (before,after) for p in b['pages'] if p.get('column_training'))
     counts=Counter();rows=[];seen=set()
     for o in evidence['observations']:
         scan,region,field=o['scan'],o['region'],o['field']
@@ -622,6 +756,12 @@ def compare_books(before,after,evidence):
                     guess='missing region'
                 else:
                     guess=sections.get(pos)
+            elif field=='citing_scans':
+                picture=next((item for item in p['picture_links'] if item['image']==region),{})
+                guess=sorted({c['scan'] for c in picture.get('document_citations',[])})
+            elif field=='column_fields':
+                head=next((e for e in p.get('column_entries',[]) if e['heading']==region),None)
+                guess=[head['name_candidate'],head['qualifier_literal']] if head else None
             elif field=='precedes':
                 order=p['reading_order'];other=o['other']
                 guess=order.index(region)<order.index(other) if region in order and other in order else None

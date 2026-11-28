@@ -79,3 +79,35 @@ def test_published_scores_reconcile():
     assert len(held) == 34
     for rev, expected in [('before',1),('after',11)]:
         assert sum(r[rev]['author_box'] and r[rev]['full_caption'] for r in held) == expected
+
+
+def test_column_evidence_and_published_asset_links():
+    from hashlib import sha256
+    from book_layout.document import compare_books, fit_column_prior, infer_book, published_asset_references
+
+    def page(scan, source, fields):
+        return dict(scan=scan, source=source, dimensions=[320, 160],
+                    regions=[dict(id=str(i), kind='line', mode='vertical', text=field,
+                                  bbox=[200-40*i, 12, 220-40*i, 142]) for i, field in enumerate(fields)])
+
+    words=['AbXa', 'CdXb', 'EfXc']
+    training=page(1, 'training', words)
+    heads=[dict(region=str(i), name=word[:2], qualifier='X') for i,word in enumerate(words)]
+    witness=dict(scan=1, source='training', receipt='observed first original', heads=heads)
+    prior=fit_column_prior([training], dict(groups=[witness],qualifiers=['X','Y'],ditto=['Y']))
+    target=page(2,'second original',words)
+    assert len(infer_book([target],prior=prior)['pages'][0]['column_entries'])==3
+    assert 'column_entries' not in infer_book([page(3,'contents',[w+'… … … 5' for w in words])],prior=prior)['pages'][0]
+    assert 'column_entries' not in infer_book([page(4,'unresolved ditto',['AbY','CdY','EfY'])],prior=prior)['pages'][0]
+    literal=b'<a href="https://example.org/image">View</a>'
+    url='https://example.org/image'
+    original=page(1,sha256(literal).hexdigest(),[])
+    view=dict(scan=2,source='photograph',dimensions=[20,20],regions=[dict(id='view',kind='image',bbox=[0,0,20,20],asset_url=url)])
+    first=infer_book([original,view])
+    original['asset_references']=published_asset_references(literal,[url])
+    second=infer_book([original,view])
+    citation,=second['pages'][1]['picture_links'][0]['document_citations']
+    i,j=citation['byte_span']
+    assert literal[i:j].decode()==url and citation['source']==original['source']
+    observation=dict(scan=2,region='view',source='photograph',field='citing_scans',status='observed',expected=[1],receipt='independent register')
+    assert compare_books(first,second,dict(edition=first['edition'],observations=[observation]))['counts']['gains']==1

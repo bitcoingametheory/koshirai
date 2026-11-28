@@ -3133,7 +3133,7 @@
   ],
   "token_accounting": {
     "unit": "native input plus output; cached input is included in input",
-    "cutoff_utc": "2026-11-28 02:16:24",
+    "cutoff_utc": "2026-11-28 17:41:28",
     "direct_task_totals": {
       "Picture association and whole-page review": {
         "input": 1478920205,
@@ -3144,20 +3144,20 @@
         "last_record_utc": "2026-11-27 14:29:25"
       },
       "Sectioning, general parser and publication": {
-        "input": 164222891,
-        "cached_input": 162579584,
-        "uncached_input": 1643307,
-        "output": 519999,
-        "total": 164742890,
-        "last_record_utc": "2026-11-28 02:16:24"
+        "input": 228164044,
+        "cached_input": 225791872,
+        "uncached_input": 2372172,
+        "output": 719857,
+        "total": 228883901,
+        "last_record_utc": "2026-11-28 17:41:28"
       }
     },
     "combined_direct_tasks": {
-      "input": 1643143096,
-      "cached_input": 1579646464,
-      "uncached_input": 63496632,
-      "output": 8145040,
-      "total": 1651288136
+      "input": 1707084249,
+      "cached_input": 1642858752,
+      "uncached_input": 64225497,
+      "output": 8344898,
+      "total": 1715429147
     },
     "earlier_related_english_proof": {
       "total": 1103121,
@@ -3806,12 +3806,56 @@
         "hour_utc": "2026-11-28T02:00Z",
         "task": "Sectioning, general parser and publication",
         "phase": "implementation",
+        "events": 5,
+        "input": 19062504,
+        "cached_input": 18916992,
+        "uncached_input": 145512,
+        "output": 66717,
+        "total": 19129221
+      },
+      {
+        "hour_utc": "2026-11-28T15:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 3,
+        "input": 24229013,
+        "cached_input": 23819648,
+        "uncached_input": 409365,
+        "output": 61319,
+        "total": 24290332
+      },
+      {
+        "hour_utc": "2026-11-28T15:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "planning",
+        "events": 1,
+        "input": 261818,
+        "cached_input": 254464,
+        "uncached_input": 7354,
+        "output": 1068,
+        "total": 262886
+      },
+      {
+        "hour_utc": "2026-11-28T16:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 7,
+        "input": 19209228,
+        "cached_input": 19086976,
+        "uncached_input": 122252,
+        "output": 62942,
+        "total": 19272170
+      },
+      {
+        "hour_utc": "2026-11-28T17:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
         "events": 4,
-        "input": 17995846,
-        "cached_input": 17851392,
-        "uncached_input": 144454,
-        "output": 64350,
-        "total": 18060196
+        "input": 19174436,
+        "cached_input": 18985600,
+        "uncached_input": 188836,
+        "output": 72162,
+        "total": 19246598
       }
     ],
     "nested_windows": [
@@ -3854,6 +3898,13 @@
         "end_total": 164742890,
         "spent": 7587008,
         "allowance": 20000000
+      },
+      {
+        "name": "Source acquisition, ingestion and transfer verification snapshot",
+        "start_total": 210418376,
+        "spent": 18465525,
+        "allowance": 50000000,
+        "as_of_utc": "2026-11-28 17:41:28"
       }
     ],
     "per_method_tokens": null,
@@ -4310,5 +4361,57 @@
       "status": "strategy review",
       "records": 61
     }
-  ]
+  ],
+  "cross_publication_registers": {
+    "scope": "Directed observations. Inputs include pre-existing OCR and measured rectangles.",
+    "catalogued_sources": 2075,
+    "physical_units_at_ingest": 82046,
+    "with_positioned_text": 61251,
+    "restored_works": 73,
+    "restored_pages": 9094,
+    "previous_work_page_count_regressions": 0,
+    "within_edition_fields": {
+      "training_columns": 12,
+      "held": 12,
+      "baseline": 0,
+      "with_prior": 12
+    },
+    "explicit_register_fields_on_another_publication": {
+      "held": 3,
+      "baseline": 0,
+      "with_prior": 3
+    },
+    "two_other_contents_volumes": {
+      "negative_questions": 6,
+      "before": 0,
+      "after": 6
+    },
+    "compound_replay": {
+      "negative_questions": 17,
+      "before": 0,
+      "after": 17,
+      "second_publication": 6,
+      "second_scan_same_volume": 11,
+      "retained_positive_controls": 3
+    },
+    "gallery_links": {
+      "records": 2,
+      "views": [
+        4,
+        2
+      ],
+      "before": [
+        0,
+        0
+      ],
+      "after": [
+        4,
+        2
+      ],
+      "evidence": "Matching source bytes checked against a separate official gallery representation"
+    },
+    "whole_reference_editions_qualified": 0,
+    "whole_reference_editions_tested": 3,
+    "accuracy_scope": "Targeted field and catalogue-reference questions. Full picture-to-passage ownership and population-level accuracy are unmeasured."
+  }
 }

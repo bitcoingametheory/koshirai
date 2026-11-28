@@ -13,6 +13,8 @@ translation and PostgreSQL storage are deployment responsibilities; the `scan`
 command does not automatically perform them. Private books, scans and passages
 stay outside public releases. Public examples retain their rights and attribution.
 
+The parser can learn vertical register spacing on witnessed columns and compare its proposals on another work. The [book layout manual](book_layout/README.md) gives the training schema and paired verification commands.
+
 ## Reading a whole edition
 
 A book-level implementation can start with the selected text and positioned regions already available for each scan. The contents, printed folios and repeated headings establish the section. Within that section, the opening of the next entry limits how far a biography or catalogue description can extend. A caption or inscription may refer to one view, several views, or the entry as a whole. Record each relationship with the original page, coordinates and text offsets.

@@ -18,3 +18,7 @@ Examples: python -m book_layout parse book_layout/benchmark/fujishiro-shinto.jso
 Verification: python -m book_layout verify before.json after.json held.json
 Public replay: python -m book_layout replay /usr/share/doc/printer-driver-foo2zjs/manual.pdf
 Runtime boundary: file mode runs independently. Manifest, review and supervisor modes need operator-provided corpus adapters.
+
+Column prior: learn-columns TRAINING_PAGES EVIDENCE writes JSON. Apply using parse TARGET --prior PRIOR. Observations carry scan/source/receipt and ordered heads. Measure with verify and column_fields. See README for the schema and missing-field semantics.
+Vertical contents: contents_rows preserves leader-delimited labels and literal folio candidates. Confirm destinations at their target headings.
+Published images: match asset_url to source-hashed document asset_references. Verify citing_scans separately from view-specific prose.
