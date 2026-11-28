@@ -222,3 +222,19 @@ def test_djvu_observations_keep_source_groups_and_incomplete_lines(tmp_path):
     compressed.write_bytes(gzip.compress(xml.read_bytes()))
     packed = load_pages(compressed)
     assert packed[0]['regions'] == page['regions'] and packed[0]['source'] != page['source']
+
+
+def test_paragraph_replay_keeps_documents_without_scored_paragraphs(tmp_path, monkeypatch):
+    import hashlib
+    import zipfile
+    from book_layout.benchmark import comphrdoc
+
+    archive = tmp_path / 'empty-page.zip'
+    layout = dict(images=[dict(id=1, file_name='paper_0.png', width=100, height=160)], annotations=[])
+    with zipfile.ZipFile(archive, 'w') as bundle:
+        bundle.writestr(comphrdoc.TEST+'unified_layout_analysis_test.json', json.dumps(layout))
+        bundle.writestr(comphrdoc.TEST+'test_eval/paper.json', '[]')
+    monkeypatch.setattr(comphrdoc, 'ARCHIVE_SHA256', hashlib.sha256(archive.read_bytes()).hexdigest())
+    result = comphrdoc.replay(archive, tmp_path/'replay', 'spacing')
+    assert result['editions'] == result['pages'] == 1
+    assert result['counts']['grouping_gains'] == result['counts']['grouping_losses'] == 0

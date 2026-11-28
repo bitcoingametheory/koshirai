@@ -445,7 +445,7 @@ def replay(archive, output, method="word-break"):
             if method != "word-break":
                 for metric in ("gains", "losses"):
                     measured["counts"]["grouping_" + metric] = measured["counts"].pop(
-                        "word_break_" + metric
+                        "word_break_" + metric, 0
                     )
                 failure = measured["first_failures"].pop("word_break_loss", None)
                 if failure:

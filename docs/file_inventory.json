@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "f43d7d79b904b374b67426c86887b17e00fb93500058649a09a45c89ffed46a4"
+      "sha256": "7f7c862168ee69c03eec8c03b740eddfb6419a908946c2ab49a089ed8ec47355"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -342,7 +342,7 @@
       "role": "book layout",
       "reason_retained": "Replay section, paragraph and caption ownership on the annotated CompHRDoc test split.",
       "runtime_required": false,
-      "sha256": "eab8411226bbd8751d8308f80823d6d86c56b0583c03e99fc73b969f7210747c"
+      "sha256": "78e03c06bea606b9228070a4c7ea1ed4677dcc4bf8d6e827767d8f74899cef4e"
     },
     {
       "path": "book_layout/benchmark/figure_pairs.py",
@@ -398,7 +398,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "0f2288ef2de2d60d4896c383b0e766a272e73139d2db462d10029c14938dcb17"
+      "sha256": "3dc66130e0cfb49e31278d63e180be0c7cebb76b53278e97920fd65e9106cc82"
     },
     {
       "path": "book_layout/control.py",
@@ -993,7 +993,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "e15668fdc7dc0198f06277891aa15983c80c0567b91de3c698563568cab90b78"
+      "sha256": "0896303de3c0ebffc838147aea2789584324fd68b1138305f41588b1a03a4772"
     },
     {
       "path": "tests/test_dictionary_sources.py",
