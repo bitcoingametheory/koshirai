@@ -108,3 +108,28 @@ An optional `qualifier_compounds` array supplies negative evidence. Each example
 For paired evaluation use `field: column_fields` with the source region ID and an expected two-element array of headword and literal qualifier. Supply JSON `null` when the original establishes that the requested register pair does not occur at that region. Training originals and missing observations have separate counts. Vertical contents pages also expose `contents_rows` with their literal labels. A numeric OCR suffix supplies a candidate printed folio. Confirm it against the printed number and target heading before accepting the destination.
 
 For a digital catalogue, `published_asset_references(source_bytes, urls)` records literal image URLs with their document checksum and byte offsets. Put its result in the citing page’s `asset_references` and retain `asset_url` on each image. The tree records the referring scans and exact spans in `document_citations`. A second publisher gallery or manifest can verify those links. Figure-specific caption and paragraph assignments require their own evidence.
+
+## Replay the research comparison
+
+For a publication with a text-bearing PDF, save the original-language patent HTML beside the print. The parser reads the print independently. The optional checker reads the claim markup afterwards.
+
+```sh
+python -m pip install '.[layout]' beautifulsoup4
+python -m book_layout parse publication.pdf --output publication-tree.json
+python -m book_layout.benchmark.patent_claims publication.html publication-tree.json
+```
+
+The CompHRDoc replay reads the official Git LFS archive, checks its SHA-256, strips the role, reading order and parent labels, and fits each work from the retained text and geometry. It writes per-work forecasts, the proposed word-break continuations and the scored inventory. The second command uses those same physical pages for the geometric folio experiment. Both work offline once the archive is local.
+
+```sh
+python -m book_layout.benchmark.comphrdoc CompHRDoc.zip research-output/documents
+python -m book_layout.benchmark.folio_templates research-output/documents CompHRDoc.zip research-output/folios
+```
+
+For the Japanese transfer experiment, make the pinned Archival Structures package and its relational-clustering dependencies available in a separate Python environment. Run the following from the Koshirai checkout. It prints each registered page, cluster and predicted section.
+
+```sh
+python -m book_layout.benchmark.fujishiro_clusters book_layout/benchmark
+```
+
+The research brief links each project’s implementation at the exact commit. Its comparison gives the claimed units, the missing print originals, the benchmark answers and the methods that lost on held pages. [Pinned source and research comparison](RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [CompHRDoc archive](https://github.com/microsoft/CompHRDoc/blob/ca0fb394bdf01918f49ce2b61ef1564adb8e8b04/CompHRDoc.zip) · [Machine-readable scores](benchmark/results.json)

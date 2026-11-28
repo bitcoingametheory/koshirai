@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "6b5277f73f1501fd694a34e54ca52839daadd5dde4fd8f30e7b7acdd9ddfc138"
+      "sha256": "d685a9aa855b4c0da282b1848f9bed3e4d9bf1775fc7231d97e8cc803a1cc907"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "0e5d0b63d10aa4c0d1228a9d92f95d67ecf261d9abadd4345f17c8032f907b94"
+      "sha256": "8d46e067896cc583a5bb004d08162b50d291f548cb98161f1e231e8d52136a83"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "3ad9b2c9ac25360c236f4c2f9b17c3bcb4ccabc37cb72462df2f762c72005220"
+      "sha256": "0974473f23233c427a33ea59db3890a6c89bfd0780c340f67567d7b3e5580b77"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "efc365232d41f486874d4b2fd1cada922e73b8b4224f7fbe5b2d06c5d9c2622f"
+      "sha256": "f2e46911627ddc8c5a514941ce4cc870bea7f33d8c8d3c842370f041dac26df0"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -336,6 +336,20 @@
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
       "sha256": "ca9a61a9d2c04f0441b5f6a5133b7704390f6d380a82b206d8a7af36978e7155"
+    },
+    {
+      "path": "book_layout/benchmark/comphrdoc.py",
+      "role": "book layout",
+      "reason_retained": "Replay section, paragraph and caption ownership on the annotated CompHRDoc test split.",
+      "runtime_required": false,
+      "sha256": "b2c37b49b05ccff7f8c8645a7c7114436369b9d112fa56c518d989bb90266c55"
+    },
+    {
+      "path": "book_layout/benchmark/folio_templates.py",
+      "role": "book layout",
+      "reason_retained": "Hold out each fifth page. Use the same numeric candidates for the geometric baseline and the template test.",
+      "runtime_required": false,
+      "sha256": "dbdbd5cda319f2db746b10d278f5348c01057d3ce2463ccecf523d150f4b0993"
     },
     {
       "path": "book_layout/benchmark/fujishiro-koto.json.gz",
@@ -352,6 +366,20 @@
       "sha256": "87e275f39777f85e3e628f60bedebb858690dba8585e51866d2a386faa60b9d9"
     },
     {
+      "path": "book_layout/benchmark/fujishiro_clusters.py",
+      "role": "book layout",
+      "reason_retained": "Test geometry-only section transfer between the two published Fujishiro registers.",
+      "runtime_required": false,
+      "sha256": "884195efbc7d323aa3e325c27ad2459f6597be2efb39e73ec5d71aecfbc6115c"
+    },
+    {
+      "path": "book_layout/benchmark/patent_claims.py",
+      "role": "book layout",
+      "reason_retained": "Compare a frozen book_layout tree with the numbered claims in a publication's HTML.",
+      "runtime_required": false,
+      "sha256": "ba2c5260235862f5464fde14b91d739aacbcfc1f9ad1ecdcc0d793cfcd56570c"
+    },
+    {
       "path": "book_layout/benchmark/printer-heading-check-37e2bfe566.json",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
@@ -363,7 +391,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "3bd7b043c7f013f3d4c0b66bf5075c0624a94d3e09092783109542e2ece85004"
+      "sha256": "b7566fdc50a705644bde2ecaeb4228c38a57743caf0884f50423b72f0a32b58d"
     },
     {
       "path": "book_layout/control.py",
@@ -377,7 +405,7 @@
       "role": "book layout",
       "reason_retained": "Infer a document tree from native lines and regions. Input IDs carry no layout meaning.",
       "runtime_required": false,
-      "sha256": "35dc57d0d926c77bc7e0e0bef6711d0f7b2362d7830fff07cefaaa942483eeb8"
+      "sha256": "b087846dd9173dcb848b858d4d30ef1b46c2a4776c0b1faae29339285b2308b6"
     },
     {
       "path": "book_layout/forecast.py",
@@ -405,7 +433,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "55c28177bb4263e263d0047a9e019c6a9d14c0915035f478e05ae730d0a86c57"
+      "sha256": "94501cbfcd162968679dbded092aaf50caf4feb0c665243ad66b2cce81bf738d"
     },
     {
       "path": "book_layout/local_review.py",
@@ -916,7 +944,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "f7d76b229f011be9469da75465bcbd926516a5afb1762b2d6932bd14480d7920"
+      "sha256": "f9f8f8cd92c7884a9f508ea09b3e9c046c97f47a2f448454516c2d0bae16482a"
     },
     {
       "path": "pyproject.toml",
@@ -937,7 +965,7 @@
       "role": "verification",
       "reason_retained": "Verifies check release behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "f34e2c696bc18f89087ea69be37ef06e8ca6e4018ae396611ef46ace55874954"
+      "sha256": "32cbb9bcc5b8c177aa9728e34c3367439e8dd5a749445df77c77a6dcf7d301f6"
     },
     {
       "path": "tests/test_bert_context.py",
@@ -958,7 +986,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "13e69cd4cd742d0463c6ba12ad2ca371da7598c6a8807d8ec89f0340f619b87e"
+      "sha256": "59ece389a6a2a22423553ae1dfddfe34066c0baa726c7979534f5943765b42fd"
     },
     {
       "path": "tests/test_dictionary_sources.py",

@@ -545,7 +545,7 @@ def _infer_book(observations,calibration):
     levels={n:i+1 for i,n in enumerate(sorted({s[0] for s,k in style_votes.items() if k>=2},reverse=True))}
     sections=[];stack=[];labels=defaultdict(list);mentions=[];entry=None;captions={}
     entries={};designs=defaultdict(Counter);registered=[];source_sections=[]
-    claim_open=False;claims=defaultdict(list);dependencies=[]
+    claim_open=False;claim_continues=False;claims=defaultdict(list);dependencies=[]
     previous_scan=None
     source_references = defaultdict(list)
     for page in pages:
@@ -611,6 +611,14 @@ def _infer_book(observations,calibration):
                 level=1;claim_open=True
             elif claim_start:
                 level=None
+            # A display-style fragment inside an unfinished claim can cross a column or page.
+            # Preserve explicit heading witnesses and keep marginal numerals out of its text.
+            inside_claim = entry and entries[tuple(entry)].get('kind') == 'claim'
+            if inside_claim and claim_continues and not witnesses and r['kind'] not in (
+                    'heading','section_heading','chapter_heading','title') and not _CLAIM_OPEN.fullmatch(t):
+                level = None
+                if t.isdecimal() and '_edge' in r:
+                    folio = True
             if style in overrides and not (caption or folio or furniture or claim_start):
                 level=overrides[style]
             if level:
@@ -650,6 +658,7 @@ def _infer_book(observations,calibration):
             else:
                 role='body'
             if role in ('entry','body') and entry and entries[tuple(entry)].get('kind')=='claim':
+                claim_continues = not t.endswith('.')
                 for reference in _CLAIM_REF.finditer(r['text']):
                     dependencies.append((p,entry,pos,list(reference.span()),int(reference[1])))
             if role not in ('caption','caption_continuation'):

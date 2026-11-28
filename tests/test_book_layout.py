@@ -164,3 +164,23 @@ def test_two_contents_rows_confirm_an_unprinted_scan_offset():
     toc['regions'][2]['text']='Exhibitions … … 16'
     pages.append(page(4,['History']))
     assert not infer_book(pages)['sections']
+
+
+def test_unfinished_claim_keeps_interior_display_lines():
+    def line(identifier, text, y, size=10, kind='line'):
+        return dict(id=identifier, text=text, bbox=[20, y, 300, y+10],
+                    size=size, font='test', kind=kind)
+    rows = [line('preamble', 'What is claimed is:', 35),
+            line('first', '1. A method comprising the steps of', 55),
+            line('fragment', 'measuring each region and', 70, 15),
+            line('end', 'storing its coordinates.', 85),
+            line('second', '2. The method of claim 1, further comprising', 110),
+            line('fragment2', 'identifying each printed', 125, 15),
+            line('end2', 'folio.', 140),
+            line('appendix', 'Appendix', 165, 15, 'heading')]
+    page = dict(scan=1, source='test publication', dimensions=[320, 220], regions=rows)
+    tree = infer_book([page])
+    regions = {r['id']: r for r in tree['pages'][0]['regions']}
+    assert regions['fragment']['entry'] == [1, 'first']
+    assert regions['fragment2']['entry'] == [1, 'second']
+    assert regions['appendix']['role'] == 'heading'

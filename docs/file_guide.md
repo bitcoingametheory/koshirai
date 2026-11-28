@@ -54,8 +54,12 @@ Runtime files support scanning and lookup; the other categories support installa
 | [book_layout/agreement.py](../book_layout/agreement.py) | book layout | Freeze and test at most two complete ownership alternatives per passage. |
 | [book_layout/benchmark/RESULTS.md](../book_layout/benchmark/RESULTS.md) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/atlas-example.json](../book_layout/benchmark/atlas-example.json) | layout evidence | Published layout benchmark results or source-bound heading replay. |
+| [book_layout/benchmark/comphrdoc.py](../book_layout/benchmark/comphrdoc.py) | book layout | Replay section, paragraph and caption ownership on the annotated CompHRDoc test split. |
+| [book_layout/benchmark/folio_templates.py](../book_layout/benchmark/folio_templates.py) | book layout | Hold out each fifth page. Use the same numeric candidates for the geometric baseline and the template test. |
 | [book_layout/benchmark/fujishiro-koto.json.gz](../book_layout/benchmark/fujishiro-koto.json.gz) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/fujishiro-shinto.json.gz](../book_layout/benchmark/fujishiro-shinto.json.gz) | layout evidence | Published layout benchmark results or source-bound heading replay. |
+| [book_layout/benchmark/fujishiro_clusters.py](../book_layout/benchmark/fujishiro_clusters.py) | book layout | Test geometry-only section transfer between the two published Fujishiro registers. |
+| [book_layout/benchmark/patent_claims.py](../book_layout/benchmark/patent_claims.py) | book layout | Compare a frozen book_layout tree with the numbered claims in a publication's HTML. |
 | [book_layout/benchmark/printer-heading-check-37e2bfe566.json](../book_layout/benchmark/printer-heading-check-37e2bfe566.json) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/results.json](../book_layout/benchmark/results.json) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/control.py](../book_layout/control.py) | book layout | Advance the single active source through frozen guesses, checks, repairs and qualification. |

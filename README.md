@@ -182,3 +182,7 @@ Fork current main and submit reproduction steps and before/after evidence. Run t
 credentials or corpus databases. Follow the [contribution guide](docs/reviewed_contributions.md).
 [MIT](LICENSE) covers original code; [third-party notices](docs/notices/third_party_data.md)
 cover separate software and data terms. External models keep their own licenses.
+
+## Publisher-method comparison
+
+The book-layout suite includes a comparison with Déjean’s page-template patent and Fischer’s line-layout method, a full 500-document hierarchy test, and an original-code experiment on both Fujishiro editions. The report distinguishes complete paragraphs, located captions and verified whole books. Each technical result links to its source or replay. [Research comparison](book_layout/RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [Run the benchmarks](book_layout/README.md#replay-the-research-comparison)

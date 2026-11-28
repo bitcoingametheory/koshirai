@@ -100,3 +100,9 @@ checkout, index and reachable history before publication. Stop auditing after ac
 
 The portable book_layout suite supports learn-columns, parse --prior and held comparison of vertical register fields. Input and evidence contracts are in [the parser manual](book_layout/README.md).
 Use python -m book_layout outline TREE to inspect the section hierarchy and picture review coverage from a saved parse. A collection index also accepts --work KEY.
+
+## Publisher research and reproducible checks
+
+Read [the method comparison](book_layout/RESEARCH.md#how-closely-the-parser-follows-the-research-brief) and [the replay commands](book_layout/README.md#replay-the-research-comparison).
+Read the `publisher_method_audit` object in [the measured results](book_layout/benchmark/results.json). It identifies patent publications, original-print coverage, Git commit and blob IDs, full-paper versus bibliographic evidence, and independent scores.
+Use the denominators for claim text, ownership, caption association, layout transfer and complete books separately. The 500-document comparison starts from supplied OCR-like text and geometry. Unreviewed passage sets remain unknown.
