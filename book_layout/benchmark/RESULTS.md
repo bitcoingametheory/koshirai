@@ -7,10 +7,10 @@ The public file parser can reconstruct and test meaningful parts of a book. The 
 | Research task | Input | Cached within input | Output | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Picture association and whole-page review | 1,478,920,205 | 1,417,066,880 | 7,625,041 | 1,486,545,246 |
-| Sectioning, general parser and publication | 161,995,842 | 160,356,096 | 514,288 | 162,510,130 |
-| Combined | 1,640,916,047 | 1,577,422,976 | 8,139,329 | 1,649,055,376 |
+| Sectioning, general parser and publication | 164,222,891 | 162,579,584 | 519,999 | 164,742,890 |
+| Combined | 1,643,143,096 | 1,579,646,464 | 8,145,040 | 1,651,288,136 |
 
-Snapshot through **2026-11-28 02:13:35 UTC**. The overnight 24-hour subset used **715,406,674**, including 684,483,840 cached input. The unseen-book verification window accounted for **20,541,054** of its 50,000,000 allowance. The public release window had used **5,354,248** of 20,000,000 at this snapshot. All three windows overlap the task totals above. The separately recorded earlier English reference proof used 1,103,121 tokens.
+Snapshot through **2026-11-28 02:16:24 UTC**. The overnight 24-hour subset used **715,406,674**, including 684,483,840 cached input. The unseen-book verification window accounted for **20,541,054** of its 50,000,000 allowance. The public release window had used **7,587,008** of 20,000,000 at this snapshot. All three windows overlap the task totals above. The separately recorded earlier English reference proof used 1,103,121 tokens.
 
 Input includes cached input. The total is input plus output. These are native token counts across planning, implementation, management and review. They do not give a dollar cost, tokens per vision crop, or tokens attributable to each layout algorithm. The machine-readable ledger groups every recorded increment for the two directly scoped tasks by UTC hour and phase. It also preserves overlapping windows separately, including the overnight retrospective and the publication allowance. Earlier related English reference book proof work is listed separately. The accounting cutoff is a timestamp, so later work can be added without recounting the historical sessions. [Ledger, method register and scores](results.json)
 
@@ -73,3 +73,5 @@ The initial proposal includes HRDoc, Archival Structures, LayoutDM, PaddleOCR, S
 ## Release verification
 
 The public package carries all 16 source modules and their 265 original function definitions, with a portable runtime for file hashing, numerical labels, geometry and edition bindings. The isolated checkout test run passed 159 tests and skipped 11. An installed wheel imported all 17 modules and parsed the two full Fujishiro editions before returning the requested spreads. The printer replay from the installed wheel reproduced all six expected counts. The ownership and full-book scores above retain their original verification status.
+
+GitHub served all 26 published folder files at the [verified release commit](https://github.com/bitcoingametheory/koshirai/commit/750052e31a8456f17a150248c54c3b8f238f825c). A fresh clone of that commit passed the full suite (159 passed, 11 skipped) and both complete-edition parses. Its offline PDF replay reported 8 calibration exclusions, 345 judged, 0 correct before, 277 after, 277 gains and 0 regressions. The token snapshot above includes work through that remote verification.

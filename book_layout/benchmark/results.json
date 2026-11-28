@@ -3133,7 +3133,7 @@
   ],
   "token_accounting": {
     "unit": "native input plus output; cached input is included in input",
-    "cutoff_utc": "2026-11-28 02:13:35",
+    "cutoff_utc": "2026-11-28 02:16:24",
     "direct_task_totals": {
       "Picture association and whole-page review": {
         "input": 1478920205,
@@ -3144,20 +3144,20 @@
         "last_record_utc": "2026-11-27 14:29:25"
       },
       "Sectioning, general parser and publication": {
-        "input": 161995842,
-        "cached_input": 160356096,
-        "uncached_input": 1639746,
-        "output": 514288,
-        "total": 162510130,
-        "last_record_utc": "2026-11-28 02:13:35"
+        "input": 164222891,
+        "cached_input": 162579584,
+        "uncached_input": 1643307,
+        "output": 519999,
+        "total": 164742890,
+        "last_record_utc": "2026-11-28 02:16:24"
       }
     },
     "combined_direct_tasks": {
-      "input": 1640916047,
-      "cached_input": 1577422976,
-      "uncached_input": 63493071,
-      "output": 8139329,
-      "total": 1649055376
+      "input": 1643143096,
+      "cached_input": 1579646464,
+      "uncached_input": 63496632,
+      "output": 8145040,
+      "total": 1651288136
     },
     "earlier_related_english_proof": {
       "total": 1103121,
@@ -3806,12 +3806,12 @@
         "hour_utc": "2026-11-28T02:00Z",
         "task": "Sectioning, general parser and publication",
         "phase": "implementation",
-        "events": 3,
-        "input": 15768797,
-        "cached_input": 15627904,
-        "uncached_input": 140893,
-        "output": 58639,
-        "total": 15827436
+        "events": 4,
+        "input": 17995846,
+        "cached_input": 17851392,
+        "uncached_input": 144454,
+        "output": 64350,
+        "total": 18060196
       }
     ],
     "nested_windows": [
@@ -3851,8 +3851,8 @@
         "name": "Public release window through accounting cutoff",
         "authorized_utc": "2026-11-28 02:02:42.334",
         "start_total": 157155882,
-        "end_total": 162510130,
-        "spent": 5354248,
+        "end_total": 164742890,
+        "spent": 7587008,
         "allowance": 20000000
       }
     ],
