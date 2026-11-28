@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "9ec828fcbba6f44ef408a4b7b82baf531007eee2cf1c7587c6fb8b6892c91b94"
+      "sha256": "993d9f64d3a14664641e9a744ee7342bf217eb77f2095be46447afa2bea57f7f"
     },
     {
       "path": "benchmarks/README.md",
@@ -734,7 +734,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "18cba3f4c8601fbd0fe44d3528ef4e9fecd3edc056e20fe8e176c51da7723356"
+      "sha256": "ffe266f5dbcf1e0f12e488f3517a934c5484d636e1b556a6b067a4157801cbd6"
     },
     {
       "path": "pyproject.toml",
