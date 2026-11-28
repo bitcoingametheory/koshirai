@@ -14,6 +14,12 @@ GUIDE = ROOT/'docs/file_guide.md'
 
 def purpose(path):
     relative=path.relative_to(ROOT)
+    if relative.parts[0]=='book_layout':
+        if path.suffix=='.py':
+            return 'book layout',ast.get_docstring(ast.parse(path.read_text())).splitlines()[0]
+        if 'benchmark' in relative.parts:
+            return 'layout evidence','Published layout benchmark results or source-bound heading replay.'
+        return 'parser documentation','Public book layout workflow, input contract and verification commands.'
     if relative.parts[0]=='kanji_translator':
         if path.suffix=='.py':
             tree=ast.parse(path.read_text())

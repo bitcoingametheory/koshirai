@@ -1,0 +1,20 @@
+# Koshirai book_layout
+Manual: [README.md](README.md)
+Original goal, candidate methods and references: [RESEARCH.md](RESEARCH.md)
+Observed outcomes, token definitions and limits: [benchmark/RESULTS.md](benchmark/RESULTS.md)
+Machine-readable results, unit-level comparisons, method register and accounting: [benchmark/results.json](benchmark/results.json)
+Entry point: python -m book_layout
+File input: JSON, gzip-compressed JSON, or PDF with native text (install layout extra).
+Input order: increasing physical scan. Page identity: source, scan, dimensions, unit and optional frame.
+Evidence: preserve original region ID, bbox, text, mode, offsets and any missing geometry.
+Inference: fit edition-wide body style, edge repeats, folio offsets and odd/even margins. Confirm contents titles at predicted scans. Nest headings and entries, assign paragraphs, link numbered references to captions and candidate image components.
+Output schema: book-layout-v1. Location: [scan, region_id]. Read rules, sections, registered_sections, entries, captions, and pages[].{regions,reading_order,paragraphs,figures,relations,picture_links,holds}.
+Cost: parse, verify and replay run locally without model calls. Earlier OCR and independent visual reviews have separate costs.
+Japanese: retain local writing mode. On traditional Fujishiro spreads, top to bottom in the rightmost column, right leaf before left. Compare folios against scan order.
+Exceptions: keep out-of-margin lines and source offsets. A unique caption label does not verify a complete crop or all explanatory passages.
+Calibration: bind observations to edition, frozen forecast, source, scan, region and receipt. Missing observations keep the forecast. Compare on held scans and record regressions.
+Examples: python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 238 --output koto.json
+Examples: python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --page 63 --output shinto.json
+Verification: python -m book_layout verify before.json after.json held.json
+Public replay: python -m book_layout replay /usr/share/doc/printer-driver-foo2zjs/manual.pdf
+Runtime boundary: file mode runs independently. Manifest, review and supervisor modes need operator-provided corpus adapters.

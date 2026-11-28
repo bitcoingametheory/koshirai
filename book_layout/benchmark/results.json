@@ -1,0 +1,4314 @@
+{
+  "schema": "book-layout-benchmark-v1",
+  "public_outline": {
+    "make": {
+      "before": {
+        "total": 170,
+        "proposed": 337,
+        "title": 166,
+        "level": 166,
+        "parent": 142,
+        "parents_correct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          76,
+          77,
+          89,
+          90,
+          91,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          133,
+          134,
+          135,
+          136,
+          137,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          168,
+          169
+        ]
+      },
+      "after": {
+        "total": 170,
+        "proposed": 289,
+        "title": 166,
+        "level": 166,
+        "parent": 162,
+        "parents_correct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          168,
+          169
+        ]
+      }
+    },
+    "coreutils": {
+      "before": {
+        "total": 265,
+        "proposed": 417,
+        "title": 261,
+        "level": 256,
+        "parent": 243,
+        "parents_correct": [
+          0,
+          1,
+          2,
+          3,
+          15,
+          16,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          183,
+          184,
+          185,
+          186,
+          187,
+          189,
+          194,
+          195,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          264
+        ]
+      },
+      "after": {
+        "total": 265,
+        "proposed": 351,
+        "title": 261,
+        "level": 256,
+        "parent": 243,
+        "parents_correct": [
+          0,
+          1,
+          2,
+          3,
+          15,
+          16,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          183,
+          184,
+          185,
+          186,
+          187,
+          189,
+          194,
+          195,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          264
+        ]
+      }
+    }
+  },
+  "mime_info": {
+    "scans": 19,
+    "outline": 24,
+    "complete_outline": 24,
+    "proposed": 26,
+    "paragraphs": 121,
+    "complete_text_and_parent": 95
+  },
+  "printer": {
+    "scans": 93,
+    "outline": 388,
+    "alignable": 353,
+    "calibration": 8,
+    "judged": 345,
+    "before": 0,
+    "after": 277,
+    "regressions": 0,
+    "gains": 277
+  },
+  "patent": {
+    "publication": "US8719700B2",
+    "scans": 19,
+    "claims": 20,
+    "ordered_claims": 20,
+    "explicit_dependencies": 18,
+    "matched_dependencies": 18,
+    "extra_dependencies": 0
+  },
+  "reference_editions": [
+    {
+      "edition": "Fujishiro Kotō",
+      "scans": 243,
+      "rectangles": 15430,
+      "regions_mapped_to_text": 15424,
+      "held_regions": 6,
+      "retained_sections": 6,
+      "high_level_headings_from_geometry": 0,
+      "candidate_entries": 776,
+      "order_agreement": [
+        134,
+        134
+      ],
+      "adjacent_in_both": [
+        127,
+        134
+      ],
+      "hidden_section_labels": [
+        42,
+        44
+      ],
+      "right_leaf_first": [
+        21,
+        21
+      ],
+      "whole_spread_order": [
+        2,
+        32
+      ],
+      "globally_unassigned_scans": 9,
+      "whole_subject_before": 60,
+      "whole_subject_after": 64,
+      "whole_subject_judged": 121,
+      "pictures_in_cohort": 467,
+      "full_passage_sets_judged": 5,
+      "full_passage_sets_predicted_correctly": 2,
+      "full_passage_sets_read_back": 5
+    },
+    {
+      "edition": "Fujishiro Shintō",
+      "scans": 258,
+      "rectangles": 15065,
+      "regions_mapped_to_text": 15060,
+      "held_regions": 5,
+      "retained_sections": 6,
+      "high_level_headings_from_geometry": 0,
+      "candidate_entries": 777,
+      "order_agreement": [
+        32,
+        32
+      ],
+      "adjacent_in_both": [
+        28,
+        32
+      ],
+      "hidden_section_labels": [
+        47,
+        48
+      ],
+      "right_leaf_first": [
+        5,
+        5
+      ],
+      "whole_spread_order": [
+        1,
+        7
+      ],
+      "globally_unassigned_scans": 6,
+      "whole_subject_judged": 0,
+      "pictures_in_cohort": 174,
+      "full_passage_sets_judged": 0,
+      "full_passage_sets_predicted_correctly": null
+    },
+    {
+      "edition": "English reference book",
+      "scans": 376,
+      "rectangles": 24589,
+      "regions_mapped_to_text": 24469,
+      "held_regions": 17,
+      "graphic_dispositions": 103,
+      "registered_section_openings": 118,
+      "chapter_witnesses_judged": 85,
+      "chapter_matches_before": 2,
+      "chapter_matches_after": 85,
+      "caption_nodes": 98,
+      "figure_text_links_before": 341,
+      "figure_text_links_after": 383,
+      "caption_scopes_covered": [
+        8,
+        10
+      ],
+      "plate_marker_and_legend": [
+        31,
+        48
+      ],
+      "unambiguous_panel": [
+        14,
+        48
+      ]
+    }
+  ],
+  "private_qualification": {
+    "books": 3,
+    "qualified": 0,
+    "new_fresh_pages_credited_by_replay": 0
+  },
+  "margin_controls": [
+    {
+      "edition": "Fujishiro Kotō",
+      "controls": 4,
+      "rectangles": 806,
+      "crossing": 64,
+      "contrast_outside": 58
+    },
+    {
+      "edition": "Fujishiro Shintō",
+      "controls": 1,
+      "rectangles": 52,
+      "crossing": 3,
+      "contrast_outside": 2
+    },
+    {
+      "edition": "Additional catalogue",
+      "controls": 5,
+      "rectangles": 131,
+      "crossing": 15,
+      "contrast_outside": 12
+    }
+  ],
+  "table_picture_errors": {
+    "corrected": 14,
+    "judged": 16,
+    "held_corrected": 11,
+    "held_judged": 13
+  },
+  "unavailable": {
+    "total_checks": 1091,
+    "without_verdict": 489,
+    "opaque_text_check": 227,
+    "optical_reader_route": 111,
+    "line_alignment": 64,
+    "incomplete_page_inventory": 35,
+    "hosted_evidence": 28,
+    "unexplained_ink_or_missing_line": 24,
+    "strategy_reviews": 68,
+    "reviews_with_only_missing_observations": 30
+  },
+  "public_figure_questions": [
+    {
+      "paper": "icml13_1",
+      "cohort": "development",
+      "scan": 6,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml13_1",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.85
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 2,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 4,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.33
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.78
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.15
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.8
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 7,
+      "kind": "Table",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.96
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.96
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.72
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.72
+      }
+    },
+    {
+      "paper": "icml13_2",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.68
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.68
+      }
+    },
+    {
+      "paper": "icml13_3",
+      "cohort": "development",
+      "scan": 2,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml13_3",
+      "cohort": "development",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.1
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.1
+      }
+    },
+    {
+      "paper": "icml13_3",
+      "cohort": "development",
+      "scan": 7,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_3",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      }
+    },
+    {
+      "paper": "icml13_3",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Table",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_4",
+      "cohort": "development",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      }
+    },
+    {
+      "paper": "icml13_4",
+      "cohort": "development",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.96
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.96
+      }
+    },
+    {
+      "paper": "icml13_4",
+      "cohort": "development",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.96
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.96
+      }
+    },
+    {
+      "paper": "icml13_4",
+      "cohort": "development",
+      "scan": 6,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_4",
+      "cohort": "development",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.92
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.92
+      }
+    },
+    {
+      "paper": "icml13_4",
+      "cohort": "development",
+      "scan": 7,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_5",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.78
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml13_5",
+      "cohort": "development",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.78
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.78
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 1.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 1.0
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 4,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 5,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "6",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "7",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml13_6",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml13_7",
+      "cohort": "held",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.29
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.29
+      }
+    },
+    {
+      "paper": "icml13_7",
+      "cohort": "held",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.12
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.12
+      }
+    },
+    {
+      "paper": "icml13_7",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      }
+    },
+    {
+      "paper": "icml13_7",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.83
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 1,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.24
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.32
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 5,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.11
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.23
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.75
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.75
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml13_8",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.57
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.57
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 4,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.73
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 7,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.01
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.48
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.97
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.94
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.94
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.01
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.14
+      }
+    },
+    {
+      "paper": "icml13_9",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.01
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.11
+      }
+    },
+    {
+      "paper": "icml13_10",
+      "cohort": "held",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.19
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.19
+      }
+    },
+    {
+      "paper": "icml13_10",
+      "cohort": "held",
+      "scan": 5,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.51
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.51
+      }
+    },
+    {
+      "paper": "icml13_10",
+      "cohort": "held",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.78
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.78
+      }
+    },
+    {
+      "paper": "icml13_10",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.84
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.84
+      }
+    },
+    {
+      "paper": "icml13_10",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.87
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.87
+      }
+    },
+    {
+      "paper": "icml13_10",
+      "cohort": "held",
+      "scan": 8,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml14_1",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.77
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.77
+      }
+    },
+    {
+      "paper": "icml14_1",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      }
+    },
+    {
+      "paper": "icml14_2",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.31
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.31
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 5,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.95
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.95
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 5,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.88
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.88
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.41
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.41
+      }
+    },
+    {
+      "paper": "icml14_3",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.94
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.94
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 5,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.88
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.88
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.77
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.77
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.77
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.77
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.72
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.72
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "6",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "7",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "8",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.81
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.81
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "9",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.79
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "10",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "11",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.68
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.68
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "12",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.0
+      }
+    },
+    {
+      "paper": "icml14_5",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "13",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.86
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.86
+      }
+    },
+    {
+      "paper": "icml14_6",
+      "cohort": "additional_transfer",
+      "scan": 1,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.46
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.46
+      }
+    },
+    {
+      "paper": "icml14_6",
+      "cohort": "additional_transfer",
+      "scan": 2,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.81
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.81
+      }
+    },
+    {
+      "paper": "icml14_6",
+      "cohort": "additional_transfer",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.93
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.93
+      }
+    },
+    {
+      "paper": "icml14_6",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.49
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.49
+      }
+    },
+    {
+      "paper": "icml14_6",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.71
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.71
+      }
+    },
+    {
+      "paper": "icml14_7",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.48
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.48
+      }
+    },
+    {
+      "paper": "icml14_8",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.95
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.95
+      }
+    },
+    {
+      "paper": "icml14_8",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml14_8",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Table",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml14_8",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Table",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.99
+      }
+    },
+    {
+      "paper": "icml14_9",
+      "cohort": "additional_transfer",
+      "scan": 3,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.82
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.82
+      }
+    },
+    {
+      "paper": "icml14_9",
+      "cohort": "additional_transfer",
+      "scan": 5,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.89
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.89
+      }
+    },
+    {
+      "paper": "icml14_9",
+      "cohort": "additional_transfer",
+      "scan": 5,
+      "kind": "Table",
+      "label": "1",
+      "before": {
+        "anchor": false,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      },
+      "after": {
+        "anchor": false,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0
+      }
+    },
+    {
+      "paper": "icml14_9",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.19
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": false,
+        "box": false,
+        "best": 0.19
+      }
+    },
+    {
+      "paper": "icml14_9",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.82
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.82
+      }
+    },
+    {
+      "paper": "icml14_10",
+      "cohort": "additional_transfer",
+      "scan": 4,
+      "kind": "Figure",
+      "label": "1",
+      "before": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.94
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": false,
+        "author_box": true,
+        "box": true,
+        "best": 0.94
+      }
+    },
+    {
+      "paper": "icml14_10",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "2",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.98
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.98
+      }
+    },
+    {
+      "paper": "icml14_10",
+      "cohort": "additional_transfer",
+      "scan": 6,
+      "kind": "Figure",
+      "label": "3",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      }
+    },
+    {
+      "paper": "icml14_10",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "4",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": true,
+        "box": true,
+        "best": 0.85
+      }
+    },
+    {
+      "paper": "icml14_10",
+      "cohort": "additional_transfer",
+      "scan": 7,
+      "kind": "Figure",
+      "label": "5",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.41
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.41
+      }
+    },
+    {
+      "paper": "icml14_10",
+      "cohort": "additional_transfer",
+      "scan": 8,
+      "kind": "Figure",
+      "label": "6",
+      "before": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.42
+      },
+      "after": {
+        "anchor": true,
+        "full_caption": true,
+        "author_box": false,
+        "box": false,
+        "best": 0.42
+      }
+    }
+  ],
+  "token_accounting": {
+    "unit": "native input plus output; cached input is included in input",
+    "cutoff_utc": "2026-11-28 02:13:35",
+    "direct_task_totals": {
+      "Picture association and whole-page review": {
+        "input": 1478920205,
+        "cached_input": 1417066880,
+        "uncached_input": 61853325,
+        "output": 7625041,
+        "total": 1486545246,
+        "last_record_utc": "2026-11-27 14:29:25"
+      },
+      "Sectioning, general parser and publication": {
+        "input": 161995842,
+        "cached_input": 160356096,
+        "uncached_input": 1639746,
+        "output": 514288,
+        "total": 162510130,
+        "last_record_utc": "2026-11-28 02:13:35"
+      }
+    },
+    "combined_direct_tasks": {
+      "input": 1640916047,
+      "cached_input": 1577422976,
+      "uncached_input": 63493071,
+      "output": 8139329,
+      "total": 1649055376
+    },
+    "earlier_related_english_proof": {
+      "total": 1103121,
+      "scope": "Earlier separately named proof. Excluded from the two directly scoped research ledgers."
+    },
+    "hourly_phase_deltas": [
+      {
+        "hour_utc": "2026-11-24T16:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 5,
+        "input": 27195391,
+        "cached_input": 26577664,
+        "uncached_input": 617727,
+        "output": 110016,
+        "total": 27305407
+      },
+      {
+        "hour_utc": "2026-11-24T17:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 2,
+        "input": 11421384,
+        "cached_input": 11231360,
+        "uncached_input": 190024,
+        "output": 57966,
+        "total": 11479350
+      },
+      {
+        "hour_utc": "2026-11-24T18:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 4,
+        "input": 40057318,
+        "cached_input": 39569152,
+        "uncached_input": 488166,
+        "output": 139947,
+        "total": 40197265
+      },
+      {
+        "hour_utc": "2026-11-24T19:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 3,
+        "input": 24333316,
+        "cached_input": 23755776,
+        "uncached_input": 577540,
+        "output": 53306,
+        "total": 24386622
+      },
+      {
+        "hour_utc": "2026-11-24T20:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 4,
+        "input": 23567178,
+        "cached_input": 23315456,
+        "uncached_input": 251722,
+        "output": 78250,
+        "total": 23645428
+      },
+      {
+        "hour_utc": "2026-11-24T20:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "planning",
+        "events": 1,
+        "input": 676091,
+        "cached_input": 669056,
+        "uncached_input": 7035,
+        "output": 1618,
+        "total": 677709
+      },
+      {
+        "hour_utc": "2026-11-24T21:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 2,
+        "input": 7415988,
+        "cached_input": 7316096,
+        "uncached_input": 99892,
+        "output": 29802,
+        "total": 7445790
+      },
+      {
+        "hour_utc": "2026-11-24T22:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 3,
+        "input": 34343843,
+        "cached_input": 34052096,
+        "uncached_input": 291747,
+        "output": 132614,
+        "total": 34476457
+      },
+      {
+        "hour_utc": "2026-11-24T22:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "planning",
+        "events": 1,
+        "input": 2476343,
+        "cached_input": 2466816,
+        "uncached_input": 9527,
+        "output": 7762,
+        "total": 2484105
+      },
+      {
+        "hour_utc": "2026-11-24T23:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 1,
+        "input": 7489492,
+        "cached_input": 7392256,
+        "uncached_input": 97236,
+        "output": 32269,
+        "total": 7521761
+      },
+      {
+        "hour_utc": "2026-11-25T02:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 1,
+        "input": 83836256,
+        "cached_input": 83081216,
+        "uncached_input": 755040,
+        "output": 310230,
+        "total": 84146486
+      },
+      {
+        "hour_utc": "2026-11-25T18:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 1,
+        "input": 98958753,
+        "cached_input": 97905536,
+        "uncached_input": 1053217,
+        "output": 331682,
+        "total": 99290435
+      },
+      {
+        "hour_utc": "2026-11-25T19:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 78,
+        "input": 64869745,
+        "cached_input": 63527936,
+        "uncached_input": 1341809,
+        "output": 271056,
+        "total": 65140801
+      },
+      {
+        "hour_utc": "2026-11-25T20:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 159,
+        "input": 30848280,
+        "cached_input": 29643776,
+        "uncached_input": 1204504,
+        "output": 254136,
+        "total": 31102416
+      },
+      {
+        "hour_utc": "2026-11-25T21:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 219,
+        "input": 3138120,
+        "cached_input": 2021504,
+        "uncached_input": 1116616,
+        "output": 136051,
+        "total": 3274171
+      },
+      {
+        "hour_utc": "2026-11-25T22:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 259,
+        "input": 3767351,
+        "cached_input": 2600320,
+        "uncached_input": 1167031,
+        "output": 122059,
+        "total": 3889410
+      },
+      {
+        "hour_utc": "2026-11-25T23:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 315,
+        "input": 4599305,
+        "cached_input": 3307136,
+        "uncached_input": 1292169,
+        "output": 105802,
+        "total": 4705107
+      },
+      {
+        "hour_utc": "2026-11-26T00:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 335,
+        "input": 4862749,
+        "cached_input": 3525248,
+        "uncached_input": 1337501,
+        "output": 102534,
+        "total": 4965283
+      },
+      {
+        "hour_utc": "2026-11-26T01:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 330,
+        "input": 34085547,
+        "cached_input": 32200576,
+        "uncached_input": 1884971,
+        "output": 143603,
+        "total": 34229150
+      },
+      {
+        "hour_utc": "2026-11-26T02:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 219,
+        "input": 3263781,
+        "cached_input": 1954944,
+        "uncached_input": 1308837,
+        "output": 148945,
+        "total": 3412726
+      },
+      {
+        "hour_utc": "2026-11-26T03:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 80,
+        "input": 46228726,
+        "cached_input": 45460096,
+        "uncached_input": 768630,
+        "output": 165360,
+        "total": 46394086
+      },
+      {
+        "hour_utc": "2026-11-26T04:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 115,
+        "input": 1727319,
+        "cached_input": 771072,
+        "uncached_input": 956247,
+        "output": 86896,
+        "total": 1814215
+      },
+      {
+        "hour_utc": "2026-11-26T05:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 154,
+        "input": 64953916,
+        "cached_input": 63241216,
+        "uncached_input": 1712700,
+        "output": 332141,
+        "total": 65286057
+      },
+      {
+        "hour_utc": "2026-11-26T06:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 156,
+        "input": 2383258,
+        "cached_input": 747136,
+        "uncached_input": 1636122,
+        "output": 166229,
+        "total": 2549487
+      },
+      {
+        "hour_utc": "2026-11-26T07:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 176,
+        "input": 2723983,
+        "cached_input": 1145600,
+        "uncached_input": 1578383,
+        "output": 167593,
+        "total": 2891576
+      },
+      {
+        "hour_utc": "2026-11-26T08:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 152,
+        "input": 2463048,
+        "cached_input": 816128,
+        "uncached_input": 1646920,
+        "output": 162627,
+        "total": 2625675
+      },
+      {
+        "hour_utc": "2026-11-26T09:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 199,
+        "input": 3216119,
+        "cached_input": 1386496,
+        "uncached_input": 1829623,
+        "output": 168767,
+        "total": 3384886
+      },
+      {
+        "hour_utc": "2026-11-26T10:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 201,
+        "input": 121129660,
+        "cached_input": 118381696,
+        "uncached_input": 2747964,
+        "output": 513301,
+        "total": 121642961
+      },
+      {
+        "hour_utc": "2026-11-26T11:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 164,
+        "input": 2725232,
+        "cached_input": 1239424,
+        "uncached_input": 1485808,
+        "output": 160784,
+        "total": 2886016
+      },
+      {
+        "hour_utc": "2026-11-26T12:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 192,
+        "input": 3075403,
+        "cached_input": 1425280,
+        "uncached_input": 1650123,
+        "output": 174292,
+        "total": 3249695
+      },
+      {
+        "hour_utc": "2026-11-26T13:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 173,
+        "input": 2866231,
+        "cached_input": 1161216,
+        "uncached_input": 1705015,
+        "output": 155736,
+        "total": 3021967
+      },
+      {
+        "hour_utc": "2026-11-26T14:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 154,
+        "input": 2572704,
+        "cached_input": 1257344,
+        "uncached_input": 1315360,
+        "output": 164831,
+        "total": 2737535
+      },
+      {
+        "hour_utc": "2026-11-26T15:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 95,
+        "input": 303457600,
+        "cached_input": 300346624,
+        "uncached_input": 3110976,
+        "output": 706232,
+        "total": 304163832
+      },
+      {
+        "hour_utc": "2026-11-26T16:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 189,
+        "input": 41909793,
+        "cached_input": 38794112,
+        "uncached_input": 3115681,
+        "output": 203268,
+        "total": 42113061
+      },
+      {
+        "hour_utc": "2026-11-26T17:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 354,
+        "input": 61205847,
+        "cached_input": 56547712,
+        "uncached_input": 4658135,
+        "output": 218926,
+        "total": 61424773
+      },
+      {
+        "hour_utc": "2026-11-26T18:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 132,
+        "input": 43857234,
+        "cached_input": 40970880,
+        "uncached_input": 2886354,
+        "output": 194813,
+        "total": 44052047
+      },
+      {
+        "hour_utc": "2026-11-26T19:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 68,
+        "input": 1827485,
+        "cached_input": 517248,
+        "uncached_input": 1310237,
+        "output": 25359,
+        "total": 1852844
+      },
+      {
+        "hour_utc": "2026-11-26T20:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 40,
+        "input": 1064931,
+        "cached_input": 350848,
+        "uncached_input": 714083,
+        "output": 16865,
+        "total": 1081796
+      },
+      {
+        "hour_utc": "2026-11-26T21:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 80,
+        "input": 1759035,
+        "cached_input": 655360,
+        "uncached_input": 1103675,
+        "output": 96367,
+        "total": 1855402
+      },
+      {
+        "hour_utc": "2026-11-26T22:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 68,
+        "input": 1772875,
+        "cached_input": 542720,
+        "uncached_input": 1230155,
+        "output": 80709,
+        "total": 1853584
+      },
+      {
+        "hour_utc": "2026-11-26T23:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 18,
+        "input": 325932,
+        "cached_input": 187776,
+        "uncached_input": 138156,
+        "output": 7410,
+        "total": 333342
+      },
+      {
+        "hour_utc": "2026-11-27T00:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 23,
+        "input": 493979,
+        "cached_input": 212736,
+        "uncached_input": 281243,
+        "output": 3680,
+        "total": 497659
+      },
+      {
+        "hour_utc": "2026-11-27T01:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 21,
+        "input": 446071,
+        "cached_input": 151424,
+        "uncached_input": 294647,
+        "output": 14938,
+        "total": 461009
+      },
+      {
+        "hour_utc": "2026-11-27T03:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 28,
+        "input": 592106,
+        "cached_input": 149760,
+        "uncached_input": 442346,
+        "output": 30901,
+        "total": 623007
+      },
+      {
+        "hour_utc": "2026-11-27T04:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 82,
+        "input": 222533756,
+        "cached_input": 219974016,
+        "uncached_input": 2559740,
+        "output": 649556,
+        "total": 223183312
+      },
+      {
+        "hour_utc": "2026-11-27T05:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 79,
+        "input": 15638154,
+        "cached_input": 14012800,
+        "uncached_input": 1625354,
+        "output": 130719,
+        "total": 15768873
+      },
+      {
+        "hour_utc": "2026-11-27T06:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 93,
+        "input": 2083063,
+        "cached_input": 719616,
+        "uncached_input": 1363447,
+        "output": 91150,
+        "total": 2174213
+      },
+      {
+        "hour_utc": "2026-11-27T07:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 108,
+        "input": 2113545,
+        "cached_input": 1071616,
+        "uncached_input": 1041929,
+        "output": 67100,
+        "total": 2180645
+      },
+      {
+        "hour_utc": "2026-11-27T08:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 89,
+        "input": 2142323,
+        "cached_input": 797184,
+        "uncached_input": 1345139,
+        "output": 43147,
+        "total": 2185470
+      },
+      {
+        "hour_utc": "2026-11-27T09:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 33,
+        "input": 635945,
+        "cached_input": 298240,
+        "uncached_input": 337705,
+        "output": 21812,
+        "total": 657757
+      },
+      {
+        "hour_utc": "2026-11-27T14:00Z",
+        "task": "Picture association and whole-page review",
+        "phase": "implementation",
+        "events": 2,
+        "input": 7788701,
+        "cached_input": 7619584,
+        "uncached_input": 169117,
+        "output": 33884,
+        "total": 7822585
+      },
+      {
+        "hour_utc": "2026-11-27T14:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 1,
+        "input": 8601393,
+        "cached_input": 8521728,
+        "uncached_input": 79665,
+        "output": 27487,
+        "total": 8628880
+      },
+      {
+        "hour_utc": "2026-11-27T14:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "planning",
+        "events": 4,
+        "input": 2235763,
+        "cached_input": 2145408,
+        "uncached_input": 90355,
+        "output": 16268,
+        "total": 2252031
+      },
+      {
+        "hour_utc": "2026-11-27T15:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 7,
+        "input": 30100740,
+        "cached_input": 29862016,
+        "uncached_input": 238724,
+        "output": 97978,
+        "total": 30198718
+      },
+      {
+        "hour_utc": "2026-11-27T16:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 9,
+        "input": 34598888,
+        "cached_input": 34202496,
+        "uncached_input": 396392,
+        "output": 101996,
+        "total": 34700884
+      },
+      {
+        "hour_utc": "2026-11-27T21:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 7,
+        "input": 44087016,
+        "cached_input": 43533440,
+        "uncached_input": 553576,
+        "output": 115845,
+        "total": 44202861
+      },
+      {
+        "hour_utc": "2026-11-27T22:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 1,
+        "input": 2453128,
+        "cached_input": 2448896,
+        "uncached_input": 4232,
+        "output": 5852,
+        "total": 2458980
+      },
+      {
+        "hour_utc": "2026-11-28T00:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 6,
+        "input": 24150117,
+        "cached_input": 24014208,
+        "uncached_input": 135909,
+        "output": 90223,
+        "total": 24240340
+      },
+      {
+        "hour_utc": "2026-11-28T02:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 3,
+        "input": 15768797,
+        "cached_input": 15627904,
+        "uncached_input": 140893,
+        "output": 58639,
+        "total": 15827436
+      }
+    ],
+    "nested_windows": [
+      {
+        "name": "Overnight 24-hour retrospective",
+        "end_utc": "2026-11-27 14:35:00",
+        "parent": "Picture association and whole-page review",
+        "input": 712711369,
+        "cached_input": 684483840,
+        "uncached_input": 28227529,
+        "output": 2695305,
+        "total": 715406674
+      },
+      {
+        "name": "Earlier 30M native session observation",
+        "start_total": 938969524,
+        "end_total": 953116814,
+        "spent": 14147290,
+        "allowance": 30000000,
+        "scope": "Single native session. Observation endpoints bracket the request. Included in the parent association history."
+      },
+      {
+        "name": "Earlier loop window verification snapshot",
+        "start_total": 78388907,
+        "end_total": 122442354,
+        "spent": 44053447,
+        "allowance": 50000000
+      },
+      {
+        "name": "Unseen-book research verification snapshot",
+        "start_total": 126141640,
+        "end_total": 146682694,
+        "spent": 20541054,
+        "allowance": 50000000
+      },
+      {
+        "name": "Public release window through accounting cutoff",
+        "authorized_utc": "2026-11-28 02:02:42.334",
+        "start_total": 157155882,
+        "end_total": 162510130,
+        "spent": 5354248,
+        "allowance": 20000000
+      }
+    ],
+    "per_method_tokens": null,
+    "per_method_attribution": "No exhaustive method or fresh-image label on native usage events."
+  },
+  "recorded_stages": {
+    "Japanese held chronology reopened original frames v1": 1,
+    "Japanese held chronology same-section forecast v1": 1,
+    "Japanese missing exact original frame reopening v1": 1,
+    "Japanese missing page source reopening v1": 1,
+    "all candidate figures blind spot check v1": 1,
+    "benchmark source-bound edition census v1": 3,
+    "blind leaf prediction with adjacent negative controls v1": 1,
+    "book checked English chapter ranges against printed running matter v1": 1,
+    "book checked English complete caption against prior visual scope v1": 1,
+    "book compared original inscription windows v1": 1,
+    "book frozen English numbered caption runs v1": 1,
+    "book frozen English numbered caption runs v2": 1,
+    "book frozen English top level chapter intervals v1": 1,
+    "book frozen original inscription windows v1": 1,
+    "book frozen typed native field attribution v1": 1,
+    "book independent English printed marker and caption OCR v1": 2,
+    "book native English printed marker and caption verification v1": 1,
+    "book native held caption verification request v1": 1,
+    "book physical original margin controls v1": 3,
+    "book selected native typed fields and images v1": 3,
+    "book tested typed native field attribution v1": 1,
+    "compact transcript fallback v1": 16,
+    "corpus verified image passage readback from prior votes v1": 4,
+    "crop sizing and source ordering study methods v1": 1,
+    "direct manager source layout milestone v1": 2,
+    "directed native missing chronology region verification v1": 1,
+    "directed whole-page forecast comparison v1": 8,
+    "edition benchmark finding v1": 41,
+    "edition benchmark paired comparison v1": 11,
+    "edition chronology forecast compared with original rule lines v1": 4,
+    "edition leaf-specific chronology section and positioned cells v1": 1,
+    "edition whole-page forecast retained region census v1": 28,
+    "exact source legend scope through whole forecast v1": 1,
+    "frozen figure passage forecast v1": 1912,
+    "frozen work layout batch v1": 683,
+    "held complete picture passage sets across subject crop repair v1": 1,
+    "image evidence retired disposition v1": 1,
+    "local figure layout sample v1": 725,
+    "localized supplemental picture text v1": 39,
+    "native subject selection through normal reforecast v1": 1,
+    "per-work layout hypothesis v1": 1,
+    "published checker against held subject extent alternatives v1": 1,
+    "publisher inscription quote-role calibration v1": 1,
+    "publisher pattern independent ten freeze v1": 5,
+    "publisher spread pale ink correction census v1": 1,
+    "publisher spread photographic edge correction census v1": 1,
+    "publisher spread seam correction census v1": 1,
+    "registered section and numbered legend directed control v1": 4,
+    "registered table versus detector picture forecast design v1": 1,
+    "retained picture extents versus two blind full-subject inventories v1": 1,
+    "retired local page sweep receipt v1": 1,
+    "ruled table versus photograph paired forecasts v1": 2,
+    "selected OCR layout geometry replay v1": 1,
+    "selected edition semantic benchmark v1": 8,
+    "six minute live layout check v1": 80,
+    "source entry diamond coordinates v1": 1,
+    "source normalized selected OCR replay v1": 1,
+    "source passage rule comparison v1": 1,
+    "unseen book parser benchmark v1": 2,
+    "unseen document predictions v1": 10,
+    "unseen mixed figure source hypotheses v1": 1,
+    "unseen parser neutral line order v1": 6,
+    "verified three edition records, manual owners and exact local revisions v1": 1,
+    "whole forecast input coverage paired design v1": 1,
+    "whole forecast paired region coverage v1": 9,
+    "whole page text geometry correction v1": 1,
+    "whole subject retained shape challenger frozen v1": 1,
+    "work Fujishiro sections paragraphs and picture ownership comparison v1": 2,
+    "work Fujishiro vertical line chain comparison v1": 1,
+    "work aligned plate top control v1": 1,
+    "work aligned plate top inspection v1": 1,
+    "work all-page local text review priority v1": 1,
+    "work archived OCR forecast replay v1": 2,
+    "work archived OCR source batch v1": 137,
+    "work archived OCR source census v1": 2,
+    "work blind outer folio prediction v1": 1,
+    "work calibrated paper print model v1": 2,
+    "work caption endpoint source replay v1": 2,
+    "work catalogue face separation calibration v1": 1,
+    "work catalogue face separation confirmation v1": 1,
+    "work complete page association reader v1": 319,
+    "work complete page inventory reader v1": 1103,
+    "work complete page printed edges reader v1": 43,
+    "work completed frozen ownership calibration v1": 2,
+    "work confirmed geometry predictions before independent replay v1": 1,
+    "work contained print edge batch v1": 2,
+    "work contained print edge forecast verification v1": 2,
+    "work contained print edge source census v1": 2,
+    "work cross-edition paired geometry comparison v1": 1,
+    "work cross-edition paired geometry test selection v1": 1,
+    "work current edition safe margin paired replay v1": 1,
+    "work current isolated printed quotation paired replay v1": 2,
+    "work current measured plate paired forecasts v1": 2,
+    "work current measured plate paired replay v1": 2,
+    "work current rule paired print replay v1": 1,
+    "work date context verification v1": 1,
+    "work design changes missing-evidence replay v1": 1,
+    "work discovery pattern census v1": 8,
+    "work discovery pattern census v2": 477,
+    "work discovery pattern census v3": 2108,
+    "work disjoint semantic repair split v1": 2,
+    "work disjoint source improvement selection v1": 1,
+    "work enlarged folio and original paired strip sheet v1": 2,
+    "work entry marker challenge draw v1": 1,
+    "work entry marker review v1": 1,
+    "work external caption full evidence replay v1": 1,
+    "work faint original mark calibration v1": 1,
+    "work figure association v1": 140,
+    "work figure association-first archival replay v1": 1,
+    "work figure association-first control freeze v1": 1,
+    "work figure association-first control native corroboration v1": 1,
+    "work figure association-first control shadow v1": 1,
+    "work figure association-first control shadow v2": 1,
+    "work figure association-first missing caption corroboration v1": 1,
+    "work figure blind page v2": 16,
+    "work figure blind partial evidence batch v1": 1,
+    "work figure blind partial evidence v1": 17,
+    "work figure blind tile v2": 8452,
+    "work figure character agreement v1": 3267,
+    "work figure cited inscription calibration v1": 1,
+    "work figure cross-gutter cache calibration v1": 1,
+    "work figure evidence v1": 2099,
+    "work figure hosted eligibility v1": 3,
+    "work figure layout routing v1": 1,
+    "work figure layout sample v1": 110,
+    "work figure native link control v1": 1,
+    "work figure neighbor blind calibration v1": 1,
+    "work figure neighbor blind calibration v1 freeze": 1,
+    "work figure neighbor blind calibration v1 optical": 4,
+    "work figure neighbor blind calibration v1 semantic": 4,
+    "work figure optical plate control draw v1": 1,
+    "work figure optical plate control inspection v1": 1,
+    "work figure packing benchmark v1": 2,
+    "work figure packing recovery first v1": 4,
+    "work figure page 55 alias-only calibration v1": 1,
+    "work figure page 55 alias-only calibration v1 freeze": 1,
+    "work figure page 55 alias-only calibration v1 role": 2,
+    "work figure passage routing census v1": 1,
+    "work figure positioned passage census v1": 1,
+    "work figure project fact sheet v1": 1,
+    "work figure provisional ownership witness v1": 2,
+    "work figure rejected blind wire lines v1": 1,
+    "work figure reviewer v1": 44,
+    "work figure reviewer v2": 11,
+    "work figure supervision v1": 313,
+    "work fitted paired mark and edges v1": 1,
+    "work folio and ownership paired selection v1": 1,
+    "work frozen adjacent signature labels v1": 1,
+    "work frozen combined print edge and edition link forecasts v1": 1,
+    "work frozen edition and donor folio predictions v1": 2,
+    "work frozen edition safe margin fit v1": 1,
+    "work frozen observation recovery v1": 6,
+    "work frozen per-picture repairs from first reader v1": 1,
+    "work frozen semantic comparison v1": 12,
+    "work gap print source calibration v1": 3,
+    "work held-out running folio crop sheet v1": 2,
+    "work horizontal catalogue seam challenge v1": 1,
+    "work independent blind folio readings v1": 1,
+    "work independent publisher pattern decision v1": 44,
+    "work independent publisher pattern optical vote v1": 88,
+    "work independent verification of per-picture source crops v1": 2,
+    "work independently paired caption comparison v1": 1,
+    "work interrupted packet reconstruction v1": 1,
+    "work isolated printed signature forecasts v1": 2,
+    "work isolated printed signature held replay v1": 2,
+    "work joint edition geometry and passage replay v1": 1,
+    "work late aligned outline source trial v1": 1,
+    "work learned caption rules before paired replay v1": 1,
+    "work live fresh original frame reconciliation v1": 1,
+    "work live layout folio diagnosis v1": 1,
+    "work live layout nearby inscription hypotheses v1": 1,
+    "work live layout text bottleneck v1": 1,
+    "work local independent whole page calibration v1": 5,
+    "work local publisher structural witness calibration v1": 1,
+    "work located omitted folio witnesses v1": 3,
+    "work lower caption forecast calibration v1": 1,
+    "work measured entry forecasts before paired replay v1": 1,
+    "work measured entry paired replay v1": 1,
+    "work minimal edge coordinate calibration v1": 1,
+    "work minimal photographic edge draw v1": 1,
+    "work minimal photographic edge optical draw v1": 1,
+    "work minimal photographic edge optical verification v1": 1,
+    "work minimal photographic edge source census v1": 1,
+    "work minimal photographic edge trial batch v1": 17,
+    "work missing plate gutter geometry calibration v1": 1,
+    "work missing plate gutter source challenges v1": 1,
+    "work narrow OCR endpoint candidates v1": 1,
+    "work narrow photographed inscription calibration v1": 1,
+    "work native crop continuation challenge v1": 1,
+    "work native crop continuation draw v1": 1,
+    "work native mixed-script paired full-page comparison v1": 1,
+    "work native photographic border witnesses v1": 1,
+    "work numeric print repair proposal v1": 21,
+    "work original and supplemented ownership forecasts v1": 1,
+    "work original blind folio sheet reader v1": 8,
+    "work original competitor note optical draw v1": 1,
+    "work original competitor note optical verification v1": 1,
+    "work original graphic and metallurgy caption verification v1": 1,
+    "work outer catalogue folio paired control v1": 1,
+    "work page-bound catalogue split comparison v1": 1,
+    "work paired current printed quotation forecasts v1": 2,
+    "work paired enlarged folio crop replay v1": 2,
+    "work paired folio geometry candidate v1": 1,
+    "work paired image repair replay v1": 1,
+    "work paired original plate control v1": 1,
+    "work paired ownership adjudication with native readings v1": 1,
+    "work paired ownership adjudication with native readings v1 freeze": 1,
+    "work paired ownership adjudication with native readings v1 role": 2,
+    "work paired plate inspection v1": 1,
+    "work paired plate source batch v1": 17,
+    "work paired plate source census v1": 1,
+    "work paired print seam source replay v1": 1,
+    "work paired publisher inscription agreement sample v1": 1,
+    "work pale boundary source batch v1": 17,
+    "work pale boundary source census v1": 1,
+    "work photograph detail source batch v1": 6,
+    "work photograph detail source calibration v1": 1,
+    "work photograph detail source census v1": 1,
+    "work photograph detail source replay v1": 1,
+    "work photographed inscription calibration v1": 1,
+    "work pictured writing convention v1": 1,
+    "work pictured writing convention v2": 6,
+    "work plate paper component replay v1": 1,
+    "work preexisting Japanese line coverage v1": 2,
+    "work previous positive optical controls v1": 1,
+    "work printed figure reference census v1": 1,
+    "work printed index full layout comparison v1": 2,
+    "work printed plate bottom inspection v1": 2,
+    "work printed plate bottom source batch v1": 21,
+    "work printed plate bottom source census v1": 2,
+    "work printed plate bottom source replay v1": 1,
+    "work printed quotation heading calibration v1": 1,
+    "work printed quotation heading source batch v1": 10,
+    "work printed quotation heading source census v1": 2,
+    "work printed quotation heading source replay v1": 1,
+    "work printed quotation parser replay v1": 1,
+    "work printed quotation partition calibration v1": 2,
+    "work printed terminal glyph candidate census v1": 1,
+    "work prospective missing plate gutter challenge v1": 1,
+    "work publisher archived comparison gap replay v1": 1,
+    "work publisher corrected geometry replay v1": 1,
+    "work publisher direct passage calibration v1": 1,
+    "work publisher entry owner comparison v1": 1,
+    "work publisher forecast batch v1": 17,
+    "work publisher forecast census v1": 1,
+    "work publisher forecast route and edge adjustment replay v1": 1,
+    "work publisher full forecast replay v1": 1,
+    "work publisher glossary row calibration v1": 1,
+    "work publisher grammar calibration v1": 18,
+    "work publisher independent disputed printed glyph v1": 2,
+    "work publisher independent disputed printed glyph v1 freeze": 1,
+    "work publisher layout window closure v1": 1,
+    "work publisher original entry independent reading v1": 2,
+    "work publisher original entry independent reading v1 freeze": 1,
+    "work publisher positioned entry reference comparison v1": 1,
+    "work publisher prospective source comparison v1": 1,
+    "work publisher signature list and pictured form comparison v1": 1,
+    "work publisher spread entries blind forecast v1": 2,
+    "work publisher spread entry batch v1": 17,
+    "work publisher spread entry census v1": 1,
+    "work publisher spread independent optical order v1": 2,
+    "work publisher spread layout comparison v1": 2,
+    "work publisher structural method replacement v1": 1,
+    "work quoted comparison continuation trial v1": 1,
+    "work registered external caption prompt calibration v1": 2,
+    "work registered external caption prompt calibration v1 freeze": 2,
+    "work registered external caption prompt calibration v1 role": 4,
+    "work registered external caption source calibration v1": 1,
+    "work registered passage alias calibration v1": 1,
+    "work rejected late outline collision rule v1": 1,
+    "work replayable blind folio packet transformations v1": 1,
+    "work replayable experimental print fits v1": 1,
+    "work reproducible publisher pattern protocol v1": 2,
+    "work retained semantic forecast v1": 4,
+    "work ruled catalogue calibration v1": 3,
+    "work same-page net improvement report v1": 5,
+    "work scoped image occurrence lookup verification v1": 1,
+    "work screened dictionary occurrence verification v1": 1,
+    "work semantic comparison observation v1": 12,
+    "work separated pictured inscription replay v1": 1,
+    "work separated pictured inscription replay v2": 1,
+    "work sequential folio prospective forecast v1": 1,
+    "work single column optical recovery freeze v1": 1,
+    "work single column optical recovery v1": 1,
+    "work source hierarchy census completion v1": 1,
+    "work source reopened specification v1": 1,
+    "work spread direction and entry field readback v1": 1,
+    "work structural redraw cost replay v1": 1,
+    "work supervision private link verification v1": 1,
+    "work supplementary folio source replay v1": 1,
+    "work target association agreement comparison v1": 1,
+    "work tested adjacent signature labels v1": 1,
+    "work tested edition branch repairs v1": 3,
+    "work tested isolated print quotations v1": 2,
+    "work tested measured plate convention v1": 1,
+    "work text geometry families v1": 31,
+    "work tonal plate source batch v1": 17,
+    "work tonal plate source census v1": 1,
+    "work tonal plate top control v1": 1,
+    "work two reader localized picture and passage validation v1": 1,
+    "work two-leaf reading order calibration v1": 1,
+    "work two-reader paired edition folio check v1": 2,
+    "work uncovered printed fields v1": 179,
+    "work uniquely enclosed writing before paired replay v1": 1,
+    "work uniquely enclosed writing independent comparison v1": 1,
+    "work upstream query scoring comparison v1": 1,
+    "work verified publisher heading and view positions v1": 1,
+    "work verified terminal caption occurrences v1": 1,
+    "work vertically stacked photographic plate control v1": 1,
+    "work whole native index challenge outcome v1": 1,
+    "work whole native index challenge selection v1": 1,
+    "work whole page layout verdict v1": 539,
+    "work whole page text layout calibration v1": 4,
+    "work whole page verdict supersession v1": 2,
+    "work zero detection control draw v1": 1,
+    "work zero detection optical verification v1": 1
+  },
+  "registered_source_rules": {
+    "Meibutsuchō folio margin geometry": 1,
+    "Meibutsuchō leaf body order": 1,
+    "aligned print tops": 1,
+    "archived source OCR": 2,
+    "calibrated catalogue faces": 3,
+    "calibrated paper prints": 1,
+    "caption endpoints": 1,
+    "contained photographic edges": 1,
+    "direct pictured passages": 1,
+    "independent digital text on white page backings": 1,
+    "independently checked print edges": 2,
+    "isolated print quotations": 2,
+    "located printed folios": 3,
+    "lower plate captions": 1,
+    "measured plate entries": 1,
+    "paired photographs": 1,
+    "photograph detail aliases": 1,
+    "photographed inscription": 1,
+    "printed quotation heading": 1,
+    "publisher sections and repeat designs": 6,
+    "publisher spread views": 1,
+    "registered external captions": 1,
+    "registered passage aliases": 1,
+    "selected normalized text": 1,
+    "separate inscription panels": 1,
+    "separate lower captions": 2,
+    "separate printed quotations": 1,
+    "small printed specifications": 1,
+    "verified edition branch repairs": 3,
+    "writing on photographed faces": 1
+  },
+  "controller_rule_events": [
+    {
+      "rule": "bounded entry panels",
+      "status": "checked",
+      "records": 119
+    },
+    {
+      "rule": "bounded entry panels",
+      "status": "frozen",
+      "records": 126
+    },
+    {
+      "rule": "bounded entry panels",
+      "status": "revised",
+      "records": 11
+    },
+    {
+      "rule": "bounded entry panels",
+      "status": "strategy review",
+      "records": 2
+    },
+    {
+      "rule": "direct print references",
+      "status": "branch repair assessed",
+      "records": 6
+    },
+    {
+      "rule": "direct print references",
+      "status": "checked",
+      "records": 82
+    },
+    {
+      "rule": "direct print references",
+      "status": "discovery assessed",
+      "records": 2
+    },
+    {
+      "rule": "direct print references",
+      "status": "frozen",
+      "records": 87
+    },
+    {
+      "rule": "direct print references",
+      "status": "revised",
+      "records": 13
+    },
+    {
+      "rule": "direct print references",
+      "status": "strategy review",
+      "records": 5
+    },
+    {
+      "rule": "headed columns",
+      "status": "checked",
+      "records": 3
+    },
+    {
+      "rule": "headed columns",
+      "status": "frozen",
+      "records": 4
+    },
+    {
+      "rule": "headed columns",
+      "status": "revised",
+      "records": 1
+    },
+    {
+      "rule": "registered",
+      "status": "branch repair assessed",
+      "records": 29
+    },
+    {
+      "rule": "registered",
+      "status": "checked",
+      "records": 1139
+    },
+    {
+      "rule": "registered",
+      "status": "discovery assessed",
+      "records": 24
+    },
+    {
+      "rule": "registered",
+      "status": "frozen",
+      "records": 1157
+    },
+    {
+      "rule": "registered",
+      "status": "revised",
+      "records": 175
+    },
+    {
+      "rule": "registered",
+      "status": "started",
+      "records": 92
+    },
+    {
+      "rule": "registered",
+      "status": "strategy review",
+      "records": 61
+    }
+  ]
+}

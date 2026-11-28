@@ -1,0 +1,82 @@
+# Reverse-engineering the layout of a book
+
+The parser takes one ordered edition and produces a JSON tree with links back to its printed evidence. It can start from a text-bearing PDF or from the OCR, rectangles and reading directions that a previous pass already collected. The second input is how the two Fujishiro examples work. A scan-only PDF returns its image and a hold for missing positioned text. The original pixels remain the evidence for any later optical check.
+
+## Run a whole edition
+
+From the Koshirai checkout with Python 3.12 or later, these commands use only the standard library. Each reads the entire edition before returning the requested spread. Omit `--page` to write the whole tree.
+
+```sh
+python -m book_layout parse book_layout/benchmark/atlas-example.json --output atlas.json
+python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 238 --output koto.json
+python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --page 63 --output shinto.json
+```
+
+For a PDF with selectable text, install the PDF reader and run the same command. Native lines, font measurements, image rectangles and drawing clusters become observations.
+
+```sh
+python -m pip install '.[layout]'
+python -m book_layout parse input.pdf --output tree.json
+```
+
+## From contents to a picture and the paragraph that describes it
+
+The four-scan atlas example is original teaching material. Its contents on scan 1 list *1 Landforms* and *1.1 Valleys* on printed page 10. Open `atlas.json` after running the first command and follow these decisions. [Example input](benchmark/atlas-example.json)
+
+| Level | What the program does | What to inspect in the atlas result |
+| --- | --- | --- |
+| Edition and folios | Count the difference between printed Arabic numerals near the edge and the physical scan number. Keep offsets supported on at least three different scans. Multiple offsets can survive. | All four scans support printed number = scan + 8. Thus printed page 10 points to scan 2. |
+| Contents and chapter | Read a printed contents row, try the supported offsets and look for the same normalized title on the indicated later scan. Distinguish a navigation row from the body heading and from repeated running text. | The chapter at `[2,"chapter"]` records the witness `[1,"toc-ch",10]`. |
+| Section and entry | A stack attaches an opening to the nearest open heading at a shallower level. A peer or shallower opening closes its predecessors. A scan gap marks their ends uncertain. Repeated entry marks and numbered patent claims can open entries within that scope. | Section `[2,"heading"]`, *1.1 Valleys*, has parent `[2,"chapter"]`. The example has no catalogue entry. |
+| Paragraph | Preserve line IDs, offsets and source blocks. Adjacent body lines sharing their block and owners form a paragraph. An open sentence on adjacent scans with matching owners can get an explicit continuation candidate. | The paragraph starting at `[2,"body"]` belongs to *Valleys*. Its literal mention of Figure 1 supplies a reference. |
+| Caption, image and passage | Resolve a printed reference against numbered captions across the edition. Rank nearby picture regions by geometry and group aligned components around the caption. Retain competing captions, missing pictures and entry-wide context. | The text of `body` uniquely references `caption`. The caption proposes `map`, at `[90,268,360,401]`. The unique label and the geometric picture assignment are recorded as separate claims. |
+| Margin exception | Estimate typical bounds separately for odd and even physical scans from normalized line edges at the 5th and 95th percentiles. Preserve text beyond the bounds and mark its position. | The note `aside` at `[498,607,594,619]` has `outside_expected_margin: true`. Its words and coordinates survive. |
+
+In the English reference book, the contents on scan 10 point to printed page 55. Scan 77 contains *Types of Sori* in the terminology chapter. Six diagram captions there have five distinct definition headwords. Two drawings share one definition. In a catalogue, the same word next to a measurement can describe an individual blade. In a patent, a numbered claim can depend on a much earlier claim across a column break. A word match proposes a location. A heading, entry boundary, folio or explicit reference supplies evidence for the relationship.
+
+## Where tokens are spent
+
+The local `parse`, `verify` and `replay` commands make **zero model calls**. They visit all supplied pages using Python and, for PDFs, PyMuPDF. Counters fit the dominant text size, recurring edge strings, folio offsets and entry marks. Coordinate comparisons establish columns and reading order. One edition-wide pass can reuse these decisions throughout the book and resolve a later reference to an earlier figure. Adding a page costs local processing time and memory. Preparing OCR earlier or asking a reviewer for a new visual judgment has its own cost.
+
+A useful review question names two predictions that disagree on an observable feature. For example, does the rule on the left leaf continue the chronology, or has the colophon started? Freeze the forecast, inspect the relevant original with enough surrounding context to see a boundary, record the observation, then test the changed rule on different originals. A missing observation keeps the old forecast and earns zero fresh-page credit. Two readers can agree on the words of a caption and still lack evidence for the full subject of its photograph. Historical token use, missing checks and held regressions are recorded together. [Results and accounting](benchmark/RESULTS.md)
+
+## Two public-domain editions of Fujishiro
+
+The included compressed JSON files contain page dimensions, selected OCR, positioned text and detector boxes, six retained editorial intervals per volume, and public NDL frame links. Each page identifies its source scan and original checksum. Openings carry a checksum of their public witness record. Complete prior picture readings, where available, carry the compared text and coordinates. The text is an OCR reading and can contain errors. NDL records the public-domain designation for both editions. Attribution is to the National Diet Library, Japan. [Kotō catalogue record](https://ndlsearch.ndl.go.jp/books/R100000039-I1116200) · [Shintō catalogue record](https://ndlsearch.ndl.go.jp/books/R100000039-I1116191) · [NDL reuse terms](https://www.ndl.go.jp/en/use/reproduction) · [Edition rights records](../benchmarks/scan_rights.json)
+
+- **Kotō, chronology.** Start on the right leaf of the open spread. Read each vertical body column from top to bottom, moving left through the columns before crossing to the left leaf. On scan 236 the dictionary ends on the right and the chronology opens on the left. The table fills both leaves on scans 237–239 and only the right leaf on scan 240. A whole-page boundary would put colophon material inside the chronology. Earlier work on scan 238 predicted two text rectangles despite 461 positioned regions already being available. The native rules and era heading provided contrary evidence. [Opening on scan 236](https://dl.ndl.go.jp/pid/1116200/1/236) · [Chronology on scan 238](https://dl.ndl.go.jp/pid/1116200/1/238) · [Mixed spread on scan 240](https://dl.ndl.go.jp/pid/1116200/1/240)
+- **Shintō, illustration.** Scan 63 has six pictured tang views. A proposed rectangle cut through the middle view on the left leaf. Widening it is testable on the original. Independent inventories of the entire subject and neighboring subjects were still missing. On scan 145, two readers associated the comparison of signature characters with picture F3. That sentence compares signatures. It does not establish who made the pictured object. [Crop failure on scan 63](https://dl.ndl.go.jp/pid/1116191/1/63) · [Passage and picture on scan 145](https://dl.ndl.go.jp/pid/1116191/1/145)
+
+English body lines normally run left to right within each column. The physical scan sequence and printed folios determine page progression for either edition. Writing mode is local. A horizontal heading, a rotated caption and a vertical body column can share a Japanese spread. The portable parser preserves individual region modes and uses the dominant text direction to order a page. Mixed-mode and whole-spread order remain measured limitations.
+
+## Inputs, output and correction
+
+A JSON object contains `pages` in increasing physical scan order. Each page has `scan`, `source`, `dimensions` as width and height, and `regions`. Each region has a unique string `id`, a `kind`, and a `bbox` of left, top, right and bottom, or null. Text regions carry `text`. Optional fields include `unit`, `frame`, `mode`, `size`, `font`, `bold`, `block` and `offsets`. Retain unpositioned text in `selected_ocr`. Use `image`, `graphic` or `table` for illustration candidates. Native PDF geometry uses unrotated crop-box points. The Fujishiro files declare their own coordinate units. [Input and inference](document.py)
+
+The `book-layout-v1` output records `rules`, inferred `sections`, inherited `registered_sections`, recurring `section_layouts`, `entries`, `captions` and `pages`. Each page carries its original regions, reading order, paragraphs, figures, typed relations, picture links and holds. A location is a physical scan and a region ID. A missing owner, an ambiguous owner and an independently observed empty owner set have different meanings. A geometry-only candidate cannot establish that the linked passages are exhaustive.
+
+```sh
+python -m book_layout parse input.pdf --output before.json
+python -m book_layout parse input.pdf --feedback feedback.json --output after.json
+python -m book_layout verify before.json after.json held.json
+python -m book_layout replay /usr/share/doc/printer-driver-foo2zjs/manual.pdf
+```
+
+Feedback names the frozen `edition` and `forecast` and supplies `observations`. A witnessed `heading_level` observation names `scan`, `source`, `region`, `predicted`, `expected`, `status` and `receipt`. A null level means outside the heading tree. A contradiction can revise all occurrences of the measured font style in this edition. Conflicting votes stay unresolved. Subsequent rounds name their parent forecast. Held observations can test `heading_level`, `precedes`, `caption_lines` and `related_passages`. The verifier excludes the entire calibration scan and reports gains, regressions and missing observations. The printer replay checks the forecast against the matching manual and compares the counts with the published answers. [Replay fixture](benchmark/printer-heading-check-37e2bfe566.json)
+
+## Source map and integration
+
+| Modules | Responsibility |
+| --- | --- |
+| [Command line](__main__.py), [document](document.py), [runtime](runtime.py) | File input, edition-wide fit, hierarchy, graph, comparison, public replay and content identities. |
+| [Sources](sources.py), [sampling](sampling.py), [grammar](grammar.py) | Bind retained observations, sample layouts, derive section witnesses and constrain their sequence. |
+| [Text layout](text_layout.py), [panels](panels.py), [print geometry](print_geometry.py) | Locate columns, folios, plate components, seams, printed rules and figure extents. |
+| [Passages](passages.py), [forecast](forecast.py), [learning](learning.py) | Propose paragraph, picture and entry assignments, freeze alternatives and test rule changes. |
+| [Agreement](agreement.py), [local review](local_review.py), [review](review.py) | Compare independent original-bound readings, check local pixels and record conflicts and incomplete checks. |
+| [Control](control.py), [supervision](supervision.py) | Manage pending reviews, retained forecasts, budgets and verification in a configured corpus deployment. |
+
+File mode runs from a public checkout. Registry commands (`--manifest`, `read`, `patterns`, `inspect`, `benchmark`, `predict`, `prepare-censuses`, `supervise`) integrate with an operator's PostgreSQL corpus, stored original frames and reader adapters. Their implementations are included. The service interfaces they call live in `db`, `ndl` and `kanji_readers`. Supervisor use also needs operator-specified usage and session stores, work directories and systemd unit names. The public file path needs none of these services.
+
+[Starting brief and research citations](RESEARCH.md) · [Experiments, failures and token accounting](benchmark/RESULTS.md) · [Machine-readable guide](llms.txt)
+
+The English corpus integration uses the logical edition prefix `book:EnglishReference:`, the SQL view `catalogue.english_reference_pages` and edition adapters named `english_reference`. An operator maps its own holdings onto those interfaces. Public Fujishiro inputs use NDL frame identifiers.

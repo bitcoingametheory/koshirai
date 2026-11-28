@@ -1,0 +1,241 @@
+{
+  "pages": [
+    {
+      "scan": 1,
+      "source": "example-atlas-v1",
+      "dimensions": [
+        600,
+        800
+      ],
+      "unit": "pt",
+      "regions": [
+        {
+          "id": "contents",
+          "kind": "line",
+          "text": "Contents",
+          "bbox": [
+            75,
+            65,
+            245,
+            87
+          ],
+          "font": "Atlas",
+          "size": 22
+        },
+        {
+          "id": "toc-ch",
+          "kind": "line",
+          "text": "1 Landforms .... 10",
+          "bbox": [
+            75,
+            120,
+            340,
+            132
+          ],
+          "font": "Atlas",
+          "size": 12
+        },
+        {
+          "id": "toc-sec",
+          "kind": "line",
+          "text": "1.1 Valleys .... 10",
+          "bbox": [
+            80,
+            154,
+            345,
+            166
+          ],
+          "font": "Atlas",
+          "size": 12
+        },
+        {
+          "id": "folio",
+          "kind": "line",
+          "text": "9",
+          "bbox": [
+            285,
+            765,
+            310,
+            775
+          ],
+          "font": "Atlas",
+          "size": 10
+        }
+      ]
+    },
+    {
+      "scan": 2,
+      "source": "example-atlas-v1",
+      "dimensions": [
+        600,
+        800
+      ],
+      "unit": "pt",
+      "regions": [
+        {
+          "id": "chapter",
+          "kind": "heading",
+          "text": "1 Landforms",
+          "bbox": [
+            65,
+            60,
+            335,
+            84
+          ],
+          "font": "Atlas",
+          "size": 24
+        },
+        {
+          "id": "heading",
+          "kind": "heading",
+          "text": "1.1 Valleys",
+          "bbox": [
+            70,
+            110,
+            270,
+            128
+          ],
+          "font": "Atlas",
+          "size": 18
+        },
+        {
+          "id": "body",
+          "kind": "line",
+          "text": "Figure 1 shows the valley floor.",
+          "bbox": [
+            80,
+            210,
+            400,
+            222
+          ],
+          "font": "Atlas",
+          "size": 12,
+          "block": 3
+        },
+        {
+          "id": "map",
+          "kind": "image",
+          "bbox": [
+            90,
+            268,
+            360,
+            401
+          ]
+        },
+        {
+          "id": "caption",
+          "kind": "line",
+          "text": "Figure 1. Valley floor",
+          "bbox": [
+            92,
+            414,
+            307,
+            426
+          ],
+          "font": "Atlas",
+          "size": 12
+        },
+        {
+          "id": "aside",
+          "kind": "line",
+          "text": "Margin correction",
+          "bbox": [
+            498,
+            607,
+            594,
+            619
+          ],
+          "font": "Atlas",
+          "size": 12
+        },
+        {
+          "id": "folio",
+          "kind": "line",
+          "text": "10",
+          "bbox": [
+            285,
+            765,
+            310,
+            775
+          ],
+          "font": "Atlas",
+          "size": 10
+        }
+      ]
+    },
+    {
+      "scan": 3,
+      "source": "example-atlas-v1",
+      "dimensions": [
+        600,
+        800
+      ],
+      "unit": "pt",
+      "regions": [
+        {
+          "id": "discussion",
+          "kind": "line",
+          "text": "A stream crosses the valley.",
+          "bbox": [
+            80,
+            175,
+            345,
+            187
+          ],
+          "font": "Atlas",
+          "size": 12
+        },
+        {
+          "id": "folio",
+          "kind": "line",
+          "text": "11",
+          "bbox": [
+            285,
+            765,
+            310,
+            775
+          ],
+          "font": "Atlas",
+          "size": 10
+        }
+      ]
+    },
+    {
+      "scan": 4,
+      "source": "example-atlas-v1",
+      "dimensions": [
+        600,
+        800
+      ],
+      "unit": "pt",
+      "regions": [
+        {
+          "id": "ending",
+          "kind": "line",
+          "text": "The survey ends here.",
+          "bbox": [
+            80,
+            175,
+            345,
+            187
+          ],
+          "font": "Atlas",
+          "size": 12
+        },
+        {
+          "id": "folio",
+          "kind": "line",
+          "text": "12",
+          "bbox": [
+            285,
+            765,
+            310,
+            775
+          ],
+          "font": "Atlas",
+          "size": 10
+        }
+      ]
+    }
+  ]
+}

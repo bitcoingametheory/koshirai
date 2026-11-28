@@ -25,7 +25,7 @@ if [ ! -x "$KANJI_ENV_DIR/bin/python" ]; then
 fi
 stage=$(mktemp -d "$KANJI_CACHE_DIR/install.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT HUP INT TERM
-cp -R "$repo/kanji_translator" "$stage/kanji_translator"
+cp -R "$repo/kanji_translator" "$repo/book_layout" "$stage/"
 cp "$repo/pyproject.toml" "$repo/README.md" "$repo/LICENSE" "$stage/"
 extras=${SETUP_EXTRAS:-images}
 for option in "$@"; do
