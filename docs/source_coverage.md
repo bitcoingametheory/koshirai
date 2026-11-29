@@ -151,3 +151,7 @@ The benchmark records its original bundle hashes. This later glossary-field
 repair adds no new measured OCR or translation accuracy claim.
 
 The current release adds 67 source-linked glossary mappings. Short English labels summarize the cited the primary private reference definitions; the supporting private reference supplies attested Japanese spellings. Citations retain both chains.
+
+## Whole-book benchmark sources
+
+The complete downloadable inputs and graphs come from two NDL public-domain editions. The translation sample and the whole-edition parser have different inventories. Follow the edition identifiers and the frame-level rights register for the material you use. [Public fixtures and graphs](../book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Data notices](notices/third_party_data.md#whole-edition-fixtures-and-research-citations)

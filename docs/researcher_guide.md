@@ -1,5 +1,7 @@
 # API and local research
 
+Use the [book layout manual](../book_layout/README.md) for counts, reading order, source-linked graph output and the two public-domain Fujishiro editions. This guide covers the OCR and dictionary command line.
+
 `kanji-translator scan INPUT --output OUTPUT` accepts a local image/PDF folder.
 The output must be empty and outside the input and checkout. Files sort naturally;
 PDF pages and multi-frame TIFF frames retain order. `--max-pages N` bounds a run.
@@ -107,7 +109,7 @@ records retrieval variants; semantic similarity never supplies missing strokes.
 The default `contextual` profile uses documented source priority.
 The `bert` profile uses a pinned Japanese BERT encoder and a trained role classifier.
 The opt-in `jev` profile uses a hosted, evidence-constrained decision model. Set
-`TYPESAFE_API_KEY` in the environment. See [Jev setup and offline replay](jev_research.md).
+`TYPESAFE_API_KEY` in the environment. See [Jev setup and offline replay](native_semantics.md#jev-configuration-and-evaluation).
 It keeps raw OCR and cited candidates, selects supported roles, and abstains on
 uncertain or unsupported choices. It distinguishes school and tradition categories.
 Competing readings/English senses remain alternatives even when the role is selected.
@@ -134,8 +136,8 @@ their deterministic measurement interpretation. Whole source-mapped personal nam
 own their nested school and given-name fragments. Derivative school/tradition
 suffix groups retain the source stem without inventing a full-expression reading.
 
-See [BERT evidence](bert_evaluation.md) for training, comparisons and remaining
-failures, and [Jev research](jev_research.md) for the implemented hosted decision option.
+See [BERT evidence](native_semantics.md#bert-training-and-evaluation) for training, comparisons and remaining
+failures, and [Jev research](native_semantics.md#jev-configuration-and-evaluation) for the implemented hosted decision option.
 Legacy enhancement, generative translation, vision and Tesseract options are
 retired and fail with migration guidance. Source-reviewed character corrections
 remain separate evidence through `record-review` and corpus review.

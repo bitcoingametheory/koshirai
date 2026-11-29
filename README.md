@@ -13,14 +13,6 @@ translation and PostgreSQL storage are deployment responsibilities; the `scan`
 command does not automatically perform them. Private books, scans and passages
 stay outside public releases. Public examples retain their rights and attribution.
 
-The default parser links each edition’s contents, headings, paragraphs and pictures to their source scans. The collection replay produced 2,075 graphs from 82,047 supplied scans. Use `python -m book_layout outline EDITION.json` to see a saved graph’s relationship coverage. [Parser manual](book_layout/README.md) · [Collection counts and open assignments](book_layout/benchmark/RESULTS.md#one-parser-for-individual-editions-and-the-collection)
-
-Across the two Fujishiro editions, a model trained on either volume found all six registered section openings in the other. Picture boundaries remain harder. On Shintō scan 63, the parser proposed six views. Two independent readers marked 10 and 7 candidates and both left the middle view on the left leaf unresolved. **0 of 3 benchmark books** have independently verified pictures and complete sets of related passages throughout. [Scan 63 and the two readings](book_layout/benchmark/RESULTS.md#shinto-scan-63) · [Original spread](https://dl.ndl.go.jp/pid/1116191/1/63)
-
-Shintō's 37 previously saved picture–passage pairs reached 28 picture records. The mechanical relationship pass now locates relevant text for 950 of the same 1,210 records. Read the relationship type to distinguish a shared entry, text enclosed by a photograph, and a caption for a particular view. The leading photograph on Shintō scan 63 matches the signature example in the preceding entry on scan 62. The two public Fujishiro fixtures reproduce these assignments offline. [Commands and graph format](book_layout/README.md#read-source-linked-paragraphs-and-pictures) · [Coverage and original-page checks](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links)
-
-The two Fujishiro fixtures reproduce 29 checked paths from a printed index row to the named heading on its numbered leaf. The same check records which pictured views still lack a named owner. [Measured examples](book_layout/benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
-
 ## Reading a whole edition
 
 A book-level implementation can start with the selected text and positioned regions already available for each scan. The contents, printed folios and repeated headings establish the section. Within that section, the opening of the next entry limits how far a biography or catalogue description can extend. A caption or inscription may refer to one view, several views, or the entry as a whole. Record each relationship with the original page, coordinates and text offsets.
@@ -145,7 +137,7 @@ The default contextual selector uses source evidence and Japanese boundaries.
 Qwen only assists stroke comparison. BERT and Jev are optional role/meaning selectors;
 model scores are uncalibrated. The optional Astra/Sol **text-semantic** experiment
 is separate from visual transcription; its live comparison remains pending.
-See [native semantics](docs/native_semantics.md) and [approaches tried](docs/approaches.md).
+See [native semantics](docs/native_semantics.md) and [approaches tried](docs/native_semantics.md#method-comparisons).
 
 ## What has been measured
 
@@ -178,7 +170,7 @@ OCR configuration accepts `language=en` with external Tesseract/English data, or
 `backend=koten`, `language=ja`, `script=historical` and external `koten_package`.
 The adapters record external engine hashes; unsupported backends are rejected.
 Add `--install-bert` for BERT; Jev needs `TYPESAFE_API_KEY` and the `jev` profile.
-[Offline Jev replay](docs/jev_research.md) requires no key. No paid inference starts by default.
+[Offline Jev replay](docs/native_semantics.md#jev-configuration-and-evaluation) requires no key. No paid inference starts by default.
 
 ## Contribute
 
@@ -191,30 +183,12 @@ credentials or corpus databases. Follow the [contribution guide](docs/reviewed_c
 [MIT](LICENSE) covers original code; [third-party notices](docs/notices/third_party_data.md)
 cover separate software and data terms. External models keep their own licenses.
 
-## Publisher-method comparison
+## Public research and source boundaries
 
-The book-layout suite includes a comparison with Déjean’s page-template patent and Fischer’s line-layout method, a full 500-document hierarchy test, and an original-code experiment on both Fujishiro editions. The report distinguishes complete paragraphs, located captions and verified whole books. Each technical result links to its source or replay. [Research comparison](book_layout/RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [Run the benchmarks](book_layout/README.md#replay-the-research-comparison)
+Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](book_layout/benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](book_layout/benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](book_layout/README.md#run-a-whole-edition) · [Edition results](book_layout/benchmark/RESULTS.md)
 
-The opposite-volume Fujishiro test recovered six registered openings in each direction. The originals also show where the catalogue, chronology and colophon change partway through a spread. The public replay can predict each leaf separately. The same release includes a complete-claim comparison on 24 newly selected patent prints and separate paragraph-grouping and margin tests. [Run these experiments](book_layout/README.md#replay-the-section-and-paragraph-experiments) · [Read the measured results](book_layout/benchmark/RESULTS.md#source-re-examination-and-independent-tests)
+The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](book_layout/RESEARCH.md#research-source-index) · [Data and patent scope](docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
 
-The parser can follow a title inside a vertical contents column, a paragraph under a multi-line English heading and an image URL back to its published source bytes. [Examples and measured coverage](book_layout/benchmark/RESULTS.md#contents-paragraphs-and-published-assets)
+## Ten-hour replay
 
-On eight Fujishiro spreads, all 36 checked views now lead to the named entry, including pictures carried over a page turn. The parser also follows complete glossary definitions and compares headings between editions. [Originals and results](book_layout/benchmark/RESULTS.md#reading-through-a-page-turn)
-
-On ten additional Fujishiro spreads the first forecast found all 25 headings and identified three of ten pictured smiths. Following entries across consecutive printed folios recovered all ten on replay. [Originals and measured changes](book_layout/benchmark/RESULTS.md#tests-on-previously-unseen-pages)
-
-Six further Fujishiro originals and two English plates verified 23 heading positions, six pictured smiths and twelve figure labels. Independent academic annotations also quantified missed and misplaced headings. [Cross-publication results](book_layout/benchmark/RESULTS.md#transfer-to-a-fresh-original)
-
-All 16 benchmark reader questions have source-grounded answers on the measured examples from four editions. The register preserves the number of checked paragraphs, views, folios, end-matter leaves and complete definitions, together with the prior failures. Read `four_edition_reader_questions` in the [machine register](book_layout/benchmark/results.json) and the [source checks](book_layout/benchmark/RESULTS.md#four-benchmark-editions).
-
-## Reading the lines of a numbered legend
-
-Follow `described_by` from the picture to its complete source passage set. `next_legend_line` gives the order within a numbered legend, including a supported break from one printed column to the next. [Seven checked legends](book_layout/benchmark/RESULTS.md#numbered-captions-across-a-column-break)
-
-## Lexical alternatives in the graph
-
-Read `pages[].nodes[line_id].lexical_slots` for literal spans, candidate meanings and cited source quotes. A pair remains open only with two distinct cited meanings. [Input and output fields](book_layout/README.md#citing-two-meanings-for-a-gap)
-
-## Download the two completed Fujishiro graphs
-
-The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](book_layout/benchmark/fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](book_layout/benchmark/fujishiro-shinto-graph.json.gz)
+The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)

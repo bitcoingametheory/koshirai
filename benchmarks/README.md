@@ -1,5 +1,7 @@
 # Source-backed grouping and layout evidence
 
+For whole-book parsing, use the [edition benchmarks](../book_layout/benchmark/RESULTS.md). This folder evaluates OCR and translation on its separately documented public-domain sample. [Source and frame rights](scan_rights.json)
+
 ## OCR reader comparison
 
 OCR recognition, page segmentation, semantic grouping and translation have separate
@@ -121,11 +123,11 @@ geometry, engine and separate corrected/ordered fields without OCR calls.
 The comparisons below document earlier release snapshots.
 
 The optional Jev integration has separate [evidence](jev_evaluation.json) and
-[setup/replay instructions](../docs/jev_research.md). All approaches and failed
-trials are summarized in [approaches tried](../docs/approaches.md).
+[setup/replay instructions](../docs/native_semantics.md#jev-configuration-and-evaluation). All approaches and failed
+trials are summarized in [approaches tried](../docs/native_semantics.md#method-comparisons).
 
 The source-priority snapshot below is preserved unchanged. The new optional
-BERT classifier has separate [training and evaluation evidence](../docs/bert_evaluation.md),
+BERT classifier has separate [training and evaluation evidence](../docs/native_semantics.md#bert-training-and-evaluation),
 [complete results](bert_evaluation.json), and reproducible frozen predictions.
 Its 50-page sword-group precision is 82.3% and recall is 15.7%.
 The updated source-only comparison scores 77.8% and 17.2%, respectively.

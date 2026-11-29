@@ -88,40 +88,12 @@ checkout, index and reachable history before publication. Stop auditing after ac
 The portable book_layout suite supports learn-columns, parse --prior and held comparison of vertical register fields. Input and evidence contracts are in [the parser manual](book_layout/README.md).
 Use python -m book_layout outline TREE to inspect the section hierarchy and picture review coverage from a saved parse. A collection index also accepts --work KEY.
 
-## Publisher research and reproducible checks
+## Public research and source boundaries
 
-Read [the method comparison](book_layout/RESEARCH.md#how-closely-the-parser-follows-the-research-brief) and [the replay commands](book_layout/README.md#replay-the-research-comparison).
-Read the `publisher_method_audit` object in [the measured results](book_layout/benchmark/results.json). It identifies patent publications, original-print coverage, Git commit and blob IDs, full-paper versus bibliographic evidence, and independent scores.
-Use the denominators for claim text, ownership, caption association, layout transfer and complete books separately. The 500-document comparison starts from supplied OCR-like text and geometry. Unreviewed passage sets remain unknown.
+Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](book_layout/benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](book_layout/benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](book_layout/README.md#run-a-whole-edition) · [Edition results](book_layout/benchmark/RESULTS.md)
 
-## Section and paragraph evidence
+The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](book_layout/RESEARCH.md#research-source-index) · [Data and patent scope](docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
 
-Read `publisher_method_reexamination.fujishiro.shinto_scan_63` for the two F2 rectangles and each reader’s inventory status. Use `whole_books` under `publisher_method_reexamination` for the full-book denominator. Sol’s 10 and Terra’s 7 are candidate-view counts. Both inventories are incomplete. [Public results](book_layout/benchmark/results.json)
+## Ten-hour replay
 
-Use the opposite-volume section and leaf replay for the two Fujishiro books. Keep a separate name for each leaf on the mixed end-matter spreads. Compare exact paragraphs and their owners on CompHRDoc. The normal parser recognizes supported implicit patent claim openings. The machine register key is `publisher_method_reexamination`. [Replay commands](book_layout/README.md#replay-the-section-and-paragraph-experiments) · [Source audit and limits](book_layout/benchmark/RESULTS.md#source-re-examination-and-independent-tests)
-
-DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-derived line boxes. [OCR import and verified example](book_layout/README.md#read-existing-djvuxml-paragraphs)
-
-Compare both scholarly figure proposals with `python -m book_layout.benchmark.figure_pairs`. A complete caption and an overlapping subject constitute one measured pair. [Upstream replay](book_layout/README.md#compare-scholarly-figure-extractors-on-an-original)
-
-For packed contents columns, local paragraph owners, image URL byte evidence and vertical field groups, see the [book-layout source checks](book_layout/benchmark/RESULTS.md#contents-paragraphs-and-published-assets).
-
-For the 36 source-checked Fujishiro view-to-name paths, use `overnight_source_paths` in the [benchmark register](book_layout/benchmark/results.json). The [edition comparison](book_layout/README.md#compare-headings-across-editions) takes two saved graphs and a cited dictionary.
-
-Read `unseen_reader_examples` in the [benchmark register](book_layout/benchmark/results.json) for the original and repaired answers on ten Fujishiro spreads. The [optical supplements](book_layout/README.md#supplemental-observations) document the file input and reading order.
-
-For comparisons across publication styles, read cross_publication_transfer in the [measurement register](book_layout/benchmark/results.json). The [published denominators](book_layout/benchmark/RESULTS.md#transfer-to-a-fresh-original) distinguish initial results from repaired examples.
-
-All 16 benchmark reader questions have source-grounded answers on the measured examples from four editions. The register preserves the number of checked paragraphs, views, folios, end-matter leaves and complete definitions, together with the prior failures. Read `four_edition_reader_questions` in the [machine register](book_layout/benchmark/results.json) and the [source checks](book_layout/benchmark/RESULTS.md#four-benchmark-editions).
-
-## Reading the lines of a numbered legend
-
-Follow `described_by` from the picture to its complete source passage set. `next_legend_line` gives the order within a numbered legend, including a supported break from one printed column to the next. [Seven checked legends](book_layout/benchmark/RESULTS.md#numbered-captions-across-a-column-break)
-
-## Lexical alternatives in the graph
-
-Read `pages[].nodes[line_id].lexical_slots` for literal spans, candidate meanings and cited source quotes. A pair remains open only with two distinct cited meanings. [Input and output fields](book_layout/README.md#citing-two-meanings-for-a-gap)
-
-## Download the two completed Fujishiro graphs
-
-The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](book_layout/benchmark/fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](book_layout/benchmark/fujishiro-shinto-graph.json.gz)
+The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)

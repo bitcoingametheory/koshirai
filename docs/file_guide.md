@@ -79,12 +79,9 @@ Runtime files support scanning and lookup; the other categories support installa
 | [book_layout/sampling.py](../book_layout/sampling.py) | book layout | Freeze the source, random frame order and current PostgreSQL cursor. |
 | [book_layout/sources.py](../book_layout/sources.py) | book layout | Load one work's page frames, authorized reading routes and registered layout rules. |
 | [book_layout/text_layout.py](../book_layout/text_layout.py) | book layout | Locate the source text and determine its layout and reading order. |
-| [docs/approaches.md](../docs/approaches.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
-| [docs/bert_evaluation.md](../docs/bert_evaluation.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/evaluation.html](../docs/evaluation.html) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/file_guide.md](../docs/file_guide.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/file_inventory.json](../docs/file_inventory.json) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
-| [docs/jev_research.md](../docs/jev_research.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/library_coverage.json](../docs/library_coverage.json) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/native_semantics.md](../docs/native_semantics.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/notices/third_party_data.md](../docs/notices/third_party_data.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |

@@ -250,3 +250,13 @@ The line node returns the original text and a list of gap spans. `two_supported_
 ## Download the two completed Fujishiro graphs
 
 The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](benchmark/fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](benchmark/fujishiro-shinto-graph.json.gz)
+
+## Public research and source boundaries
+
+Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](README.md#run-a-whole-edition) · [Edition results](benchmark/RESULTS.md)
+
+The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](RESEARCH.md#research-source-index) · [Data and patent scope](../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
+
+## Ten-hour replay
+
+The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](benchmark/RESULTS.md#ten-hour-collection-replay)

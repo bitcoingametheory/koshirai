@@ -20,14 +20,14 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "a87f0328ae331ae0a71219309865d097203ba22ba091ab4d6167afbb2800bb18"
+      "sha256": "0b654009b423c3d8d5b89f22b91d0cd233c869171faba7955d6c2b1f0d726218"
     },
     {
       "path": "benchmarks/README.md",
       "role": "evaluation evidence",
       "reason_retained": "Canonical counting, annotation, supervision and evaluation interpretation rules.",
       "runtime_required": false,
-      "sha256": "6838df1a140854eec4030c53d82c8a006b68cdc7302f95631c1bce98c0ea2c83"
+      "sha256": "edf953282c3a6d292c83cafde84e0487e1a31a16e536231da0026f04c9c97287"
     },
     {
       "path": "benchmarks/bert_evaluation.json",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "2b4014df9123d9271ab141b034ed74d2526cab1f8d5e1ff1213935de6f116ba4"
+      "sha256": "9f5a74b5a154fd45d870e3cf12ea1669a67fcdc274decd5e938acb819c082151"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "d167b1c265f62f86ae470dc903058fb160a5fd76100cf62000ccf2a0f619ecd5"
+      "sha256": "529591d9b105a65cf1ca1067764f49cafd7ce13fa14620fddd1427518859e9ad"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "2d507e54506c7a1ecaf449758e0aac845e32ba39f642b4a1760c4b30016b5df5"
+      "sha256": "cf2bb4716a7ef67fb8cecbe7cd5f5214fc4b6bbdce9ce68c96f6e439308480e5"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -412,7 +412,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "3105d53107243ba9a96ad3e0109b62a0d5a4d68a7bab5131ae3ea478869a6c36"
+      "sha256": "0e0737854ee769fea2fa3ce23bc9a2ce20005dbc03da69f6066168415bf39ef6"
     },
     {
       "path": "book_layout/document.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "153c8526bd7a2c64e8e391c5483e026ea67535edb026470bea1ec4e73dc494a6"
+      "sha256": "f45809d85da42761bc3112260ebdb0e88425d9d75bb351833b7d9b905229ec4e"
     },
     {
       "path": "book_layout/local_review.py",
@@ -513,20 +513,6 @@
       "sha256": "5d8748d801a7531c2d5186127c5cb8d63be777efc2e320b206cabde1b39c8c1e"
     },
     {
-      "path": "docs/approaches.md",
-      "role": "researcher documentation",
-      "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
-      "runtime_required": false,
-      "sha256": "9609e1bf7be0e7fbfec5dc75331b036598e5817a24d089cd03f3760cea113af7"
-    },
-    {
-      "path": "docs/bert_evaluation.md",
-      "role": "researcher documentation",
-      "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
-      "runtime_required": false,
-      "sha256": "2abe10d8dd41b64a375b79bafa6add43db69ef3ce70e63995b03e7ce07376e80"
-    },
-    {
       "path": "docs/evaluation.html",
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
@@ -548,13 +534,6 @@
       "sha256": null
     },
     {
-      "path": "docs/jev_research.md",
-      "role": "researcher documentation",
-      "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
-      "runtime_required": false,
-      "sha256": "3bf340ab4bec845cb1646954c826c873f7470f4d2029991eed2ecff70022889b"
-    },
-    {
       "path": "docs/library_coverage.json",
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
@@ -566,14 +545,14 @@
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
-      "sha256": "14c6e8b0a58a5ea636b5a37ce555c60d18a6007f6fb3c793af71f7002e6b95ed"
+      "sha256": "9c73e448a7019f1ec62ff9b91ab6a8dde64454436d616c86c238c9e52e169e6b"
     },
     {
       "path": "docs/notices/third_party_data.md",
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
-      "sha256": "efa636a9338b62632706283a121f9bb88f46134ee1ad5a2fd885dec812550a1c"
+      "sha256": "825d0a8cb3bbcbc6cfba5be56145863def800338b394c0d54c7aca1c4d1c3270"
     },
     {
       "path": "docs/notices/unicode.txt",
@@ -587,21 +566,21 @@
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
-      "sha256": "8ee29e779c76e0b3a4be976313cd66b33f91129e55417c636348ba79bc3ef313"
+      "sha256": "438914c578affb93b55d65a0ec9b08287cff0ee4df17edba8b80f0e611fc8a37"
     },
     {
       "path": "docs/reviewed_contributions.md",
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
-      "sha256": "e736603b30e2b4a803229eeecc18f193506ec3ce391eae46f5274792154caaaf"
+      "sha256": "085f31f242ab479157e5d0346d85f18da43be29c089793f4ffdcd008df807b12"
     },
     {
       "path": "docs/source_coverage.md",
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
-      "sha256": "b90d0441540c7ac39e57de292cd4fb3e706c81b51665849b6d7680672475d602"
+      "sha256": "71822debe6bbd694a1a719b2ed6e2741bd4aa507db50d6604361c691b17d9650"
     },
     {
       "path": "kanji_translator/__init__.py",
@@ -951,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "84ca3a9cac8d128f1e73ed47bdb4578520c46e713deec9ec41c2688f1b551cf5"
+      "sha256": "93db031621e57fabe75875bb062a2398a7f635fd41f7b8c1fed0fdc40ffafd9c"
     },
     {
       "path": "pyproject.toml",

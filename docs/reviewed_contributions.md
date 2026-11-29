@@ -29,7 +29,7 @@ issue. The hosting location is https://github.com/bitcoingametheory/koshirai.
 ## Parsing fixes and updated lookup data
 
 Open a pull request against `main` with the concrete input failure, expected
-behavior and the checks you ran. Keep the implementation directly in `kanji_translator/`;
+behavior and the checks you ran. Change the existing owner in `book_layout/` for edition parsing or `kanji_translator/` for OCR and dictionary work;
 `pyproject.toml` maps that directory to the `kanji_translator` import package.
 Install with setup before testing. Add a small synthetic regression reproducer
 for a parsing bug. For layouts, describe orientation, file type and affected

@@ -302,3 +302,63 @@ All 712 observed OCR marker runs retained their original characters and offsets.
 ## Download the two completed Fujishiro graphs
 
 The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](fujishiro-shinto-graph.json.gz)
+
+## Ten-hour collection replay
+
+The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests.
+
+| Hour | Other works replayed | Selected scans in those works |
+| ---: | ---: | ---: |
+| 1 | 208/208 | 6,931 |
+| 2 | 207/207 | 7,878 |
+| 3 | 207/207 | 7,938 |
+| 4 | 207/207 | 8,238 |
+| 5 | 207/207 | 8,391 |
+| 6 | 207/207 | 8,563 |
+| 7 | 207/207 | 7,752 |
+| 8 | 207/207 | 8,175 |
+| 9 | 207/207 | 9,200 |
+| 10 | 207/207 | 7,718 |
+
+Across the external cohorts, 4,456 of 7,441 annotated headings were recovered and 3,775 had the correct parent. Exact paragraphs with the correct owner numbered 5,361 of 48,969. The register supplies separate results by hour, relation and engine revision. Local parsing made zero model inference calls. The implementation and verification ledger recorded 99,166,715 native tokens since the start, including repeated context. [Machine-readable results](results.json)
+
+On the *same* 500 papers, the starting and later parser recovered 2,455 and 4,890 of 7,441 headings. Correct parents rose from 1,738 to 4,184. Complete paragraphs with the correct owner rose from 696 to 6,503 of 48,969. The first 100 papers were used during development. The following 400 were separate.
+
+On two further Tohoku originals, two adjacent columns both printed 貞次 and two others both printed 盛景. Each of the four column headings led to its own province or era. On an illustrated Tokyo scroll the source OCR preserved the name beside a drawing. A single region enclosed most of the scroll, so the graph still lacked a link from that particular outline to its name (0/1).
+
+The same readback compared each lexical marker with its original text span. Across all editions it retained 6,406 marker runs, including 0 slots with two cited meanings and 6,406 unresolved slots.
+
+On the 400 papers held out from development, the starting and later runs placed 1,405 and 3,442 of 6,030 headings under the correct parent. They recovered 503 and 5,168 of 39,027 complete paragraphs under the correct heading.
+
+An independent serial replay rebuilt 2,075 graphs from the frozen observations and matched every graph byte for byte after canonical JSON serialization. Python network requests and external process launches were blocked inside the parser calls. The run logged 0 attempts. Those calls used 163.2 CPU seconds and 163.3 wall seconds for 82,048 scans. Input lookup, earlier OCR, development and human or model review are outside these timings. The public fixture tests perform a byte comparison of both downloadable Fujishiro graphs. [Public reproduction instructions](../README.md#download-the-two-completed-fujishiro-graphs)
+
+| Edition | Detected picture regions | Registered picture records | Registered context windows | Records with a linked panel parent | Estimated diagram cells |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fujishiro Kotō | 1,536 | 1,620 | 616 | 0 | 0 |
+| Fujishiro Shintō | 1,966 | 1,210 | 0 | 0 | 0 |
+| English reference | 1,115 | 1,083 | 0 | 552 | 0 |
+| Japanese reference | 924 | 0 | 0 | 0 | 43 |
+
+A detector region can cover several printed views. The register can also include a whole plate, its individual panels, or a crop containing surrounding text. Context windows and records with a linked panel parent are counted inside the register. The machine-readable result gives these counts for all 2,075 editions. An exact count of separately depicted objects needs original-page evidence.
+
+The hourly run visited 82,047 scans including the four benchmarks. The frozen export and offline replay visited 82,048 scans each. That gives 246,143 scan visits across these three passes, with 82,048 scans in the final selection. Development reruns are separate.
+
+All 74,425 assignments in the two public Fujishiro graphs also match the collection graphs. Every original scan identity agrees. The portable inputs have their own edition and forecast identifiers; a few node-level text fingerprints and review receipt fields differ. The machine register lists the affected fields.
+
+The native run ledger through 2026-11-29T15:17:33.433Z records 98,820,227 input tokens (including 97,936,896 cached) and 346,488 output tokens, for 99,166,715 total. This includes agent development, inspection and verification work. Earlier expenditures remain in [the historical register](#native-tokens-recorded-for-the-goal).
+
+The frozen graphs contained 5,621,737 supported assignments and 2,738,562 open relationships across 44 relationship types. Of the catalogued original scans, 88 were unavailable in 1 edition(s). 37 editions had no positioned selected text and 1 had no selected text. The edition register with pseudonymous identifiers gives the figures, paragraphs, headings and relationship counts for every work.
+
+All missing scans belonged to the University of Tokyo scroll. Its catalogue identifies NIJL as the image provider and links to the same manifest used for capture. [University holding record](https://da.dl.itc.u-tokyo.ac.jp/portal/en/assets/d95e2632-5213-42ec-67c7-029c08693376)
+
+The collection cohorts checked 5,650,031 linked source endpoints. Of 41 earlier original-page controls, 41 matched the original. On 22 controls with an independently localized object, 15 had a parser box overlapping it at IoU ≥ 0.50.
+
+The frozen graph files and their index used 377,861,154 bytes. PostgreSQL stored 6 selected-result records, 0 associated detail rows and 97 related registry events, with 280,248 bytes of measured row data. This excludes database indexes and free space. Maintained public Python additions/deletions were 1234/59 in parser modules, 1/65 in benchmark helpers and 110/3 in tests.
+
+The public distribution contains two complete NDL public-domain book fixtures and their graphs. The four published NDL item-metadata responses matched the recorded rights hashes for 639 frames. A comparison with 5,667 distinctive text controls and original-file hashes found no matching private passage or private original in the audited public tree. An earlier adapter fallback exposed a bibliographic title; its code used to be public and the older Git blob remains in history. Three overlapping method manuals were consolidated. [Rights and scope](../../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations) · [Research source index](../RESEARCH.md#research-source-index)
+
+## Final replay of patents and a historical print
+
+The same frozen parser reconstructed 132 patent publications (3,809 printed pages). Compared with the publications’ original-language claim markup, it recovered 1,545 of 2,468 claim openings, 1,041 complete claims and 1,183 of 1,614 explicitly marked dependencies. For US8719700B2 it recovered 20/20 openings, 13/20 complete texts and 18/18 dependencies. [Déjean patent](https://patents.google.com/patent/US8719700B2/en)
+
+In the 304-scan Basel print used in the Fischer research, 6,978 source lines matched their character offsets. With the original DjVu paragraph memberships supplied, 2,406 of 2,558 complete paragraphs and 1,560 of 1,649 multiline paragraphs were preserved. The historical controls in the report also cover blind reconstruction. [Fischer study](https://www.mdpi.com/1999-4893/16/3/136)
