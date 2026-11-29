@@ -6,7 +6,7 @@ import re
 
 def figure_tonal_plates(original):
     """Propose dark printed illustrations with long upright tonal runs on a light page."""
-    from book_layout.runtime import box_iou
+    from ndl.compare_document_ocr import box_iou
     import cv2
     import numpy as np
     image=original.copy()
@@ -142,7 +142,7 @@ def figure_catalogue_prints(db,target,layout,base,*,paper_edges=False,separate_f
     row=next(r for r in layout['pages'] if r[2]==target['frame'])
     im=original if original is not None else _figure_audit_frame(db,target['source'],row[0],layout,row[2],row[3])
     if ink_on_paper:
-        # The printed subjects in the illustrated section of the illustrated catalogue stand out against the paper.
+        # The printed subjects in the illustrated section of NDL 1125196 stand out against the paper.
         if len(base)<10:return dict(panels=list(map(list,base)),ruled=[])
         width,height=960,640
         original=np.asarray(im.convert('L').resize((width,height)))
@@ -306,7 +306,7 @@ def figure_print_density(db,target,layout,boxes):
 
 def figure_aligned_plate_tops(original,boxes):
     """Extend a pale printed plate to the baseline of two distinct plates on its spread."""
-    from book_layout.runtime import box_iou
+    from ndl.compare_document_ocr import box_iou
     import numpy as np
     image=original.copy();image.thumbnail((1250,1000))
     gray=np.asarray(image.convert('L'),dtype=np.float32)
@@ -417,7 +417,7 @@ def figure_printed_plate_bottoms(boxes, plates, captions, reopen, *, isolated=Fa
 def figure_work_tonal_plates(db,manifest,pilot,inspection):
     """Check all registered original scans of one calibrated work. Save coordinates in replayable batches."""
     from ndl.compare_document_ocr import _figure_audit_frame, _figure_audit_receipt, _figure_review_store, box_iou
-    from book_layout.runtime import digest
+    from db.library_store import digest
     from book_layout.passages import figure_original_ocr_regions
     control=_figure_audit_receipt(db,inspection)
     edges=control['stage']=='work aligned plate top inspection v1'
@@ -522,7 +522,7 @@ def figure_uncovered_print(db,target,layout,frame_size,spans,panels):
     import cv2
     import numpy as np
     from PIL import ImageOps
-    from book_layout.runtime import digest
+    from db.library_store import digest
     from db.l1_linkage import _tesseract_reader
     boxes=[s['rect'] for s in spans if s.get('rect')]
     key=digest([target['frame'],target['layout'],boxes,panels,target['small_print_rule'],'separate printed fields v3'])
@@ -608,3 +608,107 @@ def marked_caption_boxes(image, dimensions, seed, lines):
         box=[max(0,x-.65*(x1-x0)),y0,min(pw,x+.65*(x1-x0)),y1]
         boxes.append([round(z,2) for z in box])
     return sorted(boxes,key=lambda b:-b[0]) if len(boxes)>=3 else []
+
+
+def short_column_runs(image, dimensions, column):
+    """Return short, wide ink runs within a vertical text column in its selected frame."""
+    import numpy as np
+    width,height=image.size
+    sx,sy=width/dimensions[0],height/dimensions[1]
+    left,top,right,bottom=column
+    left=max(0,round(left*sx)-3);right=min(width,round(right*sx)+4)
+    top=max(0,round(top*sy)-3);bottom=min(height,round(bottom*sy)+5)
+    if right<=left or bottom<=top:return []
+    ink=np.asarray(image.crop((left,top,right,bottom)).convert('L'))<174
+    occupied=np.count_nonzero(ink,axis=1)>1
+    # Join one blank pixel within a printed stroke.
+    occupied[1:-1] |= occupied[:-2] & occupied[2:]
+    changes=np.flatnonzero(np.diff(np.r_[False,occupied,False]))
+    result=[]
+    for y,end in changes.reshape(-1,2):
+        xs=np.flatnonzero(np.any(ink[y:end],axis=0))
+        if not len(xs):continue
+        a,b=int(xs[0]),int(xs[-1])+1;span=b-a
+        if span>=(right-left)*.30 and .22*span<=end-y<=.87*span:
+            result.append([max(0,(left+a-1)/sx),max(0,(top+y-1)/sy),
+                           min(dimensions[0],(left+b+1)/sx),min(dimensions[1],(top+end+1)/sy)])
+    return result
+
+def read_contents_renders(pages, manifest_path, read=None):
+    """Recover small printed folios and run-in contents titles before the shared edition parse."""
+    import csv, hashlib, io, json, re, subprocess
+    from pathlib import Path
+    import numpy as np
+    from PIL import Image, ImageOps
+
+    def tesseract(image, language, vertical):
+        out=io.BytesIO();image.save(out,format='PNG')
+        cmd=['tesseract','stdin','stdout','-l',language,'--psm','5' if vertical else '7','tsv']
+        tsv=subprocess.run(cmd,input=out.getvalue(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=120).stdout
+        words=[r for r in csv.DictReader(io.StringIO(tsv.decode()),delimiter='\t',quoting=csv.QUOTE_NONE)
+               if r['level']=='5' and r['text'].strip()]
+        return ''.join(r['text'] for r in words),min((float(r['conf']) for r in words),default=0)
+
+    read=read or tesseract
+    path=Path(manifest_path);by_scan={p['scan']:p for p in pages};result=[]
+    words={t for p in pages for r in p['regions'] if re.fullmatch('[ぁ-ヿ一-鿿々ヶー]{2,30}',t:=r.get('text','').strip())}
+    for rec in json.loads(path.read_bytes()):
+        p=by_scan.get(rec['scan'])
+        if not p or any(p.get(k)!=rec.get(k) for k in ('source','frame','dimensions')):
+            raise ValueError('Render belongs to a different selected page')
+        file=path.parent/rec['file']
+        with file.open('rb') as stream:
+            render=hashlib.file_digest(stream,'sha256').hexdigest()
+            if render!=rec['render_sha256']:raise ValueError('Render digest differs from its manifest')
+            stream.seek(0)
+            with Image.open(stream) as opened:im=opened.convert('L')
+        W,H=p['dimensions'];sx,sy=im.width/W,im.height/H;items=[]
+        def clip(box):
+            return im.crop(tuple(round(z*(sx if i%2==0 else sy)) for i,z in enumerate(box)))
+        def item(box,text,mode,proof):
+            box=[v.item() if isinstance(v,np.generic) else v for v in box]
+            rid='observed/'+hashlib.sha256((render+'/'+str(box)).encode()).hexdigest()[:16]
+            items.append(dict(id=rid,kind='line',text=text,mode=mode,bbox=box,optical_reading=proof))
+        if rec['role']=='footer':
+            top=round(im.height*.912);bottom=round(im.height*.948)
+            ink=np.asarray(im.crop((0,top,im.width,bottom)))<159;xx=np.flatnonzero(ink.any(0))
+            for col in np.split(xx,np.flatnonzero(np.diff(xx)>im.width*.004)+1):
+                if len(col)<2 or not .012*im.width<=col[-1]-col[0]<=.06*im.width:continue
+                yy=np.flatnonzero(ink[:,col[0]:col[-1]+1].any(1))
+                if not len(yy):continue
+                box=[round(v,2) for v in ((col[0]-1)/sx,(top+yy[0]-1)/sy,(col[-1]+2)/sx,(top+yy[-1]+2)/sy)]
+                val,score=read(ImageOps.expand(ImageOps.contain(clip(box),(150,57)),border=12,fill='white'),'eng',False)
+                val=val.strip(' .,');
+                if val.isascii() and val.isdigit() and score>55:item(box,val,'horizontal',dict(numeral=val,score=score))
+            method='Outer footer numeral read on the source render'
+        elif rec['role']=='contents':
+            for region in p['regions']:
+                box=region.get('bbox');source=region.get('text','').strip()
+                if not box or not source or box[3]-box[1]<=5*(box[2]-box[0]):continue
+                numbers=[]
+                for b in short_column_runs(im,p['dimensions'],box):
+                    val,conf=read(ImageOps.expand(ImageOps.contain(clip(b),(100,48)),border=12,fill='white'),'eng',False)
+                    val=val.strip(' .,:;|')
+                    if val.isascii() and val.isdigit() and len(val)<=3 and int(val)>0 and conf>=35:numbers.append((b,val,conf))
+                if len(numbers)<2:continue
+                previous=box[1]-2
+                for i,(b,val,conf) in enumerate(numbers):
+                    bb=[box[0]-1,previous,box[2]+1,b[1]-1];previous=b[3]+1;num=int(val)
+                    if bb[3]-bb[1]<.85*(box[2]-box[0]) or conf<60 or num>=len(pages):continue
+                    near=[int(v) for _,v,c in numbers[max(0,i-1):i]+numbers[i+1:i+2] if c>=60 and int(v)<len(pages)]
+                    if near and min(abs(num-n) for n in near)>18:continue
+                    literal,_=read(ImageOps.expand(clip(bb),border=7,fill='white'),'jpn_vert',True)
+                    text=''.join(re.findall('[ぁ-ヿ一-鿿々ヶー]',literal))
+                    if not 2<=len(text)<=30:continue
+                    if text not in source:
+                        similar=[t for t in words if len(t)==len(text)>=4 and t in source and sum(a!=z for a,z in zip(t,text))==1]
+                        if len(similar)!=1:continue
+                        text=similar[0]
+                    whole=[max(0,min(bb[0],b[0])),max(0,bb[1]),min(W,max(bb[2],b[2])),b[3]]
+                    item(whole,text+' '+val,'vertical',dict(title=literal,number=val,number_confidence=conf,
+                                                          column=region['id'],title_bbox=bb,number_bbox=b))
+            method='Original column split at printed numeral, second vertical title OCR checked against the selected column'
+        else:raise ValueError('Choose a contents or footer render')
+        if items:result.append(dict(**{k:rec[k] for k in ('scan','source','dimensions','frame','render_sha256')},
+                                    method=method,regions=items))
+    return result

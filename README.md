@@ -204,3 +204,5 @@ On eight Fujishiro spreads, all 36 checked views now lead to the named entry, in
 On ten additional Fujishiro spreads the first forecast found all 25 headings and identified three of ten pictured smiths. Following entries across consecutive printed folios recovered all ten on replay. [Originals and measured changes](book_layout/benchmark/RESULTS.md#tests-on-previously-unseen-pages)
 
 Six further Fujishiro originals and two English plates verified 23 heading positions, six pictured smiths and twelve figure labels. Independent academic annotations also quantified missed and misplaced headings. [Cross-publication results](book_layout/benchmark/RESULTS.md#transfer-to-a-fresh-original)
+
+All 16 benchmark reader questions have source-grounded answers on the measured examples from four editions. The register preserves the number of checked paragraphs, views, folios, end-matter leaves and complete definitions, together with the prior failures. Read `four_edition_reader_questions` in the [machine register](book_layout/benchmark/results.json) and the [source checks](book_layout/benchmark/RESULTS.md#four-benchmark-editions).

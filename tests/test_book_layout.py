@@ -336,6 +336,14 @@ def test_printed_smith_index(volume):
 
     views = json.loads((BENCHMARK / 'results.json').read_text())['overnight_source_paths']['views'][volume]
     additional = json.loads((BENCHMARK / 'results.json').read_text())['unseen_reader_examples']['fujishiro_views'][volume]
+    leaves = json.loads((BENCHMARK / 'results.json').read_text())['four_edition_reader_questions']['fujishiro_end_matter'][volume]
+    for leaf in leaves:
+        page = graph['pages'][leaf['scan'] - 1]
+        assert page['original'] == leaf['original']
+        assignment = next(link for link in page['links'] if link['subject'] == 'leaf/' + leaf['side'] and link['relation'] == 'leaf_section')
+        assert assignment['status'] == 'linked'
+        (at, key), = assignment['alternatives'][0]['targets']
+        assert graph['pages'][at-1]['nodes'][key]['publication_role'] == leaf['expected']
     for row in views + additional:
         page = graph['pages'][row['scan'] - 1]
         assert page['original'] == row['original']

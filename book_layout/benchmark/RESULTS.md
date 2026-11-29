@@ -275,3 +275,18 @@ The four open descriptions shared a page. A recheck after preserving divided dra
 | Every paragraph line under its correct section out of 9,942 | 1,502 | 2,939 | 5,819 |
 
 The first 50 documents supplied counterexamples for development. The second 50 were rescored separately. The benchmark register keeps complete paragraphs, caption assignments and cumulative inference usage distinct. [Machine-readable counts](results.json)
+
+## Four benchmark editions
+
+The reader checks below follow each assignment to its original. All 1,263 selected scans of the four editions passed through the same parser. The counts in the table describe the inspected examples. Earlier columns in this report preserve performance before repair and on newly opened pages.
+
+| Edition | Contents to printed folio and local opening | Local paragraphs | Illustrations | Fourth reader question |
+| --- | ---: | ---: | ---: | --- |
+| Fujishiro Kotō | 15/15 | 19/19 under the named smith | 17/17 pictured views under the named smith | 16/16 end-matter leaves have the correct role |
+| Fujishiro Shintō | 14/14 | 31/31 under the named smith | 19/19 pictured views under the named smith | 12/12 end-matter leaves have the correct role |
+| English reference | 12/12 | 3/3 quoted passages under the local heading | 9/9 diagram labels and 4/4 entire numbered legends | 459/459 complete glossary definitions |
+| Paired Japanese reference | 9/9 | 4/4 quoted passages under the local heading | 26/26 diagram labels or complete descriptions | 2/2 openings match the corresponding English subject |
+
+The four numbered legends contain 4, 5, 3 and 5 lines. The Japanese illustration count includes estimated cells inside composite drawings and corrections from the original. The end-matter check uses both physical leaves independently. On Kotō 236 and Shintō 253 the catalogue ends at the right and the chronology title opens at the left. [Kotō 236](https://dl.ndl.go.jp/pid/1116200/1/236) · [Shintō 253](https://dl.ndl.go.jp/pid/1116191/1/253) · [Machine register](results.json)
+
+On 100 externally annotated papers, a repeated first-line indent, line pitch and short final line brought complete paragraphs under the correct heading from 891 to 1,335 of 9,942. Exact multi-line paragraphs went from zero to 448, with four previously correct single-line paragraphs lost. In these tests the section assignments were identical before and after the paragraph change. The generalization gap remains visible in the denominator. [Annotated CompHRDoc archive](https://github.com/microsoft/CompHRDoc)

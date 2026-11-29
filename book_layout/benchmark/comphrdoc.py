@@ -100,15 +100,7 @@ def word_break_groups(page):
     return [g for g in groups if len(g) > 1]
 
 
-def eligible(r):
-    return (
-        r.get("role") == "body"
-        and r.get("mode") == "horizontal"
-        and r.get("block") is None
-        and r.get("bbox")
-        and r["bbox"][2] > r["bbox"][0]
-        and r["bbox"][3] > r["bbox"][1]
-    )
+from book_layout.document import paragraph_line as eligible, indented_paragraphs as bounded
 
 
 def forecasts(page):
@@ -179,62 +171,6 @@ def forecasts(page):
             groups[k][-1].append((page["scan"], r["id"]))
         prev = r
     return {k: [g for g in v if len(g) > 1] for k, v in groups.items()}
-
-
-def bounded(page):
-    regions = {r["id"]: r for r in page["regions"]}
-    lines = [regions[k] for k in page["reading_order"]]
-    out = []
-    n = len(lines)
-    for i in range(n - 2):
-        first = lines[i]
-        second = lines[i + 1]
-        if (
-            not eligible(first)
-            or not eligible(second)
-            or not re.match(r"^[A-Z][a-zA-Z]", first["text"].strip())
-        ):
-            continue
-        f = first["bbox"]
-        s = second["bbox"]
-        h = s[3] - s[1]
-        offset = (f[0] - s[0]) / h
-        if not 0.7 <= offset <= 2.4:
-            continue
-        if not 0.80 <= (f[3] - f[1]) / h <= 1.25 or not -0.15 <= (s[1] - f[3]) / h <= 0.50:
-            continue
-        if abs(first["bbox"][2] - s[0]) / h < 9 or not (
-            first["entry"] == second["entry"] and first["section"] == second["section"]
-        ):
-            continue
-        group = [first, second]
-        left = s[0]
-        right = max(f[2], s[2])
-        for later in lines[i + 2 :]:
-            if (
-                not eligible(later)
-                or first["section"] != later["section"]
-                or first["entry"] != later["entry"]
-            ):
-                break
-            q = later["bbox"]
-            pr = group[-1]
-            last = pr["bbox"]
-            if not 0.82 <= (q[3] - q[1]) / h <= 1.22 or not -0.15 <= (q[1] - last[3]) / h <= 0.52:
-                break
-            if abs(q[0] - f[0]) < 0.2 * h and re.match(r"^[A-Z][a-zA-Z]", later["text"].strip()):
-                if (
-                    re.search(r'[.?!][\])”"’]*$', pr["text"].strip())
-                    and last[2] < right - 1.1 * h
-                    and all(r["bbox"][2] >= right - 1.6 * h for r in group[:-1])
-                ):
-                    out.append([(page["scan"], r["id"]) for r in group])
-                break
-            if abs(q[0] - left) > 0.24 * h:
-                break
-            right = max(right, q[2])
-            group.append(later)
-    return out
 
 
 def pdfminer_groups(page):

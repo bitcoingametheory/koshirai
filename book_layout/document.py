@@ -20,6 +20,74 @@ _CLAIM_REF = re.compile(r'\bclaims?\s+(\d+)', re.I)
 
 
 
+def paragraph_line(r):
+    return (
+        r.get("role", "body") == "body"
+        and r.get("mode") == "horizontal"
+        and r.get("block") is None
+        and r.get("bbox")
+        and r["bbox"][2] > r["bbox"][0]
+        and r["bbox"][3] > r["bbox"][1]
+    )
+
+
+def indented_paragraphs(page):
+    """Join a printed paragraph when successive indents, baseline pitch and the closing line agree."""
+    regions = {r["id"]: r for r in page["regions"]}
+    lines = [regions[k] for k in page["reading_order"]]
+    out = []
+    n = len(lines)
+    for i in range(n - 2):
+        first = lines[i]
+        second = lines[i + 1]
+        if (
+            not paragraph_line(first)
+            or not paragraph_line(second)
+            or not re.match(r"^[A-Z][a-zA-Z]", first["text"].strip())
+        ):
+            continue
+        f = first["bbox"]
+        s = second["bbox"]
+        h = s[3] - s[1]
+        offset = (f[0] - s[0]) / h
+        if not 0.7 <= offset <= 2.4:
+            continue
+        if not 0.80 <= (f[3] - f[1]) / h <= 1.25 or not -0.15 <= (s[1] - f[3]) / h <= 0.50:
+            continue
+        if abs(first["bbox"][2] - s[0]) / h < 9 or not (
+            first.get("entry") == second.get("entry") and first.get("section") == second.get("section")
+        ):
+            continue
+        group = [first, second]
+        left = s[0]
+        right = max(f[2], s[2])
+        for later in lines[i + 2 :]:
+            if (
+                not paragraph_line(later)
+                or first.get("section") != later.get("section")
+                or first.get("entry") != later.get("entry")
+            ):
+                break
+            q = later["bbox"]
+            pr = group[-1]
+            last = pr["bbox"]
+            if not 0.82 <= (q[3] - q[1]) / h <= 1.22 or not -0.15 <= (q[1] - last[3]) / h <= 0.52:
+                break
+            if abs(q[0] - f[0]) < 0.2 * h and re.match(r"^[A-Z][a-zA-Z]", later["text"].strip()):
+                if (
+                    re.search(r'[.?!][\])”"’]*$', pr["text"].strip())
+                    and last[2] < right - 1.1 * h
+                    and all(r["bbox"][2] >= right - 1.6 * h for r in group[:-1])
+                ):
+                    out.append([(page["scan"], r["id"]) for r in group])
+                break
+            if abs(q[0] - left) > 0.24 * h:
+                break
+            right = max(right, q[2])
+            group.append(later)
+    return out
+
+
 def _numbered_outline(pages):
     """Recover repeated section numbers within an edition when the body and titles share a type size."""
     arabic=re.compile(r'^(\d{1,2}(?:\.\d{1,2})*)[.)]?\s+([A-Z][^\n]+)$')
@@ -410,12 +478,26 @@ def _fit(pages):
     return normal,headers,offsets,{m for m,scans in markers.items() if len(scans)>=2},margins
 
 
-def _contents(pages,offsets):
+def _observed_single_folios(pages):
+    """Find a local numbering sequence corroborated by original footer readings on separate leaves."""
+    runs=defaultdict(set)
+    for page in pages:
+        width,height=page['dimensions'];scan=page['scan']
+        for r in page['_lines']:
+            proof=r.get('optical_reading')
+            if not r.get('observed_on') or not isinstance(proof,dict) or not r.get('bbox'):continue
+            value=r['text'].strip()
+            if value!=proof.get('numeral') or not value.isascii() or not value.isdigit():continue
+            if r['bbox'][1]>.80*height:runs[int(value)-scan].add(scan)
+    return {shift:sorted(ids) for shift,ids in runs.items() if len(ids)>=3}
+
+
+def _contents(pages,offsets,observed_folios):
     """Read printed contents and confirm the same heading on the indicated physical scan."""
     matches=defaultdict(list)
     positions={p['scan']:p for p in pages}
     titled=[]
-    active=False;vertical_contents=False;last_contents=0;packed_titles=defaultdict(list)
+    active=False;vertical_contents=False;last_contents=0;packed_titles=defaultdict(list);numbered_titles=defaultdict(set)
     for page in pages:
         lines=page['_lines']
         has_title=any(_key(r['text']) in ('contents','tableofcontents','shortcontents','目次','目録') for r in lines)
@@ -432,7 +514,11 @@ def _contents(pages,offsets):
         vertical_contents=vertical_title or bool(vertical_contents and vertical_rows)
         if vertical_contents:
             last_contents=page['scan']
+            for row,m in rows:
+                if row.get('observed_on') and isinstance(obs:=row.get('optical_reading'),dict) and obs.get('number_bbox'):
+                    numbered_titles[_key(m[1])].add(int(m[2]))
             for r in lines:
+                if r.get('observed_on') and _TOC_LINE.match(r['text'].strip()):continue
                 text=r['text'];pieces=re.split(r'(?:[.・…‥][ \t　]*){2,}',text,maxsplit=1)
                 candidates=[pieces[0].strip()] if len(pieces)==2 else re.findall(r'[^\s、。・…‥]+',text)
                 for title in candidates:
@@ -447,7 +533,7 @@ def _contents(pages,offsets):
             continue
         for row,m in rows:
             row['_contents_row']=True
-            for delta in offsets:
+            for delta in (observed_folios if row.get('observed_on') and observed_folios else offsets):
                 target=int(m[2])-delta
                 if target<=page['scan'] or target not in positions:
                     continue
@@ -478,7 +564,11 @@ def _contents(pages,offsets):
             if page['scan']<=last_contents or not page['_vertical']:continue
             for r in page['_lines']:
                 text=_key(r['text']);witnesses=packed_titles.get(text,())
-                if len(witnesses)==1 and r.get('bbox') and r.get('mode')=='vertical' and re.fullmatch('[ぁ-ヿ一-鿿々ヶー]+',r['text'].strip(' ■□◇◆')) and not matches.get((page['scan'],r['id'])):
+                if text in numbered_titles and len(observed_folios)==1:
+                    delta,anchors=next(iter(observed_folios.items()))
+                    expected={n-delta for n in numbered_titles[text]}
+                    if any(anchors[0]<=s<=anchors[-1] for s in expected) and page['scan'] not in expected:continue
+                if len(witnesses)==1 and r.get('bbox') and r.get('mode')=='vertical' and re.fullmatch('[ぁ-ヿ一-鿿々ヶー]+',r['text'].strip(' ■□◇◆')) and (text in numbered_titles or not matches.get((page['scan'],r['id']))):
                     r['_contents_member']=witnesses[0]
             lines=page['_lines']
             for i in range(1,len(lines)):
@@ -746,7 +836,8 @@ def _infer_book(observations,calibration):
     edition=_edition_id(pages)
     overrides,review=_feedback(pages,calibration,edition)
     normal,headers,offsets,entry_marks,margins=_fit(pages)
-    contents=_contents(pages,offsets)
+    observed_folios=_observed_single_folios(pages)
+    contents=_contents(pages,offsets,observed_folios)
     style_votes=Counter(r['_style'] for p in pages for r in p['_lines'] if r.get('size') and
                         (r['_style'][0]>normal*1.12 or r['_style'][2] and r['_style'][0]>normal)
                         and 1<len(r['text'].strip())<=130 and r.get('_edge') not in headers)
@@ -757,6 +848,12 @@ def _infer_book(observations,calibration):
     entries={};designs=defaultdict(Counter);registered=[];source_sections=[]
     implicit_claims=_implicit_claim_starts(pages)
     outline=_numbered_outline(pages) if not implicit_claims and not any(_CLAIM_OPEN.fullmatch(r['text'].strip()) for p in pages for r in p['_lines']) else {}
+    if outline:
+        for p in pages:
+            if p['_vertical'] or not all(r['kind']=='line' for r in p['_lines']):continue
+            lines={r['id']:r for r in p['_lines']}
+            for group in indented_paragraphs(dict(scan=p['scan'],regions=p['_lines'],reading_order=list(lines))):
+                for _,rid in group:lines[rid]['printed_paragraph']=group[0][1]
     claim_open=False;claim_continues=False;claims=defaultdict(list);dependencies=[]
     previous_scan=None
     source_references = defaultdict(list)
@@ -901,11 +998,13 @@ def _infer_book(observations,calibration):
             if role=='body':
                 owns=(r['section'],entry)
                 same_block=r.get('block') is not None and prev and r['block']==prev.get('block')
+                if prev and r.get('printed_paragraph'):same_block=same_block or r['printed_paragraph']==prev.get('printed_paragraph')
                 # Source block IDs group native lines. A standalone OCR region stays independently citable.
                 if not (prev and prev['role']=='body' and same_block and (prev['section'],prev['entry'])==owns):
                     p['paragraphs'].append(dict(start=pos,section=r['section'],entry=entry,lines=[]))
                 para=p['paragraphs'][-1]
                 para['lines'].append(r['id'])
+                if r.get('printed_paragraph'):para['basis']='printed indent, column width and closing baseline'
                 if entry and para['start']==pos:
                     entries[tuple(entry)]['passages'].append(pos)
                 mentions.extend((p,pos,para['start'],label,span) for label,span in refs)
@@ -1024,6 +1123,7 @@ def _infer_book(observations,calibration):
                 rules=dict(body_size_per_thousand=normal,display_levels=levels,
                 recurring_edge_positions=sorted(headers),folio_offsets=offsets,entry_marks=sorted(entry_marks),
                 expected_margins=margins),sections=sections,pages=pages)
+    if observed_folios:result['rules']['observed_folio_offsets']=observed_folios
     from hashlib import sha256
     result['forecast']=sha256(json.dumps(result,ensure_ascii=False,sort_keys=True,allow_nan=False).encode()).hexdigest()
     result['parent_forecast']=None
@@ -1274,6 +1374,142 @@ def compare_editions(first, second, library):
                 source_forecast=first['forecast'],target_forecast=second['forecast'],matched_headings=records)
 
 
+def _leaf_publication_roles(tree, pages, propose):
+    """Resolve each leaf of a right-bound spread against its own printed furniture and retained roles."""
+    catalogue=None
+    source={p['scan']:p for p in tree['pages']}
+    for scan,pg in pages.items():
+        width,height=pg['dimensions'];nodes=pg['nodes']
+        if width<=height:catalogue=None;continue
+        mark=source[scan].get('selected_ocr','').strip()
+        next_card=_key(source.get(scan+1,{}).get('selected_ocr','')) in ('終','end','theend')
+        previous=[(scan-1,k) for k,n in pages.get(scan-1,{}).get('nodes',{}).items()
+                  if n.get('publication_role') in ('Colophon','Advertisement')] if next_card else []
+        terminal=previous and next_card and re.fullmatch(r'(?=[\w-]*\d)[A-Za-z0-9-]{1,18}',mark)
+        if pg['mode']!='vertical-rl' and not terminal and not any(n['kind']=='leaf' for n in nodes.values()):
+            catalogue=None;continue
+        for side in ('right','left'):
+            rows=[(k,n) for k,n in nodes.items() if n['kind'] in ('line','paragraph','heading') and (b:=n.get('bbox'))
+                  and (b[0]>=width/2 if side=='right' else b[2]<=width/2)]
+            printed={k:n.get('text','') for k,n in rows if n['kind']=='line' and n.get('text')}
+            dated=[k for k,t in printed.items() if re.search('[年月日].{0,5}(?:印刷|發行|発行)',t)]
+            price=[k for k,t in printed.items() if re.search('定[價価]|送料|[發発]行[豫予]定',t)]
+            types={k:n.get('role','') for k,n in rows}
+            calendar='leaf_section/'+side+'/年代表'
+            if calendar in nodes:
+                evidence=[k for k,r in types.items() if r in ('section_title','table_cell_candidate','source_native_layout_cell')]
+                fragments={t.strip() for t in printed.values()}
+                title='Chronology title' if '年代表' in fragments or {'年','代','表'}<=fragments and len(printed)<=10 else 'Chronological table'
+                key=calendar;catalogue=None
+            elif dated and (any('印刷' in printed[k] for k in dated) or any(r.startswith('colophon_') for r in types.values())):
+                title='Colophon';evidence=dated+price;key='leaf_section/'+side+'/colophon';catalogue=None
+            elif any(r.startswith('advertisement_') for r in types.values()) or price and (
+                    any('送料' in t or '豫定' in t or '全寫眞版' in t for t in printed.values()) or
+                    any(n.get('text')=='Colophon' for p in (pages.get(scan-1,{}),pg) for n in p.get('nodes',{}).values())):
+                title='Advertisement';evidence=[k for k,r in types.items() if r.startswith('advertisement_')]+price
+                key='leaf_section/'+side+'/advertisement';catalogue=None
+            elif terminal:
+                title='Endpaper or binding';key='leaf_section/'+side+'/binding'
+                nodes.setdefault('copy_mark',dict(kind='reading',role='copy mark before end card',text=mark))
+                pages[scan+1]['nodes'].setdefault('end_card',dict(kind='reading',role='terminal card',text=source[scan+1]['selected_ocr'].strip()))
+                evidence=['copy_mark',(scan+1,'end_card'),*previous[:1]];catalogue=None
+            else:
+                evidence=[k for k,r in types.items() if r in ('dictionary_entry_heading','book_end')]
+                carry=side=='right' and 'leaf_section/left/年代表' in nodes and catalogue and catalogue[0]==scan-1
+                if not evidence and not (carry and printed):catalogue=None;continue
+                title='Catalogue';key='leaf_section/'+side+'/catalogue'
+                if not evidence:evidence=list(printed)[:2]+[catalogue]
+                catalogue=(scan,key)
+            leaf='leaf/'+side
+            boxes=[n['bbox'] for _,n in rows]
+            if not boxes and not terminal:continue
+            box=([width/2 if side=='right' else 0,0,width if side=='right' else width/2,height] if terminal
+                 else [min(v[0] for v in boxes),min(v[1] for v in boxes),max(v[2] for v in boxes),max(v[3] for v in boxes)])
+            nodes.setdefault(leaf,dict(kind='leaf',role='leaf',side=side,bbox=box))
+            node=nodes.setdefault(key,dict(kind='leaf_section',role='leaf_section',text=title,side=side,bbox=box))
+            node['publication_role']=title
+            propose(scan,leaf,'leaf_section',[key],'printed features on this leaf in binding order')
+            if evidence:propose(scan,key,'section_evidence',evidence[:4],'source regions or a continuing catalogue leaf')
+
+
+def _running_footer_numbers(pages):
+    # Chapter text in a running footer repeats while the printed numeral advances.
+    groups=defaultdict(dict)
+    for scan,pg in pages.items():
+        width,height=pg['dimensions']
+        if width>=height:continue
+        for k,n in pg['nodes'].items():
+            b=n.get('bbox')
+            if n['kind']!='line' or not b or b[1]<.88*height:continue
+            t=(n.get('text') or '').strip()
+            starts=re.fullmatch(r'(\d{1,4})\s+(.{5,90})',t);ends=re.fullmatch(r'(.{5,90})\s+(\d{1,4})',t)
+            if not (starts or ends):continue
+            value,caption=(starts[1],starts[2]) if starts else (ends[2],ends[1])
+            if len(_key(caption))>=5:groups[int(value)-scan,_key(caption),bool(starts)][scan]=k
+    runs=defaultdict(dict)
+    for (delta,_,_),rows in groups.items():
+        if len(rows)>=3:runs[delta].update(rows)
+    return runs
+
+
+def _contents_page_numbers(tree, pages, propose, question, claims):
+    """Bind each numbered contents row to a printed folio or to the two bracketing originals."""
+    rules=tree['rules'];running=_running_footer_numbers(pages)
+    offsets=rules.get('observed_folio_offsets') or running or rules['folio_offsets']
+    if len(offsets)!=1:return
+    delta,scans=next(iter(offsets.items()));delta=int(delta)
+    witnesses=dict(running.get(delta,{}))
+    for scan in set(scans)|set(rules['folio_offsets'].get(delta,[])):
+        if scan not in pages:continue
+        keys=[k for k,n in pages[scan]['nodes'].items() if n['kind']=='line' and n.get('role')=='folio'
+              and n.get('text','').strip().isascii() and n['text'].strip().isdigit() and int(n['text'])==scan+delta]
+        if len(keys)==1:witnesses[scan]=keys[0]
+    rows={(toc,rid,number) for section in tree['sections'] for toc,rid,number in section.get('contents',[])}
+    for (toc,key,relation),options in claims.items():
+        if relation!='contents_destination' or not key.startswith('line/'):continue
+        if m:=_TOC_LINE.match(pages[toc]['nodes'][key].get('text','').strip()):
+            number=int(m[2])
+            if len(options)==1 and all(sc==number-delta for sc,_ in next(iter(options))):rows.add((toc,key[5:],number))
+    for p in tree['pages']:
+        for r in p['regions']:
+            proof=r.get('optical_reading')
+            if r.get('observed_on') and isinstance(proof,dict) and proof.get('number_bbox') and (m:=_TOC_LINE.match(r['text'].strip())):
+                rows.add((p['scan'],r['id'],int(m[2])))
+    inline=defaultdict(list)
+    for toc,rid,number in sorted(rows):
+        at=number-delta;row='line/'+rid;question(toc,row,'listed_folio')
+        if at<=toc or at not in pages:continue
+        pg=pages[at];bounds=[at] if at in witnesses else [max((s for s in witnesses if s<at),default=None),
+                                                           min((s for s in witnesses if s>at),default=None)]
+        if None in bounds or any(s not in pages for s in range(bounds[0],bounds[-1]+1)):continue
+        evidence=[(s,witnesses[s]) for s in bounds]
+        key='folio/page';node=dict(kind='folio',role='printed' if len(bounds)==1 else 'interpolated',number=number)
+        if len(bounds)==1:node['bbox']=pg['nodes'][witnesses[at]]['bbox']
+        pg['nodes'][key]=node
+        propose(at,key,'folio_evidence',evidence,'printed single-leaf numeral' if len(bounds)==1 else 'two printed folios and an unbroken scan sequence')
+        propose(toc,row,'listed_folio',[(at,key)],'number in the contents row and the edition folio sequence')
+        question(toc,row,'contents_destination')
+        source=pages[toc]['nodes'].get(row,{})
+        proof=source.get('optical_reading')
+        if not isinstance(proof,dict) or not proof.get('title_bbox'):continue
+        m=_TOC_LINE.match(source.get('text','').strip())
+        if not m or len(title:=m[1].strip())<3:continue
+        starts=[(k,n) for k,n in pg['nodes'].items() if n['kind']=='line' and n.get('bbox') and n.get('text','').startswith(title)]
+        if len(starts)==1:inline[at].append((toc,row,title,*starts[0]))
+    for at,items in inline.items():
+        if len({item[2] for item in items})<2:continue
+        pg=pages[at]
+        for toc,row,title,key,n in items:
+            literal=n['text'];end=len(title)
+            if not literal[end:].strip():continue
+            rid=key[5:];head='inline_heading/'+rid+'/'+str(end);body='inline_body/'+rid+'/'+str(end)
+            pg['nodes'][head]=dict(kind='heading',role='printed inline heading',text=title,bbox=n['bbox'],bbox_scope='whole source line',regions=[rid],span=[0,end])
+            pg['nodes'][body]=dict(kind='paragraph',role='inline heading remainder',text=literal[end:],bbox=n['bbox'],bbox_scope='whole source line',regions=[rid],span=[end,len(literal)])
+            propose(toc,row,'contents_destination',[(at,head)],'numbered contents title, printed folio sequence and several distinct entry openings on that page')
+            propose(at,head,'heading_evidence',[key],'exact prefix of the printed source line')
+            propose(at,body,'paragraph_heading',[head],'text continues in the same source line after the listed heading')
+
+
 def _vertical_folios(tree, pages, propose, question, claims):
     """Pair a column label with the number below it and reopen the numbered leaf."""
     numerals = str.maketrans('〇零一二三四五六七八九','00123456789')
@@ -1472,6 +1708,36 @@ def _glossary_columns(page, nodes, propose):
                     nodes[term]=dict(kind='term',role='glossary headword',text=m[1],regions=[r['id']],span=list(m.span(1)))
             if term:members.append('line/'+r['id'])
         finish()
+
+
+def _numbered_legends(nodes, pictures, panels, dimensions):
+    """Use the same printed number under a picture and at the start of a multi-line legend."""
+    width,height=dimensions
+    captions=[(k,n) for k,n in nodes.items() if n['kind']=='paragraph' and n.get('bbox') and n.get('role')=='caption']
+    if not captions:return
+    starts=re.compile(r'^(\d{1,4})\s*[.)]\s*(?=[^\d\s])')
+    candidates=defaultdict(list)
+    for k,n in nodes.items():
+        if n['kind']!='line' or not (b:=n.get('bbox')):continue
+        literal=n.get('text','').strip()
+        if not re.fullmatch(r'[0-9]{1,4}',literal):continue
+        x=(b[0]+b[2])/2
+        hits=[pic for pic,record in pictures.items() if pic not in panels and (q:=record.get('bbox'))
+              and q[0]<=x<=q[2] and abs(q[3]-b[1])<.042*height]
+        if len(hits)==1:candidates[literal].append((k,hits[0]))
+    answers=[]
+    for head,n in captions:
+        match=starts.match(n.get('text','').strip())
+        if not match or len(found:=candidates.get(match[1],[]))!=1:continue
+        box=n['bbox'];pitch=box[3]-box[1];group=[head];last=box
+        following=sorted(((k,q) for k,q in captions if q['bbox'][1]>box[1]+pitch*.45
+                          and box[0]-.5*pitch<=q['bbox'][0]<=box[0]+2.8*pitch),key=lambda it:it[1]['bbox'][1])
+        for k,q in following:
+            rect=q['bbox']
+            if starts.match(q.get('text','').strip()) or rect[1]-last[3]>1.55*pitch or rect[1]<last[1]+.35*pitch:break
+            group.append(k);last=rect
+        answers.append((found[0][1],found[0][0],group))
+    if len(answers)>=2 and len({a[0] for a in answers})==len(answers):yield from answers
 
 
 def _numbered_picture_row(regions, pictures, panels, dimensions):
@@ -1931,6 +2197,11 @@ def semantic_graph(tree, registers=None):
         pictures={k:n for k,n in nodes.items() if n['kind']=='picture'}
         dets={k:v['bbox'] for k,v in nodes.items() if v['kind']=='detection' and v.get('bbox')}
         panels={k for k in pictures if claims.get((scan,k,'panel_parent'))}
+        for pic,mark,passages in _numbered_legends(nodes,pictures,panels,p['dimensions']):
+            propose(scan,mark,'caption_picture',[pic],'printed figure number at the lower image edge')
+            propose(scan,pic,'captioned_by',[mark],'same numeral beside the figure and its legend')
+            propose(scan,pic,'described_by',passages,'numbered legend followed by continuous lines in its column')
+            for passage in passages:propose(scan,passage,'describes_picture',[pic],'same printed figure number and caption column')
         for rid,pic in _numbered_picture_row(rg,pictures,panels,p['dimensions']):
             propose(scan,'line/'+rid,'caption_picture',[pic],'consecutive printed numerals in distinct figure boxes')
             propose(scan,pic,'captioned_by',['line/'+rid],'printed number in the aligned figure row')
@@ -2033,6 +2304,8 @@ def semantic_graph(tree, registers=None):
         pg['source_holds']=p.get('holds',[])
     if pending_definition:
         s,k,lines=pending_definition.pop();propose(s,k,'glossary_definition',lines,'last printed glossary leaf')
+    _leaf_publication_roles(tree,pages,propose)
+    _contents_page_numbers(tree,pages,propose,question,claims)
     _vertical_folios(tree,pages,propose,question,claims)
     _continued_entries(pages,claims,propose)
     counts=defaultdict(Counter)
