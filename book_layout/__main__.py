@@ -88,7 +88,7 @@ def main(argv=None):
         from pathlib import Path
         from .document import compare_books
         data=[json.loads(Path(f).read_text()) for f in (options.before,options.after,options.observations)]
-        if any(t.get('schema')=='book-layout-semantic-links-v1' for t in data[:2]):
+        if any(t.get('schema') in ('book-layout-semantic-links-v1','book-layout-semantic-links-v2') for t in data[:2]):
             parser.error('Forecast comparison requires intermediate trees. Export both editions with parse --tree.')
         print(json.dumps(compare_books(*data),ensure_ascii=False))
         return 0

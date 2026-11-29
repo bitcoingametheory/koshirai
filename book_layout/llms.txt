@@ -2,7 +2,7 @@
 
 Run `python -m book_layout parse INPUT --output edition.json`. INPUT is an ordered edition packet, DjVuXML or a PDF with native text. JSON and XML accept gzip. Install the layout extra for PDF input. Existing source registers in the packet are used automatically.
 
-Schema `book-layout-semantic-links-v1`. Use `pages[].scan` and the node ID together as an address. Follow each link from its subject to `alternatives[].targets`. A indicates one supported assignment, B indicates two alternatives, and open identifies missing or unbounded evidence. Several targets in one option share that relation. Coordinates are native to the named original. A retained OCR fragment may have an offset without a rectangle.
+Schema `book-layout-semantic-links-v2`. Use `pages[].scan` and the node ID together as an address. Follow each link from its subject to `alternatives[].targets`. A linked relation has one supported target set. An open relation retains all competing or missing targets. For a missing kanji or word, keep two distinct, source-supported meanings open as alternatives in the same lexical lattice slot. Preserve the literal gap and a citation for each meaning. Missing evidence or more than two plausible senses leaves the slot unresolved. Several targets in one option share that relation. Coordinates are native to the named original. A retained OCR fragment may have an offset without a rectangle.
 
 First fit the whole edition using the contents, folios, repeated margins and heading styles. Determine writing direction per region. In a vertical Fujishiro spread, read down each column, starting on the right leaf. Then link paragraphs, entries, captions, images and shared text. Keep content outside a predicted margin. Reopen a disputed original, record a source-bound observation and replay the same edition. Mechanical replay makes zero model calls.
 
@@ -12,7 +12,7 @@ Shintō scan 63 links the leading picture to the signature example on scan 62. I
 
 [Commands and source format](README.md) · [Research and references](RESEARCH.md) · [Measured results](benchmark/RESULTS.md) · [Machine-readable benchmark](benchmark/results.json)
 
-The collection replay covers 2,075 editions. Read `consolidated_parser.by_relation` for A, B and open counts by relationship. Use edition-specific coverage before interpreting a missing link. [Collection results](benchmark/RESULTS.md#one-parser-for-individual-editions-and-the-collection)
+The collection replay covers 2,075 editions. Read `consolidated_parser.by_relation` for linked and open counts by relationship. Use edition-specific coverage before interpreting a missing link. [Collection results](benchmark/RESULTS.md#one-parser-for-individual-editions-and-the-collection)
 
 ## Publisher research and reproducible checks
 

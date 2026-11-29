@@ -974,7 +974,7 @@ def parse_edition(pages, *, registers=None, calibration=None, prior=None, tree_e
 
 def source_outline(tree):
     """Summarize one frozen tree, retaining heading origins and the extent of picture review."""
-    if tree.get('schema')=='book-layout-semantic-links-v1':
+    if tree.get('schema') in ('book-layout-semantic-links-v1','book-layout-semantic-links-v2'):
         pages=tree['pages']
         sections=[dict(scan=p['scan'],id=key,**node) for p in pages for key,node in p['nodes'].items() if node['kind']=='section']
         kinds=Counter(node['kind'] for p in pages for node in p['nodes'].values())
@@ -1370,9 +1370,9 @@ def semantic_graph(tree, registers=None):
             if all(s in pages and t in pages[s]['nodes'] for s,t in targets):
                 options.append(dict(targets=targets,basis=sorted(bases)))
             else:unbound.append(dict(targets=targets,basis=sorted(bases)))
-        status='open' if unbound or len(options) not in (1,2) else 'A' if len(options)==1 else 'B'
+        status='linked' if len(options)==1 and not unbound else 'open'
         row=dict(subject=subject,relation=rel,status=status,alternatives=options)
         if unbound:row['unresolved']=unbound
-        if status=='open':row['reason']='source target missing' if unbound else 'more than two supported alternatives' if options else 'no supported target'
+        if status=='open':row['reason']='source target missing' if unbound else 'competing assignments' if options else 'no supported target'
         pages[scan]['links'].append(row);counts[rel][status]+=1
-    return dict(schema='book-layout-semantic-links-v1',edition=tree['edition'],forecast=tree['forecast'],coverage=dict(counts),pages=list(pages.values()))
+    return dict(schema='book-layout-semantic-links-v2',edition=tree['edition'],forecast=tree['forecast'],coverage=dict(counts),pages=list(pages.values()))

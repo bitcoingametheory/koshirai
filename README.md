@@ -27,6 +27,8 @@ Determine the writing mode locally. In a traditional vertical Japanese spread, b
 
 Account for every retained rectangle. Cite a matching selected passage or keep the supplementary reading with its original coordinates and region identifier. Preserve the recorded text source when an earlier transcription supplies a missing optical reading. For a ruled table, use the retained bands and cells to predict a reading order, then locate the printed rules on the original. For a numbered illustration, trace the marker to the exact characters in its legend. Two captions can share one OCR line. Save ambiguous picture matches and the first missing observation for the checker.
 
+For a missing kanji or word, keep two distinct, source-supported meanings open as alternatives in the same lexical lattice slot. Preserve the literal gap and a citation for each meaning. Missing evidence or more than two plausible senses leaves the slot unresolved.
+
 For verification, freeze alternatives before opening an independent reading. Measure section location, line order, whole-subject containment and the complete set of passages that describe each picture separately. Preserve the forecast when evidence is missing. Compare rule changes against the current parser on separate original pages and count earlier correct assignments that broke. A corpus operator supplies the edition-specific evidence, reviewer receipts and qualification history.
 
 ### Running the book parser

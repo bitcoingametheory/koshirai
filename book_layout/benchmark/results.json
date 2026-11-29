@@ -12732,8 +12732,8 @@
         "without_these_links": 70,
         "paragraphs": 3139,
         "source_scopes": {"dictionary_entry_description":111,"shared_dictionary_entry_context":794,"direct_visible_image_inscription":855,"explicit_printed_caption":16,"explicit_local_hamon_caption":1,"figure_description":4,"explicit_paired_example_caption":2},
-        "coverage": {"matches_picture":{"open":546,"B":143,"A":847},"line_paragraph":{"A":15424},"paragraph_heading":{"open":50,"A":5802,"B":160},"contents_destination":{"A":20,"open":58,"B":6},"listed_folio":{"A":73,"open":11},"entry_heading":{"A":124},"heading_parent":{"A":808},"paragraph_entry":{"A":1840,"B":38},"inscription_picture":{"A":855},"entry_context":{"A":1529,"open":91},"entry_passages":{"A":667},"picture_entry":{"A":1607,"open":13},"picture_section":{"A":1617,"open":3},"picture_text":{"open":744,"A":876},"inscribed_by":{"A":855},"folio_evidence":{"A":360},"caption_picture":{"A":17,"open":84},"captioned_by":{"A":19},"text_inside_picture":{"A":83,"B":1},"interior_ocr":{"A":58},"described_by":{"A":4},"leaf_section":{"A":8}},
-        "contents_rows_by_status": {"A":20,"open":58,"B":6},
+        "coverage": {"matches_picture":{"linked": 847, "open": 689},"line_paragraph":{"linked": 15424},"paragraph_heading":{"linked": 5802, "open": 210},"contents_destination":{"linked": 20, "open": 64},"listed_folio":{"linked": 73, "open": 11},"entry_heading":{"linked": 124},"heading_parent":{"linked": 808},"paragraph_entry":{"linked": 1840, "open": 38},"inscription_picture":{"linked": 855},"entry_context":{"linked": 1529, "open": 91},"entry_passages":{"linked": 667},"picture_entry":{"linked": 1607, "open": 13},"picture_section":{"linked": 1617, "open": 3},"picture_text":{"linked": 876, "open": 744},"inscribed_by":{"linked": 855},"folio_evidence":{"linked": 360},"caption_picture":{"linked": 17, "open": 84},"captioned_by":{"linked": 19},"text_inside_picture":{"linked": 83, "open": 1},"interior_ocr":{"linked": 58},"described_by":{"linked": 4},"leaf_section":{"linked": 8}},
+        "contents_rows_by_status": {"linked": 20, "open": 64},
         "withheld_heading_agreement": {"abstained":1},
         "spot_checks": {"6":{"original":"dff547bdffc010f7e626d0c5def6cf099a5d065b09c07ea5b9007c8a5d0f3e60","observation":"Two bound leaves have ruled horizontal bands. Each vertical index column pairs a short label with digits below.","status":{"line_paragraph":273,"contents_destination":18,"listed_folio":65,"paragraph_heading":16}},"20":{"original":"215d85dfe2622224e000e46c63a30d76683a6f809531645dfa0d712dfc41655a","observation":"Two diamond headings on the right. The left leaf contains two photographic views and one drawing; the text beside the drawing is outside it.","status":{"matches_picture":6,"folio_evidence":2,"heading_parent":2,"line_paragraph":51,"paragraph_heading":20,"paragraph_entry":8,"inscription_picture":3,"entry_context":5,"entry_passages":2,"picture_entry":6,"picture_section":6,"inscribed_by":3,"picture_text":3}},"63":{"original":"6c4dbfcfb380c936c3db7aea2992a153a18a4e5c948f47a2a7ad4781da1a3acf","observation":"Five pictured views span two leaves. Two headings interrupt the right leaf. Captions and neighboring commentary occupy separate vertical lines.","status":{"matches_picture":6,"entry_heading":2,"folio_evidence":1,"heading_parent":2,"line_paragraph":56,"text_inside_picture":1,"paragraph_heading":33,"caption_picture":2,"paragraph_entry":17,"inscription_picture":4,"captioned_by":2,"entry_context":12,"interior_ocr":1,"picture_entry":13,"picture_section":13,"picture_text":6,"inscribed_by":4,"entry_passages":7}},"236":{"original":"baba05855fc83b479579736aa7517cb6934ae75155bd03d50f501730a9eb1a1d","observation":"The final two catalogue entries and end notice occupy the right leaf. The chronology title opens on the left.","status":{"heading_parent":2,"leaf_section":1,"line_paragraph":25,"paragraph_heading":4,"entry_context":1,"picture_entry":1,"picture_section":1}}},
         "forecast": "696abca569014e1c172cf26da17ea150e7c6de5dfd925d251a5b4ed40abb57ef"
@@ -12756,8 +12756,8 @@
         "without_these_links": 260,
         "paragraphs": 4107,
         "source_scopes": {"dictionary_entry_description":24,"explicit_printed_caption":10,"figure_description":3},
-        "coverage": {"matches_picture":{"open":953,"A":1012,"B":1},"line_paragraph":{"A":15062},"paragraph_heading":{"open":24,"A":6510,"B":178},"contents_destination":{"A":4,"open":56,"B":4},"listed_folio":{"A":22,"open":42},"heading_parent":{"A":849},"entry_context":{"open":402,"A":808},"picture_entry":{"A":850,"open":360},"picture_section":{"A":1210},"picture_text":{"open":1199,"A":11},"text_inside_picture":{"A":704},"interior_ocr":{"A":492},"entry_heading":{"A":27},"paragraph_entry":{"A":103,"B":5},"entry_passages":{"A":22},"folio_evidence":{"A":159},"caption_picture":{"A":8,"open":8},"captioned_by":{"A":9},"inscribed_by":{"A":1},"inscription_picture":{"A":1},"parallel_printed_reading":{"A":1},"continued_heading":{"A":1},"described_by":{"A":3},"leaf_section":{"A":4},"possible_continuation":{"A":1}},
-        "contents_rows_by_status": {"A":4,"open":56,"B":4},
+        "coverage": {"matches_picture":{"linked": 1012, "open": 954},"line_paragraph":{"linked": 15062},"paragraph_heading":{"linked": 6510, "open": 202},"contents_destination":{"linked": 4, "open": 60},"listed_folio":{"linked": 22, "open": 42},"heading_parent":{"linked": 849},"entry_context":{"linked": 808, "open": 402},"picture_entry":{"linked": 850, "open": 360},"picture_section":{"linked": 1210},"picture_text":{"linked": 11, "open": 1199},"text_inside_picture":{"linked": 704},"interior_ocr":{"linked": 492},"entry_heading":{"linked": 27},"paragraph_entry":{"linked": 103, "open": 5},"entry_passages":{"linked": 22},"folio_evidence":{"linked": 159},"caption_picture":{"linked": 8, "open": 8},"captioned_by":{"linked": 9},"inscribed_by":{"linked": 1},"inscription_picture":{"linked": 1},"parallel_printed_reading":{"linked": 1},"continued_heading":{"linked": 1},"described_by":{"linked": 3},"leaf_section":{"linked": 4},"possible_continuation":{"linked": 1}},
+        "contents_rows_by_status": {"linked": 4, "open": 60},
         "withheld_heading_agreement": {"matched":817},
         "spot_checks": {"5":{"original":"faa49c46f23d07e02a02d655f0be8c42a1cb0adc95aca68d69eba42385f14107","observation":"Two ruled contents leaves, with several bands of vertical label, leader and printed number. Each band must be read from its right edge.","status":{"line_paragraph":283,"contents_destination":4,"listed_folio":22,"paragraph_heading":16}},"62":{"original":"77b38c18307fa73b978887007972a6777ca3d2aa127b0fd3dabab1b9ebe0f8ea","observation":"The last diamond entry reads 慶任駒井. Its printed signature example reads 平安駒井法橋慶任. The same string is visible on the following spread.","status":{"matches_picture":4,"heading_parent":2,"line_paragraph":41,"text_inside_picture":1,"paragraph_heading":18,"interior_ocr":1,"picture_section":4}},"63":{"original":"67450b2b3ff31c697314dcd9cfc26138e6d14d738cc47ec2315438e32a8621a2","observation":"Six photographed subjects. Two left-of-heading subjects on the right leaf relate to the right-hand entry. The three on the left follow the left-hand entry. The initial forecast left the leading picture open. Its actual inscription matches the signature example under the last heading on scan 62. The running head reads 慶任・賴貞.","status":{"matches_picture":3,"heading_parent":3,"line_paragraph":36,"text_inside_picture":2,"paragraph_heading":31,"entry_context":6,"picture_entry":6,"picture_section":6,"inscribed_by":1,"interior_ocr":2,"picture_text":1,"inscription_picture":1,"parallel_printed_reading":1,"continued_heading":1}},"95":{"original":"141a4c1b6d5b360e2995001a804aab5c3963ffb5152d064dd5dc5f05b72a8bfa","observation":"Eight visible subjects. The right leaf has four views and no new diamond heading. The left leaf has four views and a heading between two pairs. Only the leftmost pair follows that heading. Detector splitting can give more than eight records.","status":{"matches_picture":9,"heading_parent":1,"line_paragraph":27,"text_inside_picture":8,"paragraph_heading":12,"interior_ocr":5,"picture_section":9,"entry_context":2,"picture_entry":2}},"253":{"original":"7b236e1442da5c37ddfae7f437df09a70efcd11fc28774eeed175820ffee3a71","observation":"The end notice is on the right leaf. The framed chronology title occupies the left.","status":{"leaf_section":1,"line_paragraph":21,"paragraph_heading":2,"picture_section":1}}},
         "forecast": "3b92e7571542c2494e5485e18a0706e65e115f346c15c9ef7e2f71444952ed12"
@@ -12780,8 +12780,8 @@
         "without_these_links": 416,
         "paragraphs": 15755,
         "source_scopes": {"saved_explicit_description":383},
-        "coverage": {"matches_picture":{"open":598,"A":98,"B":419},"line_paragraph":{"A":24518,"open":174},"paragraph_heading":{"open":38,"A":17052},"picture_section":{"open":16,"A":1067},"picture_text":{"open":761,"A":322},"panel_parent":{"A":552},"text_inside_picture":{"A":50},"interior_ocr":{"A":8},"heading_parent":{"open":23,"A":757},"contents_destination":{"A":430,"open":82,"B":22},"possible_continuation":{"A":84},"row_table":{"A":931},"described_by":{"A":300},"panel_group_described_by":{"A":300},"reference_paragraph":{"A":185},"caption_picture":{"A":98,"open":498},"captioned_by":{"A":98},"panel_group_captioned_by":{"A":119},"glossary_definition":{"A":552}},
-        "contents_rows_by_status": {"open":82,"A":212,"B":11},
+        "coverage": {"matches_picture":{"linked": 98, "open": 1017},"line_paragraph":{"linked": 24518, "open": 174},"paragraph_heading":{"linked": 17052, "open": 38},"picture_section":{"linked": 1067, "open": 16},"picture_text":{"linked": 322, "open": 761},"panel_parent":{"linked": 552},"text_inside_picture":{"linked": 50},"interior_ocr":{"linked": 8},"heading_parent":{"linked": 757, "open": 23},"contents_destination":{"linked": 430, "open": 104},"possible_continuation":{"linked": 84},"row_table":{"linked": 931},"described_by":{"linked": 300},"panel_group_described_by":{"linked": 300},"reference_paragraph":{"linked": 185},"caption_picture":{"linked": 98, "open": 498},"captioned_by":{"linked": 98},"panel_group_captioned_by":{"linked": 119},"glossary_definition":{"linked": 552}},
+        "contents_rows_by_status": {"linked": 212, "open": 93},
         "withheld_heading_agreement": {}
       }
     },
@@ -12793,6 +12793,8 @@
     "withheld_denominator": 817
   },
   "consolidated_parser": {
+    "schema": "book-layout-semantic-links-v2",
+    "replay_comparison_scope": "Historical consolidation baseline; graph field names and competing-assignment status changed in v2.",
     "counts": {
       "parsed": 82047,
       "expected": 82136,
@@ -12805,126 +12807,121 @@
       "nodes": 8288753
     },
     "relationships": {
-      "A": 5568364,
-      "open": 2506956,
-      "B": 1101
+      "linked": 5568364,
+      "open": 2508057
     },
     "by_relation": {
       "line_paragraph": {
-        "A": 4002728,
+        "linked": 4002728,
         "open": 248813
       },
       "paragraph_heading": {
-        "open": 2251010,
-        "A": 1450754,
-        "B": 338
+        "linked": 1450754,
+        "open": 2251348
       },
       "picture_entry": {
-        "A": 72193,
+        "linked": 72193,
         "open": 373
       },
       "possible_continuation": {
-        "A": 2853
+        "linked": 2853
       },
       "caption_picture": {
-        "open": 1140,
-        "A": 1254
+        "linked": 1254,
+        "open": 1140
       },
       "contents_destination": {
-        "A": 1266,
-        "open": 202,
-        "B": 32
+        "linked": 1266,
+        "open": 234
       },
       "captioned_by": {
-        "A": 1798,
-        "B": 124,
-        "open": 29
+        "linked": 1798,
+        "open": 153
       },
       "heading_parent": {
-        "A": 13636,
+        "linked": 13636,
         "open": 23
       },
       "folio_evidence": {
-        "A": 3509
+        "linked": 3509
       },
       "matches_picture": {
-        "open": 2097,
-        "A": 1957,
-        "B": 563
+        "linked": 1957,
+        "open": 2660
       },
       "listed_folio": {
-        "A": 95,
+        "linked": 95,
         "open": 53
       },
       "entry_context": {
-        "open": 493,
-        "A": 2337
+        "linked": 2337,
+        "open": 493
       },
       "picture_section": {
-        "A": 3894,
+        "linked": 3894,
         "open": 19
       },
       "picture_text": {
-        "open": 2704,
-        "A": 1209
+        "linked": 1209,
+        "open": 2704
       },
       "text_inside_picture": {
-        "A": 837,
-        "B": 1
+        "linked": 837,
+        "open": 1
       },
       "interior_ocr": {
-        "A": 558
+        "linked": 558
       },
       "entry_heading": {
-        "A": 151
+        "linked": 151
       },
       "paragraph_entry": {
-        "A": 1943,
-        "B": 43
+        "linked": 1943,
+        "open": 43
       },
       "entry_passages": {
-        "A": 689
+        "linked": 689
       },
       "inscribed_by": {
-        "A": 856
+        "linked": 856
       },
       "inscription_picture": {
-        "A": 856
+        "linked": 856
       },
       "parallel_printed_reading": {
-        "A": 1
+        "linked": 1
       },
       "continued_heading": {
-        "A": 1
+        "linked": 1
       },
       "described_by": {
-        "A": 307
+        "linked": 307
       },
       "leaf_section": {
-        "A": 12
+        "linked": 12
       },
       "panel_parent": {
-        "A": 552
+        "linked": 552
       },
       "row_table": {
-        "A": 931
+        "linked": 931
       },
       "panel_group_described_by": {
-        "A": 300
+        "linked": 300
       },
       "reference_paragraph": {
-        "A": 185
+        "linked": 185
       },
       "panel_group_captioned_by": {
-        "A": 119
+        "linked": 119
       },
       "glossary_definition": {
-        "A": 583
+        "linked": 583
       }
     },
     "open_reasons": {
       "no supported target": 2506897,
-      "more than two supported alternatives": 59
+      "competing assignments": 1160
     },
     "relationship_types": 31,
     "semantic_model_calls": 0,

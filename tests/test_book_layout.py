@@ -251,7 +251,7 @@ def test_shinto_source_links_and_cross_page_leading_picture(tmp_path):
     assert len(assignments) == 6
     actual = {}
     for subject, link in assignments.items():
-        if link['status'] == 'A':
+        if link['status'] == 'linked':
             (scan, heading), = link['alternatives'][0]['targets']
             if scan==62:
                 assert subject.endswith(':shape-2') and heading=='heading/ndl:1116191:62:mechanical-heading:61ecdb3b3b2a'
@@ -259,10 +259,25 @@ def test_shinto_source_links_and_cross_page_leading_picture(tmp_path):
             assert scan == 63
             actual[subject.rsplit('-', 1)[1]] = page['nodes'][heading]['text']
     assert actual == {'0': '◇賴貞源', '1': '◇賴貞源', '4': '◇大道陸奥守', '5': '◇大道陸奥守', '6': '◇大道陸奥守'}
-    assert assignments['picture/1116191:63:shape-2']['status'] == 'A'
+    assert assignments['picture/1116191:63:shape-2']['status'] == 'linked'
     assert page['nodes']['reading/outer-right-signature']['text'] == '平安駒井法橋慶任'
     assert page['nodes']['reading/right-running-head']['text'] == '慶任・賴貞'
     assert len(page['original']) == 64
+
+
+@pytest.mark.parametrize('choices', [2, 3])
+def test_competing_layout_targets_stay_open(choices):
+    from book_layout.document import load_pages, parse_edition
+    pages = load_pages(BENCHMARK / 'atlas-example.json')
+    first = pages[0]
+    ids = ['candidate-' + str(i) for i in range(choices)]
+    first['source_structure'] = dict(original=first['source'],
+        nodes={k: {'kind': 'note'} for k in ['subject', *ids]},
+        facts=[['subject', 'printed_reference', [k], 'source marker'] for k in ids])
+    _, graph = parse_edition(pages)
+    link, = [r for r in graph['pages'][0]['links'] if r['relation'] == 'printed_reference']
+    assert link['status'] == 'open' and link['reason'] == 'competing assignments'
+    assert {option['targets'][0][1] for option in link['alternatives']} == set(ids)
 
 
 def test_caption_group_from_file_without_a_source_register(tmp_path):
@@ -271,7 +286,7 @@ def test_caption_group_from_file_without_a_source_register(tmp_path):
     graph = json.loads(path.read_bytes())
     page = graph['pages'][1]
     caption, = [link for link in page['links'] if link['relation'] == 'caption_picture']
-    assert caption['status'] == 'A'
+    assert caption['status'] == 'linked'
     assert set(tuple(t) for t in caption['alternatives'][0]['targets']) == {(2, 'detection/map')}
 
 
@@ -285,7 +300,7 @@ def test_default_graph_compatibility_and_retired_launchers(tmp_path):
     assert graph.read_bytes() == old_spelling.read_bytes()
     from book_layout.document import read_outline
     outline = read_outline(graph)
-    assert outline['coverage']['contents_destination']['A'] == 2
+    assert outline['coverage']['contents_destination']['linked'] == 2
     assert outline['pages'] == 4
     for retired in ('predict', 'supervise', 'figure-layout-controller', 'figure-manager'):
         with pytest.raises(SystemExit) as exc:
