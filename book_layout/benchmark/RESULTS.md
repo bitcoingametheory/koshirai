@@ -2,6 +2,14 @@
 
 The frozen collection covers 2,075 editions and 82,048 scans. It contains 5,621,737 linked and 2,738,562 open questions. The four-edition reader tests and the earlier whole-book optical checks measure different outcomes. [Reader results](#four-benchmark-editions) · [Collection replay](#ten-hour-collection-replay) · [Open questions by type](#what-the-open-questions-count)
 
+### Reading order, margins and reviewed local headings
+
+On the same 2,075 editions and 82,048 available scans, 13 original-page corrections bring the graph to 5,819,621 linked relationships and 1,777,698 open. Of the original paragraph-owner questions, 4,482 acquired an owner. Of the open questions in the new graph, 1,343,902 concern paragraph ownership. Counts measure answers recorded in the graph. Full-corpus correctness still requires independent measurement.
+
+The two downloadable Fujishiro graphs now carry fitted reading positions on 15,424 Kotō lines and 15,060 Shintō lines. Kotō has 2,632 lines outside its fitted margins and Shintō has 2,701. All retain their coordinates. Every relationship in both graphs matched the preceding release. Source reading positions are available only when the input recorded them.
+
+A test of printed dividers on 36 newspaper pages detected a rule between eight of 12 wrong title assignments and five of 13 correct ones. On the same pages a local vision reviewer accepted 11 of the 13 supported links, five wrong links and all six ambiguous local titles. The model never returned the offered ‘unclear’ answer. Neither test supplied an automatic ownership rule.
+
 ## Heading levels, folios and newspaper ownership
 
 A mechanical replay of 2,075 editions and 82,048 selected scans matched 1,149 local PDF destinations to printed titles in 32 editions. These included 310 H1, 591 H2, 242 H3 and six H4 headings. The graph also gained 2,309 links to observed folios. On the 500 externally annotated papers, 2,540/3,958 H1, 1,489/3,012 H2 and 220/471 deeper titles had both the exact rank and the correct parent. Relative to the preceding numbered-heading pass, the H2 and deeper counts rose by 48 and 17 respectively.

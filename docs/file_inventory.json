@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "644b02958e31cd5db1737285c07c059db17a9169f6e77fb77a931d426127f489"
+      "sha256": "05eb422a6c69cf7c778e0113c9bba8b166fccac74f32445456df16cbf263fe48"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "cd97777f07a41fcc5617909e28a9c86fcd95bff75699e24ba227263f47f978c9"
+      "sha256": "1e67fa7dcea9e0d5c9f639eb046c2dc06d2e8e918e2aa31f7cc20fa289687c49"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "eaa1ac35dba793c99530fb2372db9433fe87d52cff0096b5da747f44480ab09b"
+      "sha256": "27dba4078b560b46d44fe9ec90f4716421c3e923d67bb4c9db708ebeb274c1d4"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "f4977fa33b786f34eeaa228578fa90ab0e351732fd6e3f6bb2264a0590e8d4ae"
+      "sha256": "d870a5f221bd61a8709caa9d0019aabd42793ae8813d34c99384850f2fdcd00f"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -363,7 +363,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "79b661f48676877136094a03c65e0c03e647dde99df38c3d9b2e5d41eedb999d"
+      "sha256": "7e32bb3cfbeb86b3f0502e934f78b1c2e0a71d1c6056597942c67b8d32d98f84"
     },
     {
       "path": "book_layout/benchmark/fujishiro-koto.json.gz",
@@ -377,7 +377,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "5a018726859790d9152e429e5d8b674a438e87996cfbdfceb65da4a3097e11b8"
+      "sha256": "2b4fd6fce662398d720dd01cd1f2c8ff562dfc0b627880adf22a2361783ae484"
     },
     {
       "path": "book_layout/benchmark/fujishiro-shinto.json.gz",
@@ -412,14 +412,14 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "d79881d4827ce33b79c35128a70a93c466b7eb521a3dfa31d2e0a79631946ccd"
+      "sha256": "9415d3279e494467e148ed02c006d72871759f9b595273e3ce4342d26ea0adbf"
     },
     {
       "path": "book_layout/document.py",
       "role": "book layout",
       "reason_retained": "Infer a document tree from native lines and regions. Input IDs carry no layout meaning.",
       "runtime_required": false,
-      "sha256": "d2c25af52f94387ac972125e82436e1230549084545c6acf0b902d7f56e1e851"
+      "sha256": "3613bec01ad0d0ee8f4693ab8667106214c3bba132b3ba37adf9af0118af23d8"
     },
     {
       "path": "book_layout/forecast.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "3ca230bc9d247d0c912aedcf1fc2a98b80bff77c784cbf2e8355bcab0fed29c2"
+      "sha256": "22355ee40c8bb10bc5435752c2c9c0b881f1ff57ab51ca6ef375f88c60699ca0"
     },
     {
       "path": "book_layout/local_review.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "916d797da671cac854609e6aa2780bdf3618d400c6b9e898f0b5853a5ed8d8c3"
+      "sha256": "46004ee258c6ae2486d2017c185989cad4a66a43b4b8f2be767fd4e540b7025e"
     },
     {
       "path": "pyproject.toml",
@@ -972,7 +972,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "a9e2b699d2dea0ecb67e47b8e016cdc477c9c6a3eb5c7a994d54cafae32dcf4c"
+      "sha256": "5c70c1b7c693052c514ffe47960ca9fc4cd0b53a6c1bced567196fcfbe7ca6dd"
     },
     {
       "path": "tests/test_dictionary_sources.py",

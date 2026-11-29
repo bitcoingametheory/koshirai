@@ -6,6 +6,8 @@ On newspaper pages, a single size threshold confuses bylines with headlines. Rea
 
 Heading recognition has separate outcomes for locating a title, assigning its depth, selecting its parent and identifying which paragraphs it governs. On the 500-document CompHRDoc test, nested numbering recovered 65 additional titles with the exact depth and parent, including 61 on the 458 documents held out of rule diagnosis. A more permissive decimal rule increased title recall while lowering the number of correct full-paragraph owners in some documents. The measured release retains the narrower rule. The academic test covers numbered papers. Printed leaf directions and picture ownership have separate edition checks. [Evaluation implementation](benchmark/comphrdoc.py)
 
+The semantic export also carries local writing direction, source and fitted order, native font evidence where supplied, and retained text outside fitted margins. Tests of printed dividers and local vision on 36 newspaper pages found that each accepted some incorrect owners. [Formatting and ownership results](benchmark/RESULTS.md#reading-order-margins-and-reviewed-local-headings)
+
 ## Design
 
 1. **Retain the observations.** Start from ordered scans with selected OCR and rectangles, a DjVuXML transcription, or a text-bearing PDF. Preserve the source, coordinates, reading order and available character offsets. Stored caption and entry assignments can be supplied with the edition.
@@ -22,7 +24,7 @@ The output is a JSON graph. The project’s contribution is the combination of e
 | --- | --- |
 | Public Fujishiro editions | The portable graphs cover all 243 Kotō and 258 Shintō scans. All 74,425 relationship assignments, including open questions, matched the collection run. |
 | Frozen collection | Replaying the selected observations reproduced all 2,075 edition graphs across 82,048 available scans. The catalogue lists 88 additional scans. |
-| Semantic coverage | 5,621,737 linked questions and 2,738,562 open. Most open questions ask which heading owns a paragraph. A target recorded as linked can still be wrong. |
+| Semantic coverage | The latest replay has 5,819,621 linked questions and 1,777,698 open. Most open questions ask which heading owns a paragraph. A target recorded as linked can still be wrong. |
 | Separate test material | On 400 held scholarly documents, 3,442 of 6,030 headings had the correct parent and 5,168 of 39,027 complete paragraphs had the correct owner. On 132 patent prints, the parser recovered 1,041 complete claims out of 2,468. |
 
 The benchmark distinguishes supplied structure, inferred links and independent readings. It preserves the failures, alternative methods, token accounting and denominators. [Open questions by type](benchmark/RESULTS.md#what-the-open-questions-count) · [Experiments and results](benchmark/RESULTS.md) · [Machine-readable measurements](benchmark/results.json)

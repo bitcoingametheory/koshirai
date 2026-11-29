@@ -15,7 +15,7 @@ stay outside public releases. Public examples retain their rights and attributio
 
 The [paragraph and article benchmark](book_layout/benchmark/RESULTS.md#paragraphs-and-article-boundaries) follows each earlier OCR region into the current graph and measures how often a printed title governs the reconstructed passage.
 
-The edition parser exports heading depth and parentage, printed folios and paragraph owners. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
+The edition parser exports heading depth, parentage, printed folios, paragraph owners and the reading order and coordinates of the contributing lines. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
 
 ## Reading a whole edition
 
@@ -199,4 +199,4 @@ cover separate software and data terms. External models keep their own licenses.
 
 ## Public benchmarks
 
-Replay both public-domain Fujishiro editions from their saved observations. The frozen collection replay reproduced 2,075 graphs across 82,048 available scans. Of 2,738,562 open questions, 2,296,801 concern a paragraph’s heading. Private editions contribute aggregate measurements. [Downloadable public graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Question counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)
+Replay both public-domain Fujishiro editions from their saved observations. The frozen collection replay reproduced 2,075 graphs across 82,048 available scans. The latest comparison records 1,777,698 open relationships. Of these, 1,343,902 ask which heading owns a paragraph. Private editions contribute aggregate measurements. [Downloadable public graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Question counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)

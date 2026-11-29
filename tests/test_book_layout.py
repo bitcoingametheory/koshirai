@@ -32,6 +32,19 @@ def test_contents_to_image_and_marginal_note(tmp_path):
     assert margin['outside_expected_margin']
     assert margin['bbox'] == [498, 607, 594, 619]
 
+    from book_layout.document import parse_edition
+    source = load_pages(BENCHMARK / 'atlas-example.json')
+    source[1].update(source_order=['aside', None, 'body'], rotation=0)
+    _, graph = parse_edition(source)
+    leaf = graph['pages'][1]
+    aside, body = (leaf['nodes']['line/' + rid] for rid in ('aside', 'body'))
+    assert (aside['source_reading_index'], body['source_reading_index'], leaf['source_order_slots']) == (1, 3, 3)
+    assert body['reading_index'] < aside['reading_index']
+    assert aside['bbox'] == margin['bbox'] and aside['outside_expected_margin']
+    assert aside['mode'] == 'horizontal' and aside['font'] == margin['font'] and aside['size'] == margin['size']
+    assert leaf['rotation'] == 0 and leaf['unit'] == 'pt'
+    assert graph['expected_margins'] == book['rules']['expected_margins']
+
 
 @pytest.mark.parametrize(('volume','pid','scans','entries'), [
     ('koto','1116200',243,776), ('shinto','1116191',258,777),

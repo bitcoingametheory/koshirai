@@ -2280,6 +2280,9 @@ def semantic_graph(tree, registers=None):
             if node.get('source_id'):source_ids[scan,'source_paragraph/'+node['source_id']]=key
         pages[scan]=dict(scan=scan,source=p['source'],original=src,dimensions=p['dimensions'],mode=p['writing_mode'],
                          register=register.get('register'),nodes=nodes,links=[])
+        if p.get('unit'):pages[scan]['unit']=p['unit']
+        if 'rotation' in p:pages[scan]['rotation']=p['rotation']
+        if p.get('source_order'):pages[scan]['source_order_slots']=len(p['source_order'])
         for sub,rel,to,why in register.get('facts',[]):propose(scan,sub,rel,to,why)
     if registers is not None and next(registers,None) is not None:raise ValueError('Extra source structure after the last scan')
     for origin,records in [('inferred',tree['sections']),('registered',tree['registered_sections'])]:
@@ -2350,10 +2353,16 @@ def semantic_graph(tree, registers=None):
             key='contents/'+item['reference']
             nodes[key]=dict(basic('contents_row','listed title',item['title'],region_box(ids),ids),number=item['number'])
             question(scan,key,'contents_destination')
+        inferred_order={rid:i for i,rid in enumerate(p['reading_order'],1)}
+        source_order={rid:i for i,rid in enumerate(p.get('source_order',()),1) if rid is not None}
         for rid,r in rg.items():
             if not r.get('text'):continue
             key='line/'+rid
             nodes[key]=basic('line',r.get('role') or r['kind'],r['text'],r.get('bbox'),[])
+            if rid in inferred_order:nodes[key]['reading_index']=inferred_order[rid]
+            if rid in source_order:nodes[key]['source_reading_index']=source_order[rid]
+            for field in ('mode','font','size','bold','outside_expected_margin'):
+                if field in r:nodes[key][field]=r[field]
             if slots:=_lexical_slots(r,witness_pages):nodes[key]['lexical_slots']=slots
             if r.get('offsets'):nodes[key]['offsets']=r['offsets']
             if r.get('observed_on'):
@@ -2706,4 +2715,5 @@ def semantic_graph(tree, registers=None):
         if unbound:row['unresolved']=unbound
         if status=='open':row['reason']='source target missing' if unbound else 'competing assignments' if options else 'no supported target'
         pages[scan]['links'].append(row);counts[rel][status]+=1
-    return dict(schema='book-layout-semantic-links-v2',edition=tree['edition'],forecast=tree['forecast'],coverage=dict(counts),pages=list(pages.values()))
+    return dict(schema='book-layout-semantic-links-v2',edition=tree['edition'],forecast=tree['forecast'],
+                expected_margins=tree.get('rules',{}).get('expected_margins',{}),coverage=dict(counts),pages=list(pages.values()))

@@ -2,7 +2,7 @@
 
 Run `python -m book_layout parse INPUT --output edition.json`. INPUT accepts an edition JSON packet, DjVuXML or a PDF with native text. JSON and XML may be gzip-compressed. The PDF adapter needs the layout extra. The default result is JSON. The XML below describes the workflow.
 
-Read `pages[].source_order` for retained OCR order and `pages[].article_openings` for cited article ranges. Follow `line_paragraph` to the reconstructed passage, then `paragraph_heading` to its printed display or enclosing section. A node with role `indexed article` records the broader contents scope. Each paragraph retains its input region IDs. [Packet fields](README.md#from-ocr-lines-to-a-section)
+In input packets, `pages[].source_order` carries retained OCR order and `pages[].article_openings` carries cited article ranges. In graph output, read each line’s `reading_index`, `source_reading_index` when supplied, `mode`, optional `font`, `size`, `bold` and `outside_expected_margin`. Resolve coordinates using the page dimensions and unit. Source order may contain gaps. Follow `line_paragraph` to the reconstructed passage, then `paragraph_heading` to its printed display or enclosing section. A node with role `indexed article` records the broader contents scope. Each paragraph retains its input region IDs. [Packet fields](README.md#from-ocr-lines-to-a-section)
 
 ## Pipeline
 
