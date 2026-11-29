@@ -236,3 +236,7 @@ A repeated sequence of numbered titles can establish the outline when section ti
 `python -m book_layout parse edition.json --renders renders.json --output graph.json` runs local Tesseract on selected original crops before the normal graph pass. Install the English and vertical Japanese Tesseract language data. A manifest is a JSON array with one record per rendered leaf. Each record contains `scan`, `source`, `frame`, `dimensions`, `render_sha256`, `file` and `role`. Use `contents` or `footer` for the role. Files are resolved relative to the manifest. The digest and selected source frame are checked before OCR. Supply preserved observations with `--regions` for a replay without OCR.
 
 For a contents row, follow `listed_folio` to the page number and `folio_evidence` to the actual footer or its two bracketing leaves. Follow `contents_destination` to the heading. A numbered inline heading retains its `span` and the scope of the source rectangle. For an illustration, `described_by` can return multiple lines of the same numbered legend. For a spread, follow `leaf_section` independently from each side and inspect `section_evidence`. [Tests, originals and denominators](benchmark/RESULTS.md#four-benchmark-editions)
+
+## Reading the lines of a numbered legend
+
+Follow `described_by` from the picture to its complete source passage set. `next_legend_line` gives the order within a numbered legend, including a supported break from one printed column to the next. [Seven checked legends](benchmark/RESULTS.md#numbered-captions-across-a-column-break)

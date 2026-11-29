@@ -47,3 +47,7 @@ For optical supplements use `parse --regions`. Follow `described_by` to the enti
 Read the cross_publication_transfer entry for blind reader questions and external heading counts. A drawing_components assignment can join the two printed pieces of one subject. Reopen each component as well as the assigned description lines. [Transfer results](benchmark/RESULTS.md#transfer-to-a-fresh-original)
 
 All 16 benchmark reader questions have source-grounded answers on the measured examples from four editions. The register preserves the number of checked paragraphs, views, folios, end-matter leaves and complete definitions, together with the prior failures. Read `four_edition_reader_questions` in the [machine register](benchmark/results.json) and the [source checks](benchmark/RESULTS.md#four-benchmark-editions).
+
+## Reading the lines of a numbered legend
+
+Follow `described_by` from the picture to its complete source passage set. `next_legend_line` gives the order within a numbered legend, including a supported break from one printed column to the next. [Seven checked legends](benchmark/RESULTS.md#numbered-captions-across-a-column-break)

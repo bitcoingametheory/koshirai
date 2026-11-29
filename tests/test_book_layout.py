@@ -375,3 +375,19 @@ def test_observed_regions_preserve_source_and_allow_margin_overrun():
         with_observed_regions([page], [dict(observation, source='c' * 64)])
     with pytest.raises(ValueError, match='overwrite'):
         with_observed_regions(revised, [dict(observation, method='different reading')])
+
+
+def test_legend_continues_across_column_break():
+    from book_layout.document import _numbered_legends
+
+    pictures = {'left': {'bbox': [0, 10, 200, 395]}, 'right': {'bbox': [500, 10, 700, 395]}}
+    nodes = {'mark1': {'kind': 'line', 'text': '1', 'bbox': [80, 400, 95, 420]},
+             'mark2': {'kind': 'line', 'text': '2', 'bbox': [580, 400, 595, 420]}}
+    for key, text, x, y in [('next', '2. Seed forms', 500, 553), ('tail', 'ment is visible.', 522, 505),
+                            ('start', '1. Leaf growth', 30, 505), ('end', 'shows develop-', 51, 531)]:
+        nodes[key] = {'kind': 'paragraph', 'role': 'caption', 'text': text, 'bbox': [x, y, x+330, y+22]}
+    def groups():
+        return {pic: lines for pic, _, lines in _numbered_legends(nodes, pictures, set(), [1000, 1000])}
+    assert groups()['left'] == ['start', 'end', 'tail']
+    nodes['end']['text'] = 'is complete.'
+    assert groups()['left'] == ['start', 'end']

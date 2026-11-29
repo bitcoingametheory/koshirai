@@ -1737,7 +1737,23 @@ def _numbered_legends(nodes, pictures, panels, dimensions):
             if starts.match(q.get('text','').strip()) or rect[1]-last[3]>1.55*pitch or rect[1]<last[1]+.35*pitch:break
             group.append(k);last=rect
         answers.append((found[0][1],found[0][0],group))
-    if len(answers)>=2 and len({a[0] for a in answers})==len(answers):yield from answers
+    if len(answers)<2 or len({a[0] for a in answers})!=len(answers):return
+    numbered=sorted(answers,key=lambda a:int(nodes[a[1]]['text'].strip()))
+    assigned={k for _,_,group in answers for k in group}
+    for (_,mark,group),(_,next_mark,next_group) in zip(numbered,numbered[1:]):
+        last=nodes[group[-1]];opening=nodes[next_group[0]]['bbox']
+        if (int(nodes[next_mark]['text'])!=int(nodes[mark]['text'])+1
+                or not last['text'].rstrip().endswith(('-','‐','­')) or last['bbox'][2]>=opening[0]):continue
+        # A hyphenated last word can resume above the next numbered legend across the gutter.
+        pitch=opening[3]-opening[1];following=opening;tail=[]
+        for key,part in sorted(captions,key=lambda item:-item[1]['bbox'][1]):
+            box=part['bbox']
+            if not (opening[0]-.5*pitch<=box[0]<=opening[0]+2.8*pitch and box[1]<following[1]-.35*pitch):continue
+            if key in assigned or following[1]-box[3]>1.55*pitch or starts.match(part['text'].strip()):break
+            tail.append(key);following=box
+        if tail and nodes[tail[-1]]['text'].lstrip()[:1].islower():
+            group.extend(reversed(tail));assigned.update(tail)
+    yield from answers
 
 
 def _numbered_picture_row(regions, pictures, panels, dimensions):
@@ -2200,8 +2216,10 @@ def semantic_graph(tree, registers=None):
         for pic,mark,passages in _numbered_legends(nodes,pictures,panels,p['dimensions']):
             propose(scan,mark,'caption_picture',[pic],'printed figure number at the lower image edge')
             propose(scan,pic,'captioned_by',[mark],'same numeral beside the figure and its legend')
-            propose(scan,pic,'described_by',passages,'numbered legend followed by continuous lines in its column')
+            propose(scan,pic,'described_by',passages,'numbered legend and its continuous printed lines')
             for passage in passages:propose(scan,passage,'describes_picture',[pic],'same printed figure number and caption column')
+            for line,following in zip(passages,passages[1:]):
+                propose(scan,line,'next_legend_line',[following],'reading order within the numbered legend')
         for rid,pic in _numbered_picture_row(rg,pictures,panels,p['dimensions']):
             propose(scan,'line/'+rid,'caption_picture',[pic],'consecutive printed numerals in distinct figure boxes')
             propose(scan,pic,'captioned_by',['line/'+rid],'printed number in the aligned figure row')
