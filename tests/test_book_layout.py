@@ -306,3 +306,22 @@ def test_default_graph_compatibility_and_retired_launchers(tmp_path):
         with pytest.raises(SystemExit) as exc:
             main([retired])
         assert exc.value.code == 2
+
+@pytest.mark.parametrize('volume', ['koto', 'shinto'])
+def test_printed_smith_index(volume):
+    from book_layout.document import parse_edition
+
+    register = json.loads((BENCHMARK / 'results.json').read_text())['overnight_reader_tasks']
+    pages = load_pages(BENCHMARK / f'fujishiro-{volume}.json.gz', with_structure=True)
+    _, graph = parse_edition(pages)
+    for row in register['index_rows'][volume]:
+        source = graph['pages'][row['index_scan'] - 1]
+        dest = graph['pages'][row['target_scan'] - 1]
+        assert dest['original'] == row['original_sha256']
+        assert dest['nodes'][row['heading']]['bbox'] == row['heading_bbox']
+        assert source['nodes'][row['subject']]['number'] == row['printed_folio']
+        links = {link['relation']: link for link in source['links'] if link['subject'] == row['subject']}
+        for relation, key in [('listed_folio', 'folio/' + row['target_side']), ('contents_destination', row['heading'])]:
+            link = links[relation]
+            assert link['status'] == 'linked'
+            assert list(map(tuple, link['alternatives'][0]['targets'])) == [(row['target_scan'], key)]

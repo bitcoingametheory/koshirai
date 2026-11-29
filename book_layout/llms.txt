@@ -14,6 +14,8 @@ Shintō scan 63 links the leading picture to the signature example on scan 62. I
 
 The collection replay covers 2,075 editions. Read `consolidated_parser.by_relation` for linked and open counts by relationship. Use edition-specific coverage before interpreting a missing link. [Collection results](benchmark/RESULTS.md#one-parser-for-individual-editions-and-the-collection)
 
+For the two Fujishiro index bands, read `overnight_reader_tasks.index_rows`. Replay `contents_destination` from the column to the named heading. Inspect the recorded original at its native rectangle. Trace `picture_entry` through `entry_heading` when the first target is an example group. [Source checks](benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
+
 ## Publisher research and reproducible checks
 
 Read [the method comparison](RESEARCH.md#how-closely-the-parser-follows-the-research-brief) and [the replay commands](README.md#replay-the-research-comparison).

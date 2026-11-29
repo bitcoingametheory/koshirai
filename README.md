@@ -19,6 +19,8 @@ Across the two Fujishiro editions, a model trained on either volume found all si
 
 Shintō's 37 previously saved picture–passage pairs reached 28 picture records. The mechanical relationship pass now locates relevant text for 950 of the same 1,210 records. Read the relationship type to distinguish a shared entry, text enclosed by a photograph, and a caption for a particular view. The leading photograph on Shintō scan 63 matches the signature example in the preceding entry on scan 62. The two public Fujishiro fixtures reproduce these assignments offline. [Commands and graph format](book_layout/README.md#read-source-linked-paragraphs-and-pictures) · [Coverage and original-page checks](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links)
 
+The two Fujishiro fixtures reproduce 29 checked paths from a printed index row to the named heading on its numbered leaf. The same check records which pictured views still lack a named owner. [Measured examples](book_layout/benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
+
 ## Reading a whole edition
 
 A book-level implementation can start with the selected text and positioned regions already available for each scan. The contents, printed folios and repeated headings establish the section. Within that section, the opening of the next entry limits how far a biography or catalogue description can extend. A caption or inscription may refer to one view, several views, or the entry as a whole. Record each relationship with the original page, coordinates and text offsets.

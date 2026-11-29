@@ -6,6 +6,8 @@ Use those owners; do not duplicate their workflow or create another parser/queue
 
 Shintō scan 63 links its leading photograph to the signature example on scan 62. Run `python -m book_layout parse INPUT` for an edition's addressable paragraphs, pictures, shared entry context and open layout questions. [Reproduce the Shintō comparison](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links).
 
+Use `overnight_reader_tasks` for the inspected Fujishiro index rows, named picture-owner paths and paragraph fields. [Benchmark results](book_layout/benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
+
 For book-level structure, see [Reading a whole edition](README.md#reading-a-whole-edition).
 Input order: original and edition identity, selected OCR and rectangles, contents
 and folios, section boundaries, entry and paragraph order, then picture owners.

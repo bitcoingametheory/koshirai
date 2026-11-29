@@ -201,3 +201,18 @@ The extension examined 71 further publications selected from 5,630 linked titles
 On those 66 prints, 816 of 1,119 claims had a clearly legible numbered opening that matched the source markup. For 399 of those 816 the parser retained the text but assigned no claim opening at any matching position. The errors spanned 24 publications. The source on scan 16 of US20060155703A1 starts its claims after whitespace. All 19 claim numbers on scans 16–17 survive in body text. [Original print](https://patentimages.storage.googleapis.com/b6/fb/d6/bbcab41b8fc0ae/US20060155703A1.pdf)
 
 The author’s relational clustering code failed to distinguish any of the five rare Fujishiro sections in either cross-volume direction. A separate coverage-ranked folio experiment also lost 269 previously correct page numbers. Both experiments remain available for reproduction. The two Fujishiro source registers each still supply six section ranges. On the third, English-language reference book, 85/85 independently checked chapter owners were preserved. Full picture and passage verification remains open for all three books. [Technical comparison with the original brief](../RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [Machine-readable evidence](results.json)
+
+## Following a smith index to its printed heading
+
+| Source question | Previous pass | Revised pass |
+| --- | ---: | ---: |
+| Kotō scan 7, first right-hand band, listed folio and named heading | 1 / 15 | 15 / 15 |
+| Shintō scan 6, first right-hand band, listed folio and named heading | 0 / 14 | 14 / 14 |
+| Kotō physical pictured views reaching their named smith on four spreads | 0 / 17 | 12 / 17 |
+| Shintō physical pictured views reaching their named smith on four spreads | 18 / 19 | 18 / 19 |
+| Kotō named entry paragraphs and fields on those spreads | 19 / 19 | 19 / 19 |
+| Shintō named entry paragraphs and fields on those spreads | 27 / 31 | 31 / 31 |
+
+For each index column, the source number, target scan, side, heading rectangle and original hash are in `overnight_reader_tasks.index_rows`. The retained heading reading can contain a wrong character even when the reader lands on the right printed heading. For Kotō 手搔包永 an enlargement showed 四六, page 46. A first manual reading had added a leading 一. The corrected number leads to scan 31, where the printed heading is 包永手搔初代. All 29 destination rectangles were inspected on their originals. [Kotō index and entry](https://dl.ndl.go.jp/pid/1116200/1/31) · [Complete measurements](results.json)
+
+The picture check starts from a visible view and follows explicit links to its named entry. The Kotō spreads were 44, 112, 190 and 235. The Shintō spreads were 38, 89, 144 and 252. Treating a commentary window as a picture changed the Kotō result to 2 / 17 before and 10 / 17 after, with three routes still pointing to another name. The physical-view rows above exclude those windows. Missing registered views and leading continuations account for the remaining physical-view gaps. The same eight spreads contained 36 identifiable diamond headings. All 36 had a positioned heading node before the repair. These are development measurements on the specified pages.

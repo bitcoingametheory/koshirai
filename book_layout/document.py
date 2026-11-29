@@ -1025,7 +1025,7 @@ def read_outline(path, work=None):
     return result
 
 
-def _vertical_folios(tree, pages, propose, question):
+def _vertical_folios(tree, pages, propose, question, claims):
     """Pair a column label with the number below it and reopen the numbered leaf."""
     numerals = str.maketrans('〇零一二三四五六七八九','00123456789')
     def page_number(text):
@@ -1057,38 +1057,127 @@ def _vertical_folios(tree, pages, propose, question):
         hits=witnesses[side][offset]
         for scan,page in pages.items():
             number=2*scan-offset
-            near=[s for s in range(scan-4,scan+5) if s in hits]
             if scan in hits:
                 anchors=[[scan,hits[scan]]]
-            elif any(s<scan for s in near) and any(s>scan for s in near):
-                anchors=[[s,hits[s]] for s in (max(s for s in near if s<scan),min(s for s in near if s>scan))]
-            else:continue
+            else:
+                # Both leaves share one scan. Otherwise interpolate only between observed
+                # folios in an unbroken scan sequence, without a rival numbering run.
+                other='right' if side=='left' else 'left'
+                opposite=witnesses[other][rules[other]]
+                if scan in opposite:
+                    anchors=[[scan,opposite[scan]]]
+                else:
+                    both=opposite | hits
+                    before=max((s for s in both if s<scan),default=None)
+                    after=min((s for s in both if s>scan),default=None)
+                    if before is None or after is None or any(s not in pages for s in range(before,after+1)):continue
+                    # A second progression needs consecutive observations. Isolated
+                    # numerals in commentary also occur in the outer margin.
+                    if after-before>8 and any(any(before<s<after-1 and s+1 in rival for s in rival)
+                            for k,rival in witnesses[side].items() if k!=offset):continue
+                    anchors=[[s,both[s]] for s in (before,after)]
             key='folio/'+side
             page['nodes'][key]=dict(kind='folio',role='printed' if scan in hits else 'interpolated',side=side,number=number)
-            propose(scan,key,'folio_evidence',anchors,'printed outer-margin folio' if scan in hits else 'bracketing printed folios on this side')
+            propose(scan,key,'folio_evidence',anchors,'printed outer-margin folio' if scan in hits else 'opposite printed folio' if len(anchors)==1 else 'bracketing printed folios in this spread sequence')
             folios[number]=[scan,key]
+    source_pages={p['scan']:p for p in tree['pages']}
+    def equivalent(title,heading):
+        return heading.startswith(title) or any(heading.startswith(title[i:]+title[:i]) for i in range(1,len(title)-1))
+    def selected_witness(pg,page,match):
+        start,end=match.span();key=f'reading/{start}-{end}'
+        pg['nodes'].setdefault(key,dict(kind='reading',role='selected OCR',offsets=[start,end],
+                                       text=match[0],text_sha256=page.get('text_sha256')))
+        return key
+    from difflib import SequenceMatcher
+    alternatives={}
     for page in tree['pages']:
         if not any((s['title'] or '').casefold() in ('contents','index of smiths','table of contents','目次','索引') and s['start'][0]<=page['scan']<=s['end_scan'] for s in tree['registered_sections']):continue
         scan=page['scan'];width,height=page['dimensions'];nodes=pages[scan]['nodes']
         positioned=[r for r in page['regions'] if r.get('bbox') and r.get('text')]
-        labels=[r for r in positioned if re.fullmatch('[ぁ-ヿ一-鿿]{1,3}',r['text'].strip()) and page_number(r['text']) is None]
-        for row in positioned:
-            number=page_number(row['text']);box=row['bbox']
-            if number is None or number==0:continue
-            x=(box[0]+box[2])/2
-            paired=[r for r in labels if abs((r['bbox'][0]+r['bbox'][2])/2-x)<width*.0045 and height*.065 < box[1]-r['bbox'][3] < height*.145]
-            if len(paired)!=1:continue
-            label=paired[0];key='listing/'+row['id']
-            nodes[key]=dict(kind='contents_row',role='vertical index column',text=label['text'],number=number,regions=[label['id'],row['id']])
+        columns=[]
+        for r in sorted(positioned,key=lambda r:sum(r['bbox'][::2])):
+            b=r['bbox'];x=(b[0]+b[2])/2
+            if not columns or x-columns[-1][0]>width*.006:
+                columns.append((x,[]))
+            columns[-1][1].append(r)
+        listings=[]
+        for _,column in columns:
+            label=None;digits=[]
+            for r in sorted(column,key=lambda r:r['bbox'][1])+[None]:
+                if r and page_number(r['text']) is not None and label:
+                    gap=r['bbox'][1]-(digits[-1] if digits else label)['bbox'][3]
+                    if (digits and -.012*height<=gap<=.025*height) or (not digits and .026*height<gap<.20*height):
+                        digits.append(r);continue
+                if label and digits:
+                    literal=''.join(d['text'].strip() for d in digits)
+                    if (number:=page_number(literal)):listings.append((label,digits,number))
+                text=r['text'].strip() if r else ''
+                label=r if re.fullmatch('[ぁ-ヿ一-鿿々ヶ]{1,40}',text) and page_number(text) is None else None
+                digits=[]
+        # The selected transcription can preserve a folio whose tiny numeral box was missed.
+        # Require a unique positioned label. Keep disagreeing optical readings addressable.
+        by_title=defaultdict(list)
+        for r in positioned:by_title[_key(r['text'])].append(r)
+        added={}
+        row_pattern=r'(?m)^[ \t　]*([ぁ-ヿ一-鿿々ヶ]{1,40})[ \t　]*(?:[.・…‥][ \t　]*){2,}([〇零一二三四五六七八九0-9]{1,4})[ \t　]*$'
+        for match in re.finditer(row_pattern,page.get('selected_ocr','')):
+            title=_key(match[1]);number=page_number(match[2])
+            exact=by_title[title]
+            if not number:continue
+            if len(exact)!=1:
+                exact=[r for r,_,n in listings if n==number and len(title)>=3 and
+                       SequenceMatcher(None,title,_key(r['text'])).ratio()>=.75]
+            if len(exact)==1:
+                label=exact[0];added.setdefault(label['id'],{})[number]=match
+                if not any(r['id']==label['id'] for r,_,_ in listings):
+                    listings.append((label,[],number))
+        for label,digits,observed in listings:
+            readings=added.get(label['id'],{})
+            key='listing/'+(digits[0] if digits else label)['id']
+            nodes[key]=dict(kind='contents_row',role='vertical index column',text=label['text'],number=observed,
+                            regions=[label['id'],*(d['id'] for d in digits)])
+            if readings:
+                for match in readings.values():
+                    witness=selected_witness(pages[scan],page,match)
+                    propose(scan,key,'index_reading',[witness],'same positioned label in selected OCR')
+            numbers={observed,*readings}
+            if len(numbers)>1:nodes[key]['number_candidates']=sorted(numbers)
             question(scan,key,'listed_folio');question(scan,key,'contents_destination')
-            if number not in folios:continue
-            dest,leaf=folios[number]
-            propose(scan,key,'listed_folio',[[dest,leaf]],'aligned label and numeric OCR, edition folio sequence')
-            side=pages[dest]['nodes'][leaf]['side']
-            for head,n in pages[dest]['nodes'].items():
-                b=n.get('bbox')
-                if n['kind']=='heading' and b and ('left' if b[0]+b[2]<pages[dest]['dimensions'][0] else 'right')==side and n.get('text','').lstrip('◇◆◊ ').startswith(label['text']):
-                    propose(scan,key,'contents_destination',[[dest,head]],'index label repeated at the start of a heading on the numbered leaf')
+            for number in sorted(numbers):
+                if number not in folios:continue
+                dest,leaf=folios[number]
+                propose(scan,key,'listed_folio',[[dest,leaf]],'source column and edition folio sequence')
+                side=pages[dest]['nodes'][leaf]['side']
+                titles={_key(label['text'])}
+                if number in readings:titles.add(_key(readings[number][1]))
+                heads={k:_key(n.get('text','')) for k,n in pages[dest]['nodes'].items() if n['kind']=='heading'
+                       and (b:=n.get('bbox')) and ('left' if b[0]+b[2]<pages[dest]['dimensions'][0] else 'right')==side}
+                hits={k for k,text in heads.items() if any(equivalent(t,text) for t in titles)}
+                if not hits and heads:
+                    if dest not in alternatives:
+                        alternatives[dest]=list(re.finditer(r'(?m)^[ \t　]*[◇◆◊○〇][ \t　]*([ぁ-ヿ一-鿿々ヶ]{2,32})',source_pages[dest].get('selected_ocr','')))
+                    for m in alternatives[dest]:
+                        reading=_key(m[1])
+                        if not any(equivalent(t,reading) for t in titles):continue
+                        ranked=sorted((SequenceMatcher(None,reading,text).ratio(),k) for k,text in heads.items())
+                        score,head=ranked[-1]
+                        if score>=.60 and (len(ranked)==1 or score-ranked[-2][0]>=.15):
+                            hits.add(head)
+                            witness=selected_witness(pages[dest],source_pages[dest],m)
+                            propose(dest,head,'heading_reading',[witness],'selected heading and positioned heading on the numbered leaf')
+                if not hits:
+                    for head,text in heads.items():
+                        qualifiers={title[:i] for title in titles for i in range(2,len(title)-1) if text.startswith(title[i:])}
+                        if not qualifiers:continue
+                        for para,n in pages[dest]['nodes'].items():
+                            if n.get('role') not in ('entry','entry_description'):continue
+                            owner=claims.get((dest,para,'paragraph_heading'),{})
+                            if set(owner)=={((dest,head),)} and any(part in _key(n.get('text','')) for part in qualifiers):
+                                hits.add(head)
+                                propose(scan,key,'index_qualifier_evidence',[[dest,para]],'indexed qualifier in the named entry on the numbered leaf')
+                for head in hits:
+                    propose(scan,key,'contents_destination',[[dest,head]],'indexed name and qualifier supported on the numbered leaf')
+
 
 
 def _glossary_columns(page, nodes, propose):
@@ -1208,9 +1297,28 @@ def semantic_graph(tree, registers=None):
             dest={parent_ref(rg[i].get('section')) for i in ids if i in rg}
             dest.discard(None)
             return dest.pop() if len(dest)==1 else None
+        context={k:v for k,v in nodes.items() if v['kind']=='heading' and v.get('bbox') and v.get('role')=='dictionary_entry_heading'}
+        def printed_entry(node):
+            box=node.get('bbox')
+            if not box or not context or p['writing_mode']!='vertical-rl':return None
+            width,height=p['dimensions'];x=(box[0]+box[2])/2
+            spread=width>height
+            heads=sorted((v['bbox'][2],k,v['bbox']) for k,v in context.items())
+            for right,k,b in heads:
+                if spread and (right>=width/2)!=(x>=width/2):continue
+                if right>=x:
+                    # A region that crosses another opening can contain two entries.
+                    if any(box[0]<other[0] and other[2]<box[2] and key!=k for _,key,other in heads):return None
+                    return k
+            if spread and x<width/2 and not aliases:
+                return next((k for _,k,b in heads if b[0]>=width/2),None)
+            return None
         def within_heading(node):
             own=node.get('section_key')
             if own and nodes.get('heading/'+own,{}).get('text'):return [(scan,'heading/'+own)]
+            if (head:=printed_entry(node)) and node.get('role') in (
+                    'entry','entry_description','date_and_province','period_and_grade','printed_inscription_list','cutting_designation'):
+                return [(scan,head)]
             if node.get('regions'):
                 starts={tuple(rg[i]['entry']) for i in node['regions'] if i in rg and rg[i].get('entry')}
                 candidates=[]
@@ -1290,21 +1398,22 @@ def semantic_graph(tree, registers=None):
             close=[pic for score,pic in scores if score>=best-.08]
             for pic in close:propose(scan,k,'matches_picture',[pic],'overlap of stored source and detector rectangles')
             if len(close)==1:matched.add(close[0])
-        context={k:v for k,v in nodes.items() if v['kind']=='heading' and v.get('bbox') and v.get('role')=='dictionary_entry_heading'}
+        registered_heads={(scan,k) for k,n in nodes.items() if n['kind']=='entry' and claims.get((scan,k,'entry_heading'))}
         interior=defaultdict(list)
         for pic,n in pictures.items():
             box=n.get('bbox');question(scan,pic,'picture_text')
             if p['writing_mode']=='vertical-rl' or claims.get((scan,pic,'picture_entry')):question(scan,pic,'picture_entry')
             question(scan,pic,'picture_section')
             if parent:=scope(n):propose(scan,pic,'picture_section',[parent],'registered section interval')
-            if box and context and not claims[(scan,pic,'picture_entry')]:
-                x=(box[0]+box[2])/2;mid=p['dimensions'][0]/2
-                choices=[(v['bbox'][2],k) for k,v in context.items() if (v['bbox'][2]>=mid)==(x>=mid) and v['bbox'][2]>=x]
-                basis='preceding printed entry on the same vertical leaf'
-                if not choices and x<mid and not aliases and p['writing_mode']=='vertical-rl':
-                    choices=[(v['bbox'][2],k) for k,v in context.items() if v['bbox'][0]>=mid]
-                    basis='last printed entry on the preceding right leaf of this spread'
-                if choices:propose(scan,pic,'picture_entry',[min(choices)[1]],basis)
+            head=printed_entry(n)
+            if head:
+                owners=claims.get((scan,pic,'picture_entry'),{})
+                if not owners:
+                    propose(scan,pic,'picture_entry',[head],'preceding printed entry in vertical reading order')
+                for assignment in list(owners):
+                    for s,key in assignment:
+                        if s==scan and nodes.get(key,{}).get('kind')=='entry' and (scan,key) not in registered_heads:
+                            propose(scan,key,'entry_heading',[head],'registered member within the printed entry interval')
             if not box or pic not in matched or n.get('role') in ('entry_context','context_window') or n.get('context_window'):continue
             for rid,r in rg.items():
                 b=r.get('bbox');text=r.get('text','').strip()
@@ -1350,7 +1459,7 @@ def semantic_graph(tree, registers=None):
                 previous=item['previous'];key='line/'+item['passage'][1]
                 propose(scan,key,'possible_continuation',[[previous[0],'line/'+previous[1]]],'adjacent paragraphs, open sentence and matching section')
         pg['source_holds']=p.get('holds',[])
-    _vertical_folios(tree,pages,propose,question)
+    _vertical_folios(tree,pages,propose,question,claims)
     counts=defaultdict(Counter)
     for key in sorted(wanted):
         scan,subject,rel=key
