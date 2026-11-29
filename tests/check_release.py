@@ -21,7 +21,7 @@ def allowed(rel):
     if rel.parent == Path('book_layout'):
         return rel.suffix == '.py' or rel.name in {'README.md','RESEARCH.md','llms.txt'}
     if rel.parent == Path('book_layout/benchmark'):
-        return rel.name in {'RESULTS.md','results.json','atlas-example.json','fujishiro-koto.json.gz','fujishiro-shinto.json.gz','printer-heading-check-37e2bfe566.json',
+        return rel.name in {'RESULTS.md','results.json','atlas-example.json','fujishiro-koto.json.gz','fujishiro-shinto.json.gz','fujishiro-koto-graph.json.gz','fujishiro-shinto-graph.json.gz','printer-heading-check-37e2bfe566.json',
                             'patent_claims.py','comphrdoc.py','fujishiro_clusters.py','folio_templates.py','figure_pairs.py'}
     if rel in (Path('benchmarks/native_semantics_evaluation.json'),Path('benchmarks/native_semantics_predictions.jsonl.gz')):return True
     if rel==Path('docs/evaluation.html'):return True

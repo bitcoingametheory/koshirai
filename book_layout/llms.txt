@@ -55,3 +55,7 @@ Follow `described_by` from the picture to its complete source passage set. `next
 ## Lexical alternatives in the graph
 
 Read `pages[].nodes[line_id].lexical_slots` for literal spans, candidate meanings and cited source quotes. A pair remains open only with two distinct cited meanings. [Input and output fields](README.md#citing-two-meanings-for-a-gap)
+
+## Download the two completed Fujishiro graphs
+
+The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](benchmark/fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](benchmark/fujishiro-shinto-graph.json.gz)

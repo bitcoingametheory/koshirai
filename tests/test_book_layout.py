@@ -322,6 +322,10 @@ def test_printed_smith_index(volume):
     register = json.loads((BENCHMARK / 'results.json').read_text())['overnight_reader_tasks']
     pages = load_pages(BENCHMARK / f'fujishiro-{volume}.json.gz', with_structure=True)
     _, graph = parse_edition(pages)
+    import gzip
+    saved = gzip.decompress((BENCHMARK / f'fujishiro-{volume}-graph.json.gz').read_bytes())
+    replayed = json.dumps(graph, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()
+    assert saved == replayed
     for row in register['index_rows'][volume]:
         source = graph['pages'][row['index_scan'] - 1]
         dest = graph['pages'][row['target_scan'] - 1]

@@ -57,7 +57,9 @@ Runtime files support scanning and lookup; the other categories support installa
 | [book_layout/benchmark/comphrdoc.py](../book_layout/benchmark/comphrdoc.py) | book layout | Replay section, paragraph and caption ownership on the annotated CompHRDoc test split. |
 | [book_layout/benchmark/figure_pairs.py](../book_layout/benchmark/figure_pairs.py) | book layout | Compare figure subjects and captions from two frozen forecasts on the same PDF. |
 | [book_layout/benchmark/folio_templates.py](../book_layout/benchmark/folio_templates.py) | book layout | Hold out each fifth page. Use the same numeric candidates for the geometric baseline and the template test. |
+| [book_layout/benchmark/fujishiro-koto-graph.json.gz](../book_layout/benchmark/fujishiro-koto-graph.json.gz) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/fujishiro-koto.json.gz](../book_layout/benchmark/fujishiro-koto.json.gz) | layout evidence | Published layout benchmark results or source-bound heading replay. |
+| [book_layout/benchmark/fujishiro-shinto-graph.json.gz](../book_layout/benchmark/fujishiro-shinto-graph.json.gz) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/fujishiro-shinto.json.gz](../book_layout/benchmark/fujishiro-shinto.json.gz) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/fujishiro_clusters.py](../book_layout/benchmark/fujishiro_clusters.py) | book layout | Test cross-volume section transfer from geometry, or predict from the source text and sequence. |
 | [book_layout/benchmark/patent_claims.py](../book_layout/benchmark/patent_claims.py) | book layout | Compare a frozen book_layout tree with the numbered claims in a publication's HTML. |

@@ -298,3 +298,7 @@ Three further English pages contained seven numbered legends. Six were complete 
 ## Missing words and supported meanings
 
 All 712 observed OCR marker runs retained their original characters and offsets. Kotō had 314, Shintō 383, the Japanese reference 15, and the English reference had none. A square can also represent a printed symbol or a recognition failure. A separate historical date had exactly two candidate months in an earlier search. The witnesses referred to different named subjects, so this date stayed unresolved. In a controlled Japanese vocabulary example two externally cited meanings occupied the same slot, while absent, duplicate, unverified and three-way alternatives remained unresolved. [Machine register](results.json)
+
+## Download the two completed Fujishiro graphs
+
+The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](fujishiro-shinto-graph.json.gz)
