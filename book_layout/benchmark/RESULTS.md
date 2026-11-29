@@ -10,6 +10,30 @@ The two downloadable Fujishiro graphs now carry fitted reading positions on 15,4
 
 A test of printed dividers on 36 newspaper pages detected a rule between eight of 12 wrong title assignments and five of 13 correct ones. On the same pages a local vision reviewer accepted 11 of the 13 supported links, five wrong links and all six ambiguous local titles. The model never returned the offered ‘unclear’ answer. Neither test supplied an automatic ownership rule.
 
+## Heading rank, text function and direct scope on held originals
+
+The frozen parser read 2,075 editions and 82,048 available scans. It preserved the identities, literal text, existing offsets and existing boxes of 4,251,722 source lines. Independent OCR located 310 previously unpositioned transcript lines in 33 editions. One candidate had incompatible positions. The scan inventory still lists 88 missing scans.
+
+The resulting graph records 5,842,050 linked and 1,753,047 open relationships (76.92% linked). 292 editions reached 95% mechanical coverage. On questions present in both runs, 111 editions had more closures than reopenings, 12 had fewer and 1,952 had an equal count. These counts exclude changes of target and new or removed questions. Of the paragraph questions, 819,939 point immediately to an H1 target, 175,236 to H2, 11,618 to H3, 569,953 to an unranked local owner and 1,326,889 remain open. Following the parent chain retrieves the enclosing divisions. A link to an enclosing chapter alone can miss a local article or entry. An enclosing interval was the sole basis for 1,037,072 links. A printed heading and paragraph region supplied the basis for 381,827. A separate comparison paired 276 registered and inferred titles on the same scan. Depth disagreed in 94 pairs across five editions. In 72, identical text offsets on a positioned original and a registered parent support H2. The contents title and folio establish the destination. The frozen graph still exposes the competing rank. The other 22 disagreeing pairs lack this positional confirmation.
+
+The parser recovered 201 titles from touching single-character boxes across 41 editions. In one inspected vertical layout, a page with 1,437 source regions went from 1,338 proposed sections to 28. Some remaining numerals and date fragments still received heading ranks. On 17 original leaves from 12 other editions, 13 of 24 sampled runs contained the whole core label, 10 contained part of a longer heading or table label, and one was a weekday in a date. These categories measure the printed words and extent. They do not verify the absolute rank. A second original check withdrew 9 of 12 earlier deep ranks. The other three were a list sentence, a lot title and a form field. A lot title can govern its own description while its absolute book level remains unknown.
+
+One reviewer checked 68 randomly selected linked questions, sampled separately within five relationships on the earlier graph. The full direct relationship was correct in 9 cases, partial in 19, wrong in 27 and unverified in 13. A partial includes a true enclosing chapter with a missing immediate heading or a figure box containing neighboring material. Some distant scopes need review of the intervening leaves. Counts by relation below apply to that frozen sample. They do not estimate overall corpus accuracy without weighting and further review.
+
+| Sampled relation | Exact | Partial | Wrong | Unverified |
+| --- | ---: | ---: | ---: | ---: |
+| heading_parent | 2 | 1 | 8 | 1 |
+| paragraph_heading | 3 | 5 | 10 | 6 |
+| line_paragraph | 4 | 8 | 0 | 0 |
+| picture_section | 0 | 0 | 6 | 6 |
+| caption_picture | 0 | 5 | 3 | 0 |
+
+The two public Fujishiro graphs each have six registered top-level intervals. Smith entries retain their local dictionary heading. In the separate 500-paper hierarchy benchmark, exact rank and parent were recovered for 2,540/3,958 H1 headings, 1,489/3,012 H2 headings and 220/471 deeper headings. A four-opening contents trial recovered the right physical destination four times. Only two matches covered the whole printed title. The other two were the last line of a longer title.
+
+At the release measurement, native accounting recorded 97,351,484 tokens including cached inputs. Local optical review recorded 3,075,178 input tokens, 99,215 output tokens and 4,192 in failed-request upper bounds, including controls. Each mechanical replay used stored observations without a model call. The aggregate machine record provides coverage, receipts counted and the method limits. [Machine-readable findings](results.json)
+
+The optical reviewer processed 2,737 of 4,148 available draws. The combined token allowance stopped further review. Independent comparison located 474 unique literal matches across 474 editions. A matching inscription or line confirms its wording and location. The relationship to its heading or illustration is a separate question.
+
 ## Heading levels, folios and newspaper ownership
 
 A mechanical replay of 2,075 editions and 82,048 selected scans matched 1,149 local PDF destinations to printed titles in 32 editions. These included 310 H1, 591 H2, 242 H3 and six H4 headings. The graph also gained 2,309 links to observed folios. On the 500 externally annotated papers, 2,540/3,958 H1, 1,489/3,012 H2 and 220/471 deeper titles had both the exact rank and the correct parent. Relative to the preceding numbered-heading pass, the H2 and deeper counts rose by 48 and 17 respectively.

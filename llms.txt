@@ -4,9 +4,11 @@ README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
 limits. benchmarks/README.md owns counting, reproducibility and comparisons.
 Use those owners; do not duplicate their workflow or create another parser/queue.
 
-For edition parsing use `python -m book_layout parse INPUT --output edition.json`. Reuse selected OCR, offsets and positioned regions. The graph retains original references, shared target sets, open questions, reading-order slots and margin exceptions. Review representative or disputed originals before adding a source-bound observation.
+For edition parsing use `python -m book_layout parse INPUT --output edition.json`. Reuse selected OCR, offsets and positioned regions. The graph retains original references, shared target sets, open questions, reading-order slots, original transcript positions and margin exceptions. Review representative or disputed originals before adding a source-bound observation.
 
 [XML pipeline and graph contract](book_layout/llms.txt) · [Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
+
+Use the edition outline to inspect paragraph owners by H1, H2, H3 and deeper ranks, including the printed evidence for each depth. A reconstructed vertical title lists its original glyph IDs in `regions`. Resolve them to page nodes to recover the full print span.
 
 One application lives in kanji_translator/. document_parser.py routes inputs;
 image_regions.py and document_layout.py own structure; readers/ocr owns explicit

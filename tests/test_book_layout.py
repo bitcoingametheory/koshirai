@@ -44,6 +44,8 @@ def test_contents_to_image_and_marginal_note(tmp_path):
     assert aside['mode'] == 'horizontal' and aside['font'] == margin['font'] and aside['size'] == margin['size']
     assert leaf['rotation'] == 0 and leaf['unit'] == 'pt'
     assert graph['expected_margins'] == book['rules']['expected_margins']
+    heading = next(e for e in leaf['links'] if e['subject']=='line/heading' and e['relation']=='line_paragraph')
+    assert heading['status']=='open' and heading['structural_record']==[2,'section/heading']
 
 
 @pytest.mark.parametrize(('volume','pid','scans','entries'), [
@@ -156,6 +158,44 @@ def test_numbered_heading_and_prose_reference(tmp_path, capsys):
     path.write_bytes(b'changed')
     with pytest.raises(ValueError,match='checksum'):
         main(['outline',str(index),'--work','example'])
+
+
+def test_display_size_does_not_turn_fields_and_wrapped_prose_into_headings():
+    from book_layout.document import parse_edition, source_outline
+
+    texts=['Preface','Groups','¥3,300','•','、','The discussion continues from the earlier page about',
+           'the use of local type for each entry.','Examples','Ordinary body text. '*18]
+    blocks=[0,1,2,3,4,5,5,6,7]
+    source=dict(scan=1,source='formatting',dimensions=[600,800],regions=[
+        dict(id=str(i),kind='line',text=t,bbox=[50,40+i*20,540,59+i*20],block=blocks[i],
+             font='Book',size=10 if i==8 else 16) for i,t in enumerate(texts)])
+    tree,graph=parse_edition([source,dict(scan=2,source='next',dimensions=[600,800],regions=[])])
+    assert [s['title'] for s in tree['sections']]==['Preface','Groups','Examples']
+    nodes=graph['pages'][0]['nodes']
+    assert nodes['section/0']['role']=='preface' and nodes['section/1']['role']=='section'
+    assert nodes['parsed_paragraph/5']['regions']==['5','6']
+    summary=source_outline(graph)
+    assert summary['paragraph_owner_depth']['H1']==sum(summary['rank_evidence']['H1'].values())
+
+
+def test_vertical_native_glyph_boxes_keep_one_title_and_their_original_positions():
+    from book_layout.document import parse_edition
+
+    regions=[]
+    for col,(word,size,bold) in enumerate([('秋の植物',14,True),('植物の観察記録です。',10,False),
+                                          ('春の植物',14,True),('見分け方を説明します。',10,False)]):
+        x=150-30*col
+        for i,char in enumerate(word):
+            regions.append(dict(id=f'{col}-{i}',kind='line',text=char,mode='vertical',block=col,
+                                size=size,font='Book Bold' if bold else 'Book',bold=bold,
+                                bbox=[x,30+i*size,x+size,30+(i+1)*size]))
+    source=dict(scan=1,source='vertical-print',dimensions=[200,240],regions=regions)
+    tree,graph=parse_edition([source])
+    assert [s['title'] for s in tree['sections']]==['秋の植物','春の植物']
+    nodes=graph['pages'][0]['nodes']
+    assert nodes['section/0-0']['regions']==['0-0','0-1','0-2','0-3']
+    assert nodes['parsed_paragraph/1-0']['text']=='植物の観察記録です。'
+    assert all(nodes['line/'+r['id']]['bbox']==r['bbox'] for r in regions)
 
 
 def test_prior_picture_rectangle_remains_addressable():
@@ -511,6 +551,31 @@ def test_registered_level_skip_and_printed_folios():
         assert page['nodes']['folio/page']['number']==page['scan']+9
         edge, = (e for e in page['links'] if e['relation']=='folio_evidence')
         assert edge['alternatives'][0]['targets']==((page['scan'],'line/folio'),)
+        line = next(e for e in page['links'] if e['subject']=='line/folio' and e['relation']=='line_paragraph')
+        assert line['structural_record']==[page['scan'],'folio/page']
+
+
+def test_located_selected_line_preserves_neighboring_unpositioned_text():
+    from hashlib import sha256
+    from book_layout.document import parse_edition
+
+    text='\r\nFirst line\r\n\r\nKnown title\nLast line'
+    page=dict(scan=1,source='original',dimensions=[140,200],regions=[],selected_ocr=text)
+    start=text.index('Known title')
+    line=dict(id='selected:3',kind='line',text='Known title',offsets=[start,start+11],
+              bbox=[12,30,70,45],optical_reading=dict(selected_text_line=4))
+    check=dict(scan=1,source='original',frame=None,dimensions=page['dimensions'],
+               render_sha256='a'*64,method='original page check',regions=[line])
+    _,graph=parse_edition([page],observed_regions=[check])
+    pg=graph['pages'][0]
+    assert pg['selected_text_sha256']==sha256(text.encode()).hexdigest()
+    assert pg['reading_order_basis']=='selected text with observed positions'
+    lines=sorted((n for n in pg['nodes'].values() if n['kind']=='line'),key=lambda n:n['reading_index'])
+    assert [(n['selected_text_line'],n['text'],n.get('bbox')) for n in lines]==[
+        (2,'First line',None),(4,'Known title',line['bbox']),(5,'Last line',None)]
+    line['text']='Other title'
+    with pytest.raises(ValueError,match='complete selected text line'):
+        parse_edition([page],observed_regions=[check])
 
 
 def test_continued_registered_heading_stops_at_missing_leaf():

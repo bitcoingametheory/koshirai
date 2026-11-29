@@ -15,7 +15,7 @@ stay outside public releases. Public examples retain their rights and attributio
 
 The [paragraph and article benchmark](book_layout/benchmark/RESULTS.md#paragraphs-and-article-boundaries) follows each earlier OCR region into the current graph and measures how often a printed title governs the reconstructed passage.
 
-The edition parser exports heading depth, parentage, printed folios, paragraph owners and the reading order and coordinates of the contributing lines. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
+The edition parser exports heading depth, parentage, printed folios, paragraph owners and the reading order, transcript positions and coordinates of the contributing lines. Some standalone headings and folios have an explicit record even when their paragraph question is open. Its outline counts paragraph owners by heading depth and shows which ranks depend on type size. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
 
 ## Reading a whole edition
 

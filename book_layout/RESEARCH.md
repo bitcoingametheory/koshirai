@@ -8,6 +8,8 @@ Heading recognition has separate outcomes for locating a title, assigning its de
 
 The semantic export also carries local writing direction, source and fitted order, native font evidence where supplied, and retained text outside fitted margins. Tests of printed dividers and local vision on 36 newspaper pages found that each accepted some incorrect owners. [Formatting and ownership results](benchmark/RESULTS.md#reading-order-margins-and-reviewed-local-headings)
 
+A printed function and an opening can be checked separately. Among 20 positioned editorial labels examined on original leaves, all identified the printed function. Examples included a bibliography alongside a contents column, a chapter of references with a more specific subheading, and “Preface” repeated above continuing prose. A label supplies evidence about the local material while its depth and exact extent may remain open. The writing mode and order of text can also vary within a leaf. [W3C Requirements for Japanese Text Layout](https://www.w3.org/TR/jlreq/#major-differences-between-vertical-writing-mode-and-horizontal-writing-mode)
+
 ## Design
 
 1. **Retain the observations.** Start from ordered scans with selected OCR and rectangles, a DjVuXML transcription, or a text-bearing PDF. Preserve the source, coordinates, reading order and available character offsets. Stored caption and entry assignments can be supplied with the edition.
@@ -28,6 +30,10 @@ The output is a JSON graph. The project’s contribution is the combination of e
 | Separate test material | On 400 held scholarly documents, 3,442 of 6,030 headings had the correct parent and 5,168 of 39,027 complete paragraphs had the correct owner. On 132 patent prints, the parser recovered 1,041 complete claims out of 2,468. |
 
 The benchmark distinguishes supplied structure, inferred links and independent readings. It preserves the failures, alternative methods, token accounting and denominators. [Open questions by type](benchmark/RESULTS.md#what-the-open-questions-count) · [Experiments and results](benchmark/RESULTS.md) · [Machine-readable measurements](benchmark/results.json)
+
+Held original pages expose a recurring error in font-based hierarchy. Values in a table, auction lots, prices and lines of running text can all have display typography. The parser checks native block membership, line pitch, type and sentence continuation before using type size to propose a rank. Scope is evaluated separately against the direct owner on the printed page.
+
+A vertical page can contain over a thousand single-character native text objects. Treating each enlarged character as a heading distorts both the heading count and every inherited scope. The edition benchmark measures how grouping contiguous glyphs changes those counts on the same originals.
 
 ## Research source index
 
