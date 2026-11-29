@@ -290,7 +290,12 @@ def evaluate(t, g, word_breaks):
                 parent = owner(parent)
             ok = hit and sec(ss[0]["parent"]) == loc(owner(i))
             counter["head_parent"] += ok
-            counter["head_level_parent"] += bool(ok and ss[0]["level"] == level)
+            exact = bool(ok and ss[0]["level"] == level)
+            counter["head_level_parent"] += exact
+            rank = f"h{level}" if level < 3 else "h3plus"
+            counter[rank + "_questions"] += 1
+            counter[rank + "_detected"] += hit
+            counter[rank + "_level_and_parent"] += exact
             if not ok:
                 fails.setdefault("head", dict(scan=r["page"] + 1, annotation=i))
         if r["class"] == "caption" and r["relation"] == "contain" and r["parent_id"] >= 0:

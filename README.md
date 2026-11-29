@@ -13,6 +13,10 @@ translation and PostgreSQL storage are deployment responsibilities; the `scan`
 command does not automatically perform them. Private books, scans and passages
 stay outside public releases. Public examples retain their rights and attribution.
 
+The [paragraph and article benchmark](book_layout/benchmark/RESULTS.md#paragraphs-and-article-boundaries) follows each earlier OCR region into the current graph and measures how often a printed title governs the reconstructed passage.
+
+The edition parser exports heading depth and parentage, printed folios and paragraph owners. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
+
 ## Reading a whole edition
 
 Koshirai works from the whole volume down to the individual passage. Repeated folios and heading styles establish where a section starts. Within it, reading order helps assign each paragraph, caption and picture to its owner. Each assignment points back to the original scan and the available region or text span.

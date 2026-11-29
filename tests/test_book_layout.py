@@ -413,3 +413,129 @@ def test_source_bound_lexical_slots():
     bad=opt(1);bad['citations'][0]['quote']='unattested gloss'
     for choices in ([],[opt(0)],[opt(0),opt(0)],[opt(0),bad],[opt(0),opt(1),opt(2)]):read(choices,'unresolved')
     assert [item['meaning'] for item in pair['alternatives']] == ['bridge','chopsticks']
+
+
+def test_vertical_paragraph_and_heading_follow_retained_columns():
+    from book_layout.document import parse_edition
+    text = 'ここから文章が続いて'
+    regions = [dict(id='h',kind='line',text='資料の見出し',bbox=[198,8,215,110])]
+    for i in range(12):
+        x = 185 - i*13
+        regions.append(dict(id=str(i),kind='line',text=text+('。' if i==3 else ''),bbox=[x,15,x+9,99]))
+    # A separate alignment begins well below the article and provides a negative control.
+    regions.append(dict(id='aside',kind='line',text=text,bbox=[58,135,67,218]))
+    page=dict(scan=1,source='sheet',dimensions=[240,240],regions=regions,source_order=[r['id'] for r in regions])
+    _, graph=parse_edition([page])
+    pg=graph['pages'][0]
+    links={(e['relation'],e['subject']):e for e in pg['links']}
+    for rid in ('0','3','4','11'):
+        para=links['line_paragraph','line/'+rid]['alternatives'][0]['targets'][0][1]
+        assert links['paragraph_heading',para]['alternatives'][0]['targets']==((1,'display/h'),)
+    assert links['line_paragraph','line/0']['alternatives']==links['line_paragraph','line/3']['alternatives']
+    assert links['line_paragraph','line/4']['alternatives']!=links['line_paragraph','line/3']['alternatives']
+    assert links['paragraph_heading','parsed_paragraph/aside']['status']=='open'
+
+
+def test_contents_ranges_leave_shared_boundaries_and_gaps_open():
+    from book_layout.document import parse_edition
+    scan=lambda n: dict(scan=n,source='issue',dimensions=[80,80],
+                        regions=[dict(kind='line',id='p',bbox=[12,25,63,30],text=f'Body on leaf {n}.')])
+    pages=[scan(n) for n in (1,2,3,4,5,7)]
+    def entry(k,end):
+        return dict(id=k,title=k,end_scan=end,receipt='sheet-index',source='issue')
+    pages[0]['article_openings']=[entry('first',7)]
+    pages[2]['article_openings']=[entry('second',3)]
+    _, graph=parse_edition(pages)
+    scopes={p['scan']:next(e for e in p['links'] if e['relation']=='paragraph_heading') for p in graph['pages']}
+    assert all(scopes[n]['alternatives'][0]['targets']==((1,'article/first'),) for n in (2,4,5))
+    assert all(scopes[n]['status']=='open' for n in (1,3,7))
+    pages[0]['article_openings'][0]['source']='another issue'
+    with pytest.raises(ValueError,match='article interval'):
+        parse_edition(pages)
+
+
+def test_pdf_outline_requires_printed_destination_and_parent(tmp_path):
+    pdf = pytest.importorskip('pymupdf')
+    from book_layout.document import pdf_pages, parse_edition
+
+    path = tmp_path / 'atlas.pdf'
+    pages = [('Field guide',), ('Wetland plants', 'Reeds', 'A reed grows here.'),
+             ('Glossary',), ('Repeated title', 'Repeated title')]
+    with pdf.open() as doc:
+        for lines in pages:
+            page = doc.new_page()
+            for i, line in enumerate(lines):
+                page.insert_text((72, 130 + 35 * i), line)
+        doc.set_toc([[1, 'Field guide', 1], [2, 'Wetland plants', 2], [3, 'Reeds', 2],
+                     [1, 'Glossary', 3], [1, 'Invisible opening', 4], [2, 'Repeated title', 4]])
+        doc.save(path)
+    tree, graph = parse_edition(pdf_pages(path))
+    headings = {n['text']: (p['scan'], k, n) for p in graph['pages']
+                for k, n in p['nodes'].items() if n.get('bookmark')}
+    assert {k: v[2]['level'] for k, v in headings.items()} == {
+        'Field guide': 1, 'Wetland plants': 2, 'Reeds': 3, 'Glossary': 1}
+    assert headings['Glossary'][2]['publication_role'] == 'glossary'
+    for child, parent in [('Wetland plants', 'Field guide'), ('Reeds', 'Wetland plants')]:
+        scan, key, _ = headings[child]
+        link, = (e for e in graph['pages'][scan-1]['links']
+                 if e['subject']==key and e['relation']=='heading_parent')
+        assert link['alternatives'][0]['targets'] == (headings[parent][:2],)
+    assert tree['pages'][1]['paragraphs'][-1]['section'] == [2, headings['Reeds'][1].split('/', 1)[1]]
+
+
+def test_registered_level_skip_and_printed_folios():
+    from book_layout.document import parse_edition
+
+    pages = [dict(source='atlas',scan=i,dimensions=[300,400],regions=[
+        dict(kind='line',id='folio',text=str(i+9),bbox=[140,375,160,385])]) for i in range(1,5)]
+    for i, level, name, end in [(1,1,'volume',4),(2,3,'entry',3)]:
+        pages[i-1]['section_openings']=[dict(id=name,title=name,level=level,end_scan=end,receipt='index')]
+    _, graph = parse_edition(pages)
+    edge, = (e for e in graph['pages'][1]['links'] if e['relation']=='heading_parent')
+    assert edge['alternatives'][0]['targets'] == ((1,'section/volume'),)
+    assert graph['pages'][1]['nodes']['section/entry']['level']==3
+    for page in graph['pages']:
+        assert page['nodes']['folio/page']['number']==page['scan']+9
+        edge, = (e for e in page['links'] if e['relation']=='folio_evidence')
+        assert edge['alternatives'][0]['targets']==((page['scan'],'line/folio'),)
+
+
+def test_continued_registered_heading_stops_at_missing_leaf():
+    from book_layout.document import parse_edition
+
+    pages=[]
+    registers=[]
+    for scan in (1,2,3,5):
+        regions=[dict(id='body',kind='line',text='The specimen is described here.',bbox=[24,55,250,70])]
+        head=dict(kind='heading',role='heading')
+        if scan==1:
+            regions.insert(0,dict(id='opener',kind='line',text='FOREWORD',bbox=[24,20,120,37]))
+            head.update(text='Foreword',regions=['opener'])
+        pages.append(dict(scan=scan,source=str(scan),dimensions=[300,400],regions=regions))
+        registers.append(dict(original=str(scan),register='layout',nodes={'heading/front':head,'paragraph/body':dict(
+            kind='paragraph',role='body',section_key='front',regions=['body'])}))
+    _, graph=parse_edition(pages,registers=registers)
+    for p in graph['pages'][1:]:
+        edge,=(e for e in p['links'] if e['subject']=='paragraph/body' and e['relation']=='paragraph_heading')
+        if p['scan']<5:assert edge['alternatives'][0]['targets']==((1,'heading/front'),)
+        else:assert edge['status']=='open'
+
+
+def test_optically_checked_local_heading_and_conflicting_readings():
+    from book_layout.document import parse_edition
+
+    regions=[dict(id=k,kind='line',text=t,bbox=[12,y,150,y+10]) for k,t,y in [
+        ('first','Marsh plants',25),('second','Water birds',50),('body','Reeds prefer shallow water.',110)]]
+    page=dict(scan=1,source='sheet',dimensions=[200,240],regions=regions)
+    def observed(*titles):
+        return dict(scan=1,source='sheet',dimensions=[200,240],render_sha256='a'*64,method='checked original',
+                    regions=[],paragraph_headings=[dict(lines=['body'],titles=list(titles))])
+    def result(observations):
+        _,graph=parse_edition([page],observed_regions=observations)
+        return next(e for e in graph['pages'][0]['links'] if e['subject']=='parsed_paragraph/body' and e['relation']=='paragraph_heading')
+    assert result([])['status']=='open'
+    joint=result([observed('first','second')])
+    assert joint['status']=='linked'
+    assert joint['alternatives'][0]['targets']==((1,'display/first'),(1,'display/second'))
+    assert result([observed('first'),observed('second')])['status']=='open'
+    with pytest.raises(ValueError,match='distinct positioned'):result([observed('unknown')])

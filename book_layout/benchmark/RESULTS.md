@@ -2,6 +2,34 @@
 
 The frozen collection covers 2,075 editions and 82,048 scans. It contains 5,621,737 linked and 2,738,562 open questions. The four-edition reader tests and the earlier whole-book optical checks measure different outcomes. [Reader results](#four-benchmark-editions) · [Collection replay](#ten-hour-collection-replay) · [Open questions by type](#what-the-open-questions-count)
 
+## Heading levels, folios and newspaper ownership
+
+A mechanical replay of 2,075 editions and 82,048 selected scans matched 1,149 local PDF destinations to printed titles in 32 editions. These included 310 H1, 591 H2, 242 H3 and six H4 headings. The graph also gained 2,309 links to observed folios. On the 500 externally annotated papers, 2,540/3,958 H1, 1,489/3,012 H2 and 220/471 deeper titles had both the exact rank and the correct parent. Relative to the preceding numbered-heading pass, the H2 and deeper counts rose by 48 and 17 respectively.
+
+In the collection comparison, 4,469 paragraph-owner questions and 316 picture-section questions moved from open to linked. The new graph contains 5,819,608 linked and 1,777,711 open relationships. The original denominator was 7,595,022. New folio records and changes to paragraph segmentation change the graph denominator. Treat these figures as parser coverage. For example, 387 earlier body lines became headings, and 124 previously linked picture scopes reopened. The export comparison detected neither new formatting in the measured fields nor changed relationships in 1,397 editions. Independent accuracy for the whole collection is still unmeasured.
+
+A separate test proposed one new local headline for a paragraph in each of 36 previously unseen newspaper issues. Inspection of the original found 13 clear owners, 12 wrong targets, five shared enclosures without a reliable local title, and six ambiguous headings. Two common failures were crossing a printed rule into a neighboring advertisement and treating a series banner as the immediate title. Thirteen confirmed assignments replayed through the source-bound observation interface. The automatic proximity rule stayed out of the parser.
+
+The preceding paragraph comparison recorded two removed cross-page continuation candidates. Checking both ends of each against the four original pages showed that each crossed between unrelated material. The historical count remains two. [Heading fields and scope](../README.md#heading-depth-function-and-scope) · [CompHRDoc evaluation](comphrdoc.py)
+
+## Paragraphs and article boundaries
+
+The same 2,075 editions and 82,048 scans supplied 2,738,562 open relationships before this comparison. The replay maps every earlier question through its original region IDs.
+
+| Disposition of a previously open question | Count |
+|---|---:|
+| Acquired a single supported owner | 328,431 |
+| Joined another OCR column in a paragraph whose heading remains open | 628,102 |
+| Remains a separate open question | 1,782,029 |
+
+Of the newly supported paragraph owners, 167,431 point to a local printed display and 152,837 to an enclosing indexed article. The current graphs contain 1,782,029 open relationships. Across previously linked questions, 2 lost a link and 0 changed owner outside line regrouping. The run retained the input OCR and used local calculations for each page.
+
+A size-and-order trial proposed 1,014,406 assignments. Original newspaper pages showed it could attach a neighboring story or a byline. With the retained rule, 43 of 43 answered paragraphs pointed to a valid printed title on the marked areas of six development and review pages. Three additional editions contributed six more answered paragraphs, all six correct. Across both sets, the parser answered for 188 of 1,298 marked body lines. The remaining 1,110 illustrate the coverage cost of keeping uncertain owners open. All 792 adjacent-column joins with both endpoints in marked body areas stayed within the same article. This measures article membership. Paragraph punctuation and OCR transcription require their own checks.
+
+The source index supplied 2,769 page intervals. Nine lacked a title and three named records overlapped those unnamed intervals. The selected 2,757 ranges cover 198 editions. Index ownership requires an exclusive interior leaf from the same original. A section can contain several individually headed contributions. Three original opening and continuation pairs were inspected for the broader scope.
+
+Native development usage through preparation of this report was 19,967,981 tokens. This includes the work session and visual checks. Mechanical parsing used zero per-page model calls.
+
 ## One parser for individual editions and the collection
 
 The earlier collection run produced 2,075 graphs from 82,047 of 82,136 declared scans. Of the supplied scans, 81,130 had selected text and 78,103 had positioned text. Thirty-seven editions had no positioned text. One edition had no selected text. The 89 outstanding scans have no graph page in this run.

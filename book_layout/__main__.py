@@ -35,7 +35,7 @@ def main(argv=None):
     export.add_argument('--tree',action='store_true',help='Export the intermediate layout tree for forecast comparisons')
     export.add_argument('--links',action='store_true',help=argparse.SUPPRESS)  # Old explicit spelling of the default.
     parse.add_argument('--page',type=int,help='Return one scan after fitting the entire edition')
-    parse.add_argument('--regions',help='Additional observed lines or figures on a source-identified render')
+    parse.add_argument('--regions',help='Observed regions or paragraph-to-heading assignments on a source-identified render')
     parse.add_argument('--renders',help='JSON manifest of source-identified contents or footer images for local Tesseract')
     parse.add_argument('--feedback',help='JSON with source-bound observed corrections from a previously frozen prediction')
     parse.add_argument('--prior',help='A witnessed column-spacing prior saved by learn-columns')

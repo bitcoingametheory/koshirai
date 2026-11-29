@@ -70,6 +70,10 @@ Edit existing owners. No new plans, checkpoint files, duplicate instructions or 
 Run appropriate checks, update the existing file-purpose inventory once, and scan
 checkout, index and reachable history before publication. Stop auditing after acceptance.
 
+Use the [edition packet guide](book_layout/README.md#from-ocr-lines-to-a-section) for source reading sequences, wrapped vertical columns and indexed article intervals.
+
+[Heading depth, function and paragraph scope](book_layout/README.md#heading-depth-function-and-scope) documents H1/H2/H3, local titles, printed folios and source-linked PDF destinations.
+
 ## Edition benchmarks
 
 Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)

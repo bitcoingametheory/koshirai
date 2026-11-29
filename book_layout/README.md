@@ -6,6 +6,21 @@ The [pipeline diagram](../README.md#reading-a-whole-edition) and its [XML repres
 
 To follow a Fujishiro index row, open its `listed_folio` and `contents_destination` links. The first identifies the physical leaf, the second its named heading. `index_reading` and `heading_reading` point to retained OCR spans when the two optical records differ. A photograph can belong to a registered example group whose `entry_heading` supplies the smith. The source keeps its commentary windows separately identifiable. [Twenty-nine printed examples](benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
 
+## From OCR lines to a section
+
+A paragraph can span several printed columns. For vertical Japanese prose, the parser follows consecutive OCR lines from right to left. It joins neighboring columns when their width and top alignment agree and the first column ends mid-sentence. Indentation, a fresh opening, or a break in the retained sequence can start another paragraph. All member region IDs survive in the graph.
+
+On an illustrated periodical page, a nearby large heading can govern a whole reconstructed paragraph. The parser checks its position against the body band and excludes short labels beside a larger heading where a byline could occupy that position. A link to an indexed article supplies broader context. Two stories can share a leaf, so page spans alone establish ownership only on an exclusive interior leaf.
+
+Edition packets accept two optional page fields.
+
+| Field | Representation | Evidence retained |
+|---|---|---|
+| `source_order` | Region IDs in the retained OCR sequence, with JSON `null` for a separator | The original region IDs, rectangles and literal text |
+| `article_openings` | An array of records with `id`, `title`, `end_scan`, `source` and `receipt` on the first scan | Original file identity, inclusive end scan and the cited index record |
+
+The article range stops at a missing scan or a change of original file. Opening, closing and overlapping leaves need finer evidence. [Measured results](benchmark/RESULTS.md#paragraphs-and-article-boundaries)
+
 ## Run a whole edition
 
 From the Koshirai checkout with Python 3.12 or later, these commands use only the standard library. Each reads the entire edition before returning the requested spread. Omit `--page` to write the whole graph.
@@ -49,6 +64,16 @@ Both commands fit the whole edition. Omitting `--page` exports every scan. `cove
 The parser first locates sections from contents, repeated title styles and printed folios. On vertical spreads it checks the right leaf first and reads columns downwards, moving left. It pairs vertical index labels with printed numbers and compares the numbered leaf's heading. Hanging indents help join English glossary definitions. Picture and paragraph records that share an entry retain that scope. A separate geometric test places an OCR line inside a picture if its rectangle is at least 93% enclosed and a detector identifies a matching picture. OCR within the field can still be incomplete or wrong. Caption and inscription registers, cross-scan quotations and panel-parent references supply more specific links.
 
 A layout link is `linked` when the evidence supports one assignment, which may include several joint targets. An `open` link retains all competing assignments or missing targets. A lexical lattice belongs to a missing kanji or word. Two supported meanings can remain open there, each with its own evidence. For example, before visual feedback the far-right photograph on Shintō scan 63 had an OCR fragment and an open entry. Its photographed signature matches the printed example on scan 62. The portable register includes that observation and its pixel bounds. Each edition's coverage and spot checks are in [the benchmark](benchmark/RESULTS.md#working-picture-and-passage-links).
+
+## Heading depth, function and scope
+
+The graph gives inferred and registered section nodes a numeric `level` and a `level_basis`. H1 opens a top-level division of this edition. H2 opens a child, and H3 a child within it. Follow `heading_parent` to find the actual parent. A printed part can contain chapters. A register can explicitly name an H3 inside an H1 with no H2 on record. The parser preserves that gap. The legacy section `role` field uses “chapter” for level 1. Use `division` for an explicitly numbered part, chapter or section, and `publication_role` for a recognized printed function such as foreword, index or glossary. A local article title or headword can own text while its book-wide rank remains unknown.
+
+The parser tests numbering within its enclosing section, repeated local display styles, contents destinations and printed folios. A local PDF bookmark can supply a depth when its title uniquely matches a positioned line at the destination. A nested bookmark also needs its active parent. The graph keeps the bookmark ordinal and physical page. Running titles, table labels, captions, bylines and ornaments can have heading-like typography. Their position, repetition, text and relation to neighboring material help distinguish them.
+
+Several paragraphs can point to the same opening, across leaves when the source register continues its reference without interruption. A paragraph retains a link to its printed owner. That owner’s parent supplies broader context. A figure can have a caption and a section, each with its own evidence. Margin estimates describe the usual text area by page parity. A displaced line keeps its coordinates, and a missing edge of the scan stays missing.
+
+An inspected original can settle a local owner. Pass a JSON array with `--regions checks.json`. Each record identifies the `source`, `scan`, `dimensions`, `frame`, `render_sha256` and `method`. Set `regions` to an empty array when the existing boxes suffice. A `paragraph_headings` item lists the paragraph’s ordered source region IDs in `lines` and its jointly witnessed title region IDs in `titles`. Separate observations that point to different titles remain competing assignments. The saved graph records the render digest with the link.
 
 ## From contents to a picture and the paragraph that describes it
 

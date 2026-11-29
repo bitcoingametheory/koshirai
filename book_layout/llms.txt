@@ -2,7 +2,13 @@
 
 Run `python -m book_layout parse INPUT --output edition.json`. INPUT accepts an edition JSON packet, DjVuXML or a PDF with native text. JSON and XML may be gzip-compressed. The PDF adapter needs the layout extra. The default result is JSON. The XML below describes the workflow.
 
+Read `pages[].source_order` for retained OCR order and `pages[].article_openings` for cited article ranges. Follow `line_paragraph` to the reconstructed passage, then `paragraph_heading` to its printed display or enclosing section. A node with role `indexed article` records the broader contents scope. Each paragraph retains its input region IDs. [Packet fields](README.md#from-ocr-lines-to-a-section)
+
 ## Pipeline
+
+Use `parse INPUT --regions checks.json` to replay checked paragraph-to-title assignments on the same source and coordinate frame.
+
+Read numeric depth from `level`, its evidence from `level_basis`, the parent from `heading_parent`, the printed function from `publication_role` when present, and paragraph ownership from `paragraph_heading`. Local heading nodes can have unknown depth. [Field guide](README.md#heading-depth-function-and-scope)
 
 ```xml
 <pipeline name="book-layout" output="book-layout-semantic-links-v2">

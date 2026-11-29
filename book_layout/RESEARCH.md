@@ -2,6 +2,10 @@
 
 How much of a book’s structure can we recover from its surviving pages? Koshirai reconstructs one edition at a time. It combines repeated printing conventions across the volume, the local order of text and illustrations, and source-addressed evidence for each relationship. A table of contents can locate a chapter. The paragraph and picture on that page still need their own evidence of ownership. [Parser code and worked example](README.md#from-contents-to-a-picture-and-the-paragraph-that-describes-it)
 
+On newspaper pages, a single size threshold confuses bylines with headlines. Reading order alone can carry a story across a printed divider. The implemented rule checks the position of a display against the local body band and follows the columns of a reconstructed paragraph. Separately, a source-matched index can establish the enclosing article on an interior leaf. The benchmark counts newly supported owners and repeated questions consolidated across wrapped lines separately. [Paragraph and article comparison](benchmark/RESULTS.md#paragraphs-and-article-boundaries)
+
+Heading recognition has separate outcomes for locating a title, assigning its depth, selecting its parent and identifying which paragraphs it governs. On the 500-document CompHRDoc test, nested numbering recovered 65 additional titles with the exact depth and parent, including 61 on the 458 documents held out of rule diagnosis. A more permissive decimal rule increased title recall while lowering the number of correct full-paragraph owners in some documents. The measured release retains the narrower rule. The academic test covers numbered papers. Printed leaf directions and picture ownership have separate edition checks. [Evaluation implementation](benchmark/comphrdoc.py)
+
 ## Design
 
 1. **Retain the observations.** Start from ordered scans with selected OCR and rectangles, a DjVuXML transcription, or a text-bearing PDF. Preserve the source, coordinates, reading order and available character offsets. Stored caption and entry assignments can be supplied with the edition.
