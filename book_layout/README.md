@@ -208,3 +208,7 @@ python -m book_layout.benchmark.figure_pairs icml13_6.pdf paper-tree.json \
 ```
 
 [Upstream build instructions](https://github.com/allenai/pdffigures2/tree/3d7ad46753d4a315cccd1c2bcab398380e88c534) · [The matching annotation file](https://github.com/allenai/pdffigures2/blob/3d7ad46753d4a315cccd1c2bcab398380e88c534/evaluation/datasets/conference/annotations.json)
+
+## Inspect the evidence for a local heading
+
+For a title inside a packed contents column, follow `contents_destination` from its `contents_row`. Its `span` identifies the title in the source region. Use `paragraph_heading` on the destination page to find text under that opening. For a publisher's image URL, follow `cited_by_record` to the original byte range. For a vertical register, `entry_fields` returns one group of source lines. [Checked cases](benchmark/RESULTS.md#contents-paragraphs-and-published-assets)

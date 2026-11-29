@@ -103,3 +103,5 @@ Use the opposite-volume section and leaf replay for the two Fujishiro books. Kee
 DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-derived line boxes. [OCR import and verified example](book_layout/README.md#read-existing-djvuxml-paragraphs)
 
 Compare both scholarly figure proposals with `python -m book_layout.benchmark.figure_pairs`. A complete caption and an overlapping subject constitute one measured pair. [Upstream replay](book_layout/README.md#compare-scholarly-figure-extractors-on-an-original)
+
+For packed contents columns, local paragraph owners, image URL byte evidence and vertical field groups, see the [book-layout source checks](book_layout/benchmark/RESULTS.md#contents-paragraphs-and-published-assets).

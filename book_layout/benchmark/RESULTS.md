@@ -216,3 +216,16 @@ The author’s relational clustering code failed to distinguish any of the five 
 For each index column, the source number, target scan, side, heading rectangle and original hash are in `overnight_reader_tasks.index_rows`. The retained heading reading can contain a wrong character even when the reader lands on the right printed heading. For Kotō 手搔包永 an enlargement showed 四六, page 46. A first manual reading had added a leading 一. The corrected number leads to scan 31, where the printed heading is 包永手搔初代. All 29 destination rectangles were inspected on their originals. [Kotō index and entry](https://dl.ndl.go.jp/pid/1116200/1/31) · [Complete measurements](results.json)
 
 The picture check starts from a visible view and follows explicit links to its named entry. The Kotō spreads were 44, 112, 190 and 235. The Shintō spreads were 38, 89, 144 and 252. Treating a commentary window as a picture changed the Kotō result to 2 / 17 before and 10 / 17 after, with three routes still pointing to another name. The physical-view rows above exclude those windows. Missing registered views and leading continuations account for the remaining physical-view gaps. The same eight spreads contained 36 identifiable diamond headings. All 36 had a positioned heading node before the repair. These are development measurements on the specified pages.
+
+## Contents, paragraphs and published assets
+
+All four editions were replayed over 1,263 available scans. On the Japanese edition’s scans 145, 289, 290 and 352 the subsection headings now own 20, 22, 31 and 14 paragraph records. The resulting counts include retained OCR subdivisions. The five paragraph records on English scan 67 reach the heading on scan 65. In Fujishiro, all 29 previously inspected index paths reproduce.
+
+| Transfer question | Earlier graph | Revised graph | Comparison |
+| --- | ---: | ---: | --- |
+| Published photo URLs reachable from the Met record | 0/4 | 4/4 | Same URLs at the original byte spans |
+| Published photo URLs reachable from the NICH record | 0/2 | 2/2 | Same URLs at the original byte spans |
+| Tohoku register field groups retained on export | 0/2,002 | 2,002/2,002 | Groups already identified by the layout pass |
+| Tokyo register field groups retained on export | 0/0 | 0/0 | 32 available scans in the pinned input |
+
+The group-preservation test measures the graph export. The six URL checks also match a source citation. [Machine-readable results](results.json)

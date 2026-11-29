@@ -33,3 +33,7 @@ Use the opposite-volume section and leaf replay for the two Fujishiro books. Kee
 DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-derived line boxes. [OCR import and verified example](README.md#read-existing-djvuxml-paragraphs)
 
 Compare both scholarly figure proposals with `python -m book_layout.benchmark.figure_pairs`. A complete caption and an overlapping subject constitute one measured pair. [Upstream replay](README.md#compare-scholarly-figure-extractors-on-an-original)
+
+## Local headings and external image evidence
+
+Use `contents_row.span`, `contents_destination` and `paragraph_heading` to follow a title within a multi-title column. Use `cited_by_record` and `referenced_picture` for publisher-specified image URLs. Read `column_entry` and its `entry_fields` for learned register groups. [Checks and denominators](benchmark/RESULTS.md#contents-paragraphs-and-published-assets)

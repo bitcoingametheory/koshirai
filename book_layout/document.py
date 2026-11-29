@@ -226,7 +226,21 @@ def _order(lines, vertical):
 
 
 
-def _page_order(lines, vertical, width):
+def _page_order(lines, vertical, width, height=None):
+    if vertical and lines and height and height>width:
+        text=[r for r in lines if r.get('mode')=='vertical' and len(r['text'].strip())>=4]
+        if len(text)>=6:
+            bands=sorted(text,key=lambda r:r['bbox'][1])
+            edge=bands[0]['bbox'][3];cuts=[];thickness=median(t['_size'] for t in text)
+            for i,r in enumerate(bands[1:],1):
+                gap=r['bbox'][1]-edge
+                if gap>thickness and min(i,len(text)-i)>=2:
+                    cuts.append((gap,(edge+r['bbox'][1])/2))
+                edge=max(edge,r['bbox'][3])
+            if cuts:
+                _,cut=max(cuts)
+                return [r for lower in (False,True) for r in _order([r for r in lines
+                        if ((r['bbox'][1]+r['bbox'][3])/2>=cut)==lower],True)]
     if vertical or not lines:
         return _order(lines,vertical)
     middle=width/2
@@ -289,7 +303,18 @@ def _prepare(pages):
             r['_style']=(round(r['_size']/min(width,height)*1000),r.get('font',''),bool(r.get('bold')))
         lines=[r for r in page['regions'] if '_size' in r]
         page['_vertical']=sum(len(r['text']) for r in lines if r['mode']=='vertical')>sum(len(r['text']) for r in lines if r['mode']=='horizontal')
-        page['_lines']=_page_order(lines,page['_vertical'],width)
+        page['_lines']=_page_order(lines,page['_vertical'],width,height)
+        first=previous=None
+        for r in page['_lines']:
+            if r['kind'] not in ('page_heading','main_heading') or r['mode']!='horizontal':
+                first=previous=None;continue
+            b=r['bbox'];size=r['_size']
+            if first and previous['kind']==r['kind'] and abs(b[0]-previous['bbox'][0])<size and b[1]>previous['bbox'][1]+.4*size and b[1]-previous['bbox'][3]<=size:
+                first['_heading_text']+=('' if first['_heading_text'].endswith('-') else ' ')+r['text'].strip()
+                first['_heading_lines'].append(r['id']);r['_continued_heading']=True
+            else:
+                first=r;first['_heading_text']=r['text'].strip();first['_heading_lines']=[r['id']]
+            previous=r
         if not lines and page.get('selected_ocr'):
             offset=0
             for i,line in enumerate(page['selected_ocr'].splitlines(keepends=True)):
@@ -317,7 +342,7 @@ def _fit(pages):
         for r in page['_lines']:
             t=r['text'].strip()
             styles[r['_style']]+=len(t)
-            if m:=_ENTRY.match(t):
+            if (m:=_ENTRY.match(t)) and any(c.isalnum() for c in t[m.end():]):
                 markers[m[0]].add(scan)
             if not r.get('bbox'):
                 continue
@@ -347,7 +372,7 @@ def _contents(pages,offsets):
     matches=defaultdict(list)
     positions={p['scan']:p for p in pages}
     titled=[]
-    active=False
+    active=False;vertical_contents=False;last_contents=0;packed_titles=defaultdict(list)
     for page in pages:
         lines=page['_lines']
         has_title=any(_key(r['text']) in ('contents','tableofcontents','shortcontents','目次','目録') for r in lines)
@@ -360,6 +385,18 @@ def _contents(pages,offsets):
                 tail=text[leader.end():].strip()
                 page['contents_rows'].append(dict(region=r['id'],label=text[:leader.start()].strip(),
                                                  folio_literal=tail if re.fullmatch(r'\d{1,4}',tail) else None))
+        vertical_title=page['_vertical'] and any(re.search(r'(?:^|[・　\s])(?:目次|目錄|目録)$',r['text'].strip()) for r in lines)
+        vertical_contents=vertical_title or bool(vertical_contents and vertical_rows)
+        if vertical_contents:
+            last_contents=page['scan']
+            for r in lines:
+                text=r['text'];pieces=re.split(r'(?:[.・…‥][ \t　]*){2,}',text,maxsplit=1)
+                candidates=[pieces[0].strip()] if len(pieces)==2 else re.findall(r'[^\s、。・…‥]+',text)
+                for title in candidates:
+                    if 2<=len(title)<=40 and re.fullmatch('[ぁ-ヿ一-鿿々ヶー]+',title):
+                        refs=packed_titles[_key(title)]
+                        at=text.find(title);ref=[page['scan'],r['id'],[at,at+len(title)],title]
+                        if ref not in refs:refs.append(ref)
         if has_title:
             titled.append(page)
         active=has_title or bool(page.get('contents_rows')) or (active and len(rows)>=2)
@@ -374,6 +411,13 @@ def _contents(pages,offsets):
                 for r in positions[target]['_lines']:
                     if _key(r['text'])==_key(m[1]):
                         matches[target,r['id']].append([page['scan'],row['id'],int(m[2])])
+    if packed_titles:
+        for page in pages:
+            if page['scan']<=last_contents or not page['_vertical']:continue
+            for r in page['_lines']:
+                text=_key(r['text']);witnesses=packed_titles.get(text,())
+                if len(witnesses)==1 and r.get('bbox') and r.get('mode')=='vertical' and re.fullmatch('[ぁ-ヿ一-鿿々ヶー]+',r['text'].strip(' ■□◇◆')) and not matches.get((page['scan'],r['id'])):
+                    r['_contents_member']=witnesses[0]
     if matches or not titled:
         return matches
     # Some contents rows print an author between the title and folio. Two
@@ -686,6 +730,8 @@ def _infer_book(observations,calibration):
             # A reference in running prose can start a line with the same printed number.
             numbered_heading=opening and (not opening[1] or not tail or
                                           (tail[0]!=',' and not tail[0].islower()))
+            if opening and not opening[1] and (re.match(r'^(?:では|には|にお|は|によ)',tail) or re.search(r'[。！？、]',tail)):
+                numbered_heading=False
             folio=t.isdecimal() and len(t)<=4 and scan in offsets.get(int(t)-scan,[]) and '_edge' in r
             furniture=r.get('_edge') in headers and (style,_key(t)) not in interior_display
             refs=list(_figure_refs(r['text']))
@@ -695,14 +741,17 @@ def _infer_book(observations,calibration):
             navigation=bool(r.get('_contents_row') or _LEADER.search(t))
             cross_reference=bool(re.search(r'\bpage\s+\d+[]),.]',t,re.I))
             level=None
-            if witnesses or (not furniture and not caption and not navigation and not cross_reference and len(t)<=130 and not folio):
+            member=r.get('_contents_member')
+            if witnesses or member or (not furniture and not caption and not navigation and not cross_reference and len(t)<=130 and not folio):
                 if number and (witnesses or style in style_votes or r['kind'] in ('heading','title')):
                     level=1+number[1].count('.')
+                elif member and not numbered_heading:
+                    level=2 if stack else 1
                 elif numbered_heading or witnesses:
                     level=levels.get(style[0],1)
                 elif style in style_votes and style[0] in levels:
                     level=levels[style[0]]
-                elif r['kind'] in ('heading','title','section_heading','chapter_heading'):
+                elif r['kind'] in ('heading','title','section_heading','chapter_heading','page_heading','main_heading'):
                     level=1
             claim_start=number and (claim_open or (scan,r['id']) in implicit_claims) and re.match(r'^\d+\.\s+\S',t)
             if _CLAIM_OPEN.fullmatch(t) and (t.lower().strip(':.')!='claims' or any(_CLAIM_REF.search(q['text']) for q in lines)):
@@ -719,12 +768,16 @@ def _infer_book(observations,calibration):
                     folio = True
             if style in overrides and not (caption or folio or furniture or claim_start):
                 level=overrides[style]
-            if level:
+            if r.get('_continued_heading'):
+                role='heading_continuation'
+            elif level:
                 while stack and stack[-1]['level']>=level:
                     stack.pop()['end_before']=pos
-                section=dict(start=pos,title=t,level=level,parent=stack[-1]['start'] if stack else None,
-                             basis='printed contents and folio' if witnesses else 'numbered opening' if number or numbered_heading else 'retained heading region' if style not in style_votes else 'repeated display style',
+                section=dict(start=pos,title=r.get('_heading_text',t),level=level,parent=stack[-1]['start'] if stack else None,
+                             basis='printed contents and folio' if witnesses else 'title in printed contents' if member else 'numbered opening' if number or numbered_heading else 'retained heading region' if style not in style_votes else 'repeated display style',
                              contents=witnesses,end_before=None)
+                if r.get('_heading_lines'):section['display_regions']=r['_heading_lines']
+                if member:section['contents_member']=member
                 sections.append(section);stack.append(section);entry=None;role='heading'
             elif folio or furniture:
                 role='folio' if folio else 'running_text'
@@ -746,6 +799,8 @@ def _infer_book(observations,calibration):
                            r['size']>1.08*table_label['size'] and r['bbox'][0]<table_label['bbox'][0]-table_label['size'])):
                 role='caption_continuation'
                 active_caption['lines'].append(pos)
+            elif _ENTRY.match(t) and t[:1] not in entry_marks and not any(c.isalnum() for c in t):
+                role='entry_marker'
             elif claim_start or t[:1] in entry_marks:
                 entry=pos;role='entry'
                 item=dict(start=pos,section=stack[-1]['start'] if stack else None,passages=[])
@@ -1233,12 +1288,18 @@ def semantic_graph(tree, registers=None):
         for s in records:
             scan,rid=s['start']; key='section/'+rid
             node=dict(kind='section',role='chapter' if s.get('level')==1 else 'subsection',text=s['title'],origin=origin)
+            if s.get('display_regions'):node['regions']=s['display_regions']
             if s.get('witness',{}).get('opening_offsets'):node['offsets']=s['witness']['opening_offsets']
             pages[scan]['nodes'][key]=node;section_refs[(scan,rid)]=(scan,key)
             w=s.get('witness',{});toc=w.get('contents_page')
             if toc in pages:
                 for rg in w.get('regions',[]):
                     if rg:propose(toc,'line/'+rg,'contents_destination',[[scan,key]],'contents row, printed folio and registered heading')
+            if member:=s.get('contents_member'):
+                toc,rg,span,literal=member
+                key_in_row=f'contents/{rg}/{span[0]}-{span[1]}'
+                pages[toc]['nodes'][key_in_row]=dict(kind='contents_row',role='listed title',regions=[rg],span=span,text=literal)
+                propose(toc,key_in_row,'contents_destination',[[scan,key]],'listed title and standalone vertical heading')
             for toc,rg,folio in s.get('contents',[]):
                 propose(toc,'line/'+rg,'contents_destination',[[scan,key]],'printed contents title and repeated folio offset')
     for origin,records in [('inferred',tree['sections']),('registered',tree['registered_sections'])]:
@@ -1247,6 +1308,7 @@ def semantic_graph(tree, registers=None):
             for ref in parents:
                 parent=parent_ref(ref)
                 if parent:propose(s['start'][0],'section/'+s['start'][1],'heading_parent',[parent],origin+' parent range')
+    witnessed_sections={parent_ref(s['start']) for s in tree['sections'] if s.get('contents_member') or s.get('contents') or s.get('display_regions')}
     for p in tree['pages']:
         scan=p['scan']; pg=pages[scan]; nodes=pg['nodes']
         rg={r['id']:r for r in p['regions']}
@@ -1292,11 +1354,22 @@ def semantic_graph(tree, registers=None):
                 x=(node['bbox'][0]+node['bbox'][2])/2
                 side='left' if x<p['dimensions'][0]/2 else 'right'
                 if side in aliases:return (scan,aliases[side])
-            if local_sections:return local_sections[-1]
             ids=node.get('regions',[])
             dest={parent_ref(rg[i].get('section')) for i in ids if i in rg}
             dest.discard(None)
-            return dest.pop() if len(dest)==1 else None
+            if len(dest)==1 and (not local_sections or dest<=witnessed_sections and next(iter(dest))[0]>=local_sections[-1][0]):return dest.pop()
+            return local_sections[-1] if local_sections else None
+        # On text pages the source may retain one inherited heading for a whole leaf.
+        # A printed run-in label and its colon identify where that owner's scope changes.
+        inline={};active=None
+        for rid in p['reading_order']:
+            region=rg[rid];text=region.get('text','').strip()
+            heads=[k for k in head_at[rid] if nodes[k].get('role')=='heading' and nodes[k].get('text')]
+            matches=[k for k in heads if _key(text)==_key(nodes[k]['text']) or
+                     re.match(re.escape(nodes[k]['text'].strip())+r'\s*[:：]',text,re.I)]
+            if len(matches)==1:active=matches[0]
+            elif heads:active=None
+            if active:inline[rid]=active
         context={k:v for k,v in nodes.items() if v['kind']=='heading' and v.get('bbox') and v.get('role')=='dictionary_entry_heading'}
         def printed_entry(node):
             box=node.get('bbox')
@@ -1314,6 +1387,9 @@ def semantic_graph(tree, registers=None):
                 return next((k for _,k,b in heads if b[0]>=width/2),None)
             return None
         def within_heading(node):
+            if node.get('role') in ('body','body_text','body_paragraph','section_heading','parsed paragraph','entry_description','heading'):
+                labels={inline.get(r) for r in node.get('regions',[])}
+                if len(labels)==1 and None not in labels:return [(scan,labels.pop())]
             own=node.get('section_key')
             if own and nodes.get('heading/'+own,{}).get('text'):return [(scan,'heading/'+own)]
             if (head:=printed_entry(node)) and node.get('role') in (
@@ -1362,12 +1438,35 @@ def semantic_graph(tree, registers=None):
                         propose(scan,term,'glossary_definition',[k],'printed headword and definition separator')
                 if 'caption' in role:question(scan,k,'caption_picture')
                 if role=='image_mei' or 'image_inscription' in role:question(scan,k,'inscription_picture')
+        for item in p.get('column_entries',[]):
+            key='column_entry/'+item['heading'];regions=item['regions']
+            nodes[key]=basic('entry','column register',item['name_candidate'],region_box(regions),regions)
+            nodes[key].update(qualifier_literal=item['qualifier_literal'],prior=p['column_prior'])
+            propose(scan,key,'entry_heading',['line/'+item['heading']],'aligned register heading and literal qualifier')
+            propose(scan,key,'entry_fields',['line/'+r for r in regions],'right-to-left register column with the learned pitch')
+        body_sections={ref for r in rg.values() if r.get('role')=='body' and (ref:=parent_ref(r.get('section')))}
         for link in p['picture_links']:
             id_=link['image'];r=rg[id_];key='detection/'+id_
             nodes[key]=basic('detection','picture candidate','',r.get('bbox'),[])
             for idx in link['verified_sets']:
                 reading=p['verified_picture_passages'][idx]
                 nodes[key].setdefault('reviewed_passage_sets',[]).append(reading)
+            if citations:=link.get('document_citations'):
+                refs=[]
+                for cite in citations:
+                    source_scan=cite['scan'];start,end=cite['byte_span']
+                    ref=f'asset_reference/{start}-{end}'
+                    pages[source_scan]['nodes'][ref]=dict(kind='reference',role='published asset URL',url=r['asset_url'],
+                                                        source=cite['source'],byte_span=[start,end])
+                    refs.append((source_scan,ref))
+                    propose(source_scan,ref,'referenced_picture',[(scan,key)],'publisher lists this asset URL in the source record')
+                propose(scan,key,'cited_by_record',refs,'published asset URL at source byte offsets')
+            if not semantic_input:
+                question(scan,key,'picture_section')
+                caption_scopes={ref for _,rid in link['captions'] if rid in rg and (ref:=parent_ref(rg[rid].get('section')))}
+                scope_set=caption_scopes or body_sections
+                if len(scope_set)==1:
+                    propose(scan,key,'picture_section',scope_set,'printed caption scope' if caption_scopes else 'single body section on this page')
             if semantic_input:question(scan,key,'matches_picture')
             else:
                 for off in link['captions']:

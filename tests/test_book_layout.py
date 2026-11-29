@@ -83,7 +83,7 @@ def test_published_scores_reconcile():
 
 def test_column_evidence_and_published_asset_links():
     from hashlib import sha256
-    from book_layout.document import compare_books, fit_column_prior, infer_book, published_asset_references
+    from book_layout.document import compare_books, fit_column_prior, infer_book, parse_edition, published_asset_references
 
     def page(scan, source, fields):
         return dict(scan=scan, source=source, dimensions=[320, 160],
@@ -96,7 +96,10 @@ def test_column_evidence_and_published_asset_links():
     witness=dict(scan=1, source='training', receipt='observed first original', heads=heads)
     prior=fit_column_prior([training], dict(groups=[witness],qualifiers=['X','Y'],ditto=['Y']))
     target=page(2,'second original',words)
-    assert len(infer_book([target],prior=prior)['pages'][0]['column_entries'])==3
+    predicted, linked = parse_edition([target], prior=prior)
+    assert len(predicted['pages'][0]['column_entries']) == 3
+    field_links = [link for link in linked['pages'][0]['links'] if link['relation'] == 'entry_fields']
+    assert len(field_links) == 3 and all(link['status'] == 'linked' for link in field_links)
     assert 'column_entries' not in infer_book([page(3,'contents',[w+'… … … 5' for w in words])],prior=prior)['pages'][0]
     assert 'column_entries' not in infer_book([page(4,'unresolved ditto',['AbY','CdY','EfY'])],prior=prior)['pages'][0]
     literal=b'<a href="https://example.org/image">View</a>'
@@ -109,6 +112,11 @@ def test_column_evidence_and_published_asset_links():
     citation,=second['pages'][1]['picture_links'][0]['document_citations']
     i,j=citation['byte_span']
     assert literal[i:j].decode()==url and citation['source']==original['source']
+    _, graph = parse_edition([original, view])
+    link, = (item for item in graph['pages'][1]['links'] if item['relation'] == 'cited_by_record')
+    (scan, key), = link['alternatives'][0]['targets']
+    node = graph['pages'][scan-1]['nodes'][key]
+    assert link['status'] == 'linked' and node['byte_span'] == [i,j] and node['url'] == url
     observation=dict(scan=2,region='view',source='photograph',field='citing_scans',status='observed',expected=[1],receipt='independent register')
     assert compare_books(first,second,dict(edition=first['edition'],observations=[observation]))['counts']['gains']==1
 
