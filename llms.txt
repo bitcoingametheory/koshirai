@@ -107,3 +107,5 @@ Compare both scholarly figure proposals with `python -m book_layout.benchmark.fi
 For packed contents columns, local paragraph owners, image URL byte evidence and vertical field groups, see the [book-layout source checks](book_layout/benchmark/RESULTS.md#contents-paragraphs-and-published-assets).
 
 For the 36 source-checked Fujishiro view-to-name paths, use `overnight_source_paths` in the [benchmark register](book_layout/benchmark/results.json). The [edition comparison](book_layout/README.md#compare-headings-across-editions) takes two saved graphs and a cited dictionary.
+
+Read `unseen_reader_examples` in the [benchmark register](book_layout/benchmark/results.json) for the original and repaired answers on ten Fujishiro spreads. The [optical supplements](book_layout/README.md#supplemental-observations) document the file input and reading order.

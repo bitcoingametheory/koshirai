@@ -243,3 +243,15 @@ The group-preservation test measures the graph export. The six URL checks also m
 | Paired Japanese and English headings checked by their printed subjects | 2/2 |
 
 Fifteen of the 17 Kotō views use a registered physical-picture record, including three whose name begins on the preceding spread. Eighteen of the 19 Shintō views use registered physical pictures. The three remaining paths begin at detector boxes independently checked on the originals. The machine register gives the actual point, subject and named target for every view. These eight development spreads contain 36 viewed examples. The term table uses 459 preexisting reviewed typography records. A 100% score on either set describes its stated denominator. [Machine-readable paths](results.json)
+
+## Tests on previously unseen pages
+
+| Reader question | Frozen forecast | Same pages after repair |
+| --- | ---: | ---: |
+| Printed smith headings on ten Fujishiro spreads | 25/25 | 25/25 |
+| One picture on each of those spreads reaches the correct smith | 3/10 | 10/10 |
+| A quoted English or Japanese paragraph reaches its local title | 3/7 | 7/7 |
+| Printed number reaches the individual figure in a five-drawing plate | 0/5 | 5/5 |
+| Drawing reaches every line of its own vertical description | 0/4 | 4/4 |
+
+The four descriptions contain 4, 5, 4 and 5 columns. The seven initially open views and their printed names can be replayed from the public volumes. Separate checks on three adjacent diagram pages cover 19/19 labels, including five supplementary readings and estimated subdivisions of a composite illustration. [Source rectangles and revisions](results.json)

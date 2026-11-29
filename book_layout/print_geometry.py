@@ -582,3 +582,29 @@ def figure_uncovered_print(db,target,layout,frame_size,spans,panels):
             interpretation='Independent local readings of residual print; spelling and owners await source review'),rows)
     return [dict(id='A'+r['id'],literal=r['text'],rect=[round(v*10000/d) for v,d in zip(r['bbox'],size*2)],
         source_reading=proof,source_region=r['id'],original=target['source']) for r in rows]
+
+def marked_caption_boxes(image, dimensions, seed, lines):
+    """Find repeated printed marks on the same horizontal band as a known vertical caption."""
+    import cv2
+    import numpy as np
+    gray=np.asarray(image.convert('L'));h,w=gray.shape
+    pw,ph=dimensions;x0,y0,x1,y1=seed
+    if not (0<=x0<x1<=pw and 0<=y0<y1<=ph):raise ValueError('Seed outside source frame')
+    cx=(x0+x1)*w/(2*pw);cy=y0*h/ph;size=(x1-x0)*w/pw
+    band=gray[max(0,round(cy-size*.22)):min(h,round(cy+size*1.4))]
+    if not band.size:return []
+    _,ink=cv2.threshold(band,0,255,cv2.THRESH_BINARY_INV+cv2.THRESH_OTSU)
+    _,_,stats,center=cv2.connectedComponentsWithStats(ink)
+    candidates=[i for i,(x,y,bw,bh,n) in enumerate(stats) if i and .4*size<=bw<=1.3*size and .38*size<=bh<=1.3*size]
+    near=[i for i in candidates if abs(center[i][0]-cx)<size*.65 and .65<=stats[i,2]/stats[i,3]<=1.55]
+    if not near:return []
+    first=min(near,key=lambda i:stats[i,1]);_,_,sw,sh,mass=stats[first]
+    boxes=[]
+    for i in candidates:
+        _,_,bw,bh,n=stats[i]
+        if not (.7<=bw/sw<=1.35 and .7<=bh/sh<=1.35 and abs(center[i][1]-center[first][1])<sh*.65 and .64<=n/mass<=1.5):continue
+        x=float(center[i][0])*pw/w
+        if any(b[0]<=x<=b[2] and abs(b[1]-y0)<.015*ph and b[3]>y1+.04*ph for b in lines):continue
+        box=[max(0,x-.65*(x1-x0)),y0,min(pw,x+.65*(x1-x0)),y1]
+        boxes.append([round(z,2) for z in box])
+    return sorted(boxes,key=lambda b:-b[0]) if len(boxes)>=3 else []

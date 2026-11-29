@@ -35,6 +35,7 @@ def main(argv=None):
     export.add_argument('--tree',action='store_true',help='Export the intermediate layout tree for forecast comparisons')
     export.add_argument('--links',action='store_true',help=argparse.SUPPRESS)  # Old explicit spelling of the default.
     parse.add_argument('--page',type=int,help='Return one scan after fitting the entire edition')
+    parse.add_argument('--regions',help='Additional observed lines or figures on a source-identified render')
     parse.add_argument('--feedback',help='JSON with source-bound observed corrections from a previously frozen prediction')
     parse.add_argument('--prior',help='A witnessed column-spacing prior saved by learn-columns')
     learn=commands.add_parser('learn-columns',help='Fit relative spacing and head length from observed neighboring columns')
@@ -129,7 +130,8 @@ def main(argv=None):
             with connect(readonly=True) as db:
                 pages=list(corpus_observations(db,options.manifest,options.work))
                 if not options.tree:registers=edition_registers(db,options.manifest,options.work)
-        _,result=parse_edition(pages,registers=registers,calibration=calibration,prior=prior,tree_export=options.tree)
+        observed=json.loads(Path(options.regions).read_bytes()) if options.regions else None
+        _,result=parse_edition(pages,registers=registers,calibration=calibration,prior=prior,tree_export=options.tree,observed_regions=observed)
         if options.page is not None:
             result['pages']=[p for p in result['pages'] if p['scan']==options.page]
             if not result['pages']:

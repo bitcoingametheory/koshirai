@@ -335,7 +335,8 @@ def test_printed_smith_index(volume):
             assert list(map(tuple, link['alternatives'][0]['targets'])) == [(row['target_scan'], key)]
 
     views = json.loads((BENCHMARK / 'results.json').read_text())['overnight_source_paths']['views'][volume]
-    for row in views:
+    additional = json.loads((BENCHMARK / 'results.json').read_text())['unseen_reader_examples']['fujishiro_views'][volume]
+    for row in views + additional:
         page = graph['pages'][row['scan'] - 1]
         assert page['original'] == row['original']
         assert page['nodes'][row['subject']]['bbox'] == row['box']
@@ -349,3 +350,20 @@ def test_printed_smith_index(volume):
         named = {(scan,k) for scan,k in nodes if graph['pages'][scan-1]['nodes'][k]['kind']=='heading'
                  and graph['pages'][scan-1]['nodes'][k]['role']=='dictionary_entry_heading'}
         assert named == {(row['heading_scan'],row['heading'])}
+
+def test_observed_regions_preserve_source_and_allow_margin_overrun():
+    from book_layout.document import with_observed_regions
+
+    page = dict(scan=1, source='a' * 64, frame='print', dimensions=[100, 100],
+                regions=[dict(id='body', kind='line', text='body', bbox=[12, 20, 85, 30])])
+    observation = dict(scan=1, source=page['source'], frame='print', dimensions=[100, 100],
+                       method='original inspected', render_sha256='b' * 64,
+                       regions=[dict(id='aside', kind='caption', text='edge', bbox=[88, 20, 99, 31])])
+    revised = with_observed_regions([page], [observation])
+    assert len(page['regions']) == 1
+    assert revised[0]['regions'][1]['observed_on']['render'] == 'b' * 64
+    assert with_observed_regions(revised, [observation]) == revised
+    with pytest.raises(ValueError, match='different original'):
+        with_observed_regions([page], [dict(observation, source='c' * 64)])
+    with pytest.raises(ValueError, match='overwrite'):
+        with_observed_regions(revised, [dict(observation, method='different reading')])

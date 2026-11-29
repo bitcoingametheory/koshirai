@@ -200,3 +200,5 @@ The opposite-volume Fujishiro test recovered six registered openings in each dir
 The parser can follow a title inside a vertical contents column, a paragraph under a multi-line English heading and an image URL back to its published source bytes. [Examples and measured coverage](book_layout/benchmark/RESULTS.md#contents-paragraphs-and-published-assets)
 
 On eight Fujishiro spreads, all 36 checked views now lead to the named entry, including pictures carried over a page turn. The parser also follows complete glossary definitions and compares headings between editions. [Originals and results](book_layout/benchmark/RESULTS.md#reading-through-a-page-turn)
+
+On ten additional Fujishiro spreads the first forecast found all 25 headings and identified three of ten pictured smiths. Following entries across consecutive printed folios recovered all ten on replay. [Originals and measured changes](book_layout/benchmark/RESULTS.md#tests-on-previously-unseen-pages)
