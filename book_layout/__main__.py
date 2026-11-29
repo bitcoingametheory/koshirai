@@ -19,6 +19,11 @@ def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
+    pair=commands.add_parser('counterparts',help='Compare headings in two previously parsed editions through a cited bilingual lexicon')
+    pair.add_argument('first')
+    pair.add_argument('second')
+    pair.add_argument('lexicon',help='Bilingual dictionary with terms, printed readings and source citations')
+    pair.add_argument('--scan',type=int,help='Return proposals on this source scan')
     outline=commands.add_parser('outline',help='Read the headings and coverage from a saved document tree or corpus index')
     outline.add_argument('file',help='Frozen JSON or gzip tree, or an index.json when using --work')
     outline.add_argument('--work',help='Work key in the supplied index')
@@ -62,6 +67,19 @@ def main(argv=None):
     prepare.add_argument('--limit', type=int, default=12)
     prepare.add_argument('--seconds', type=float, default=30)
     options = parser.parse_args(args)
+    if options.command=='counterparts':
+        import gzip
+        from pathlib import Path
+        from .document import compare_editions
+        def read(filename):
+            p=Path(filename)
+            with (gzip.open(p,'rt',encoding='utf-8') if p.suffix=='.gz' else p.open(encoding='utf-8')) as stream:
+                return json.load(stream)
+        result=compare_editions(read(options.first),read(options.second),read(options.lexicon))
+        if options.scan is not None:
+            result['matched_headings']=[r for r in result['matched_headings'] if r['subject'][0]==options.scan]
+        print(json.dumps(result,ensure_ascii=False))
+        return 0
     if options.command=='outline':
         from .document import read_outline
         print(json.dumps(read_outline(options.file,options.work),ensure_ascii=False))

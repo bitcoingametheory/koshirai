@@ -105,3 +105,5 @@ DjVuXML input (.xml and .xml.gz) preserves source paragraph groups and word-deri
 Compare both scholarly figure proposals with `python -m book_layout.benchmark.figure_pairs`. A complete caption and an overlapping subject constitute one measured pair. [Upstream replay](book_layout/README.md#compare-scholarly-figure-extractors-on-an-original)
 
 For packed contents columns, local paragraph owners, image URL byte evidence and vertical field groups, see the [book-layout source checks](book_layout/benchmark/RESULTS.md#contents-paragraphs-and-published-assets).
+
+For the 36 source-checked Fujishiro view-to-name paths, use `overnight_source_paths` in the [benchmark register](book_layout/benchmark/results.json). The [edition comparison](book_layout/README.md#compare-headings-across-editions) takes two saved graphs and a cited dictionary.

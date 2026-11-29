@@ -909,7 +909,8 @@ def semantic_register(page):
         if key in paragraph_ids: continue
         literal=p.get('text') or p.get('ja') or ''
         ident=put('paragraph',key,literal,p.get('bbox'),p.get('source_region_ids'),p.get('role'),section_key=p.get('section_id'),
-                  entry_key=p.get('entry_id'),source_id=p.get('original_id'),lineage=p.get('review_state'))
+                  entry_key=p.get('entry_id'),source_id=p.get('original_id'),lineage=p.get('review_state'),
+                  source_order=p.get('source_order'),style_runs=p.get('style_runs'))
         paragraph_ids[key]=ident
         if p.get('original_id'):paragraph_ids[p['original_id']]=ident
         if p.get('example_group_id'):link(ident,'paragraph_entry',['entry/'+p['example_group_id']],'registered example group')

@@ -1080,6 +1080,98 @@ def read_outline(path, work=None):
     return result
 
 
+def compare_editions(first, second, library):
+    """Look up counterpart headings using a cited bilingual lexicon and distinct nearby terms."""
+    def folded(text):
+        text=unicodedata.normalize('NFD',unicodedata.normalize('NFKC',text).casefold())
+        text=''.join(c for c in text if not unicodedata.combining(c) or c in '\u3099\u309a')
+        return re.sub(r'[\s‐‑–—-]+',' ',unicodedata.normalize('NFC',text)).strip()
+
+    trie={};citations={}
+    for row in library.get('terms',[])+library.get('forms',[]):
+        reading=folded(row.get('printed_romaji') or '')
+        cite=next((c for c in row.get('citations',[]) if c.get('locator') and c.get('source_sha256')),None)
+        if not cite or len(reading)<3 or not re.search('[a-z]',reading):continue
+        for literal in re.split(r'[・/／]',row.get('literal') or ''):
+            form=folded(literal)
+            if len(form)<2 or not re.search(r'[ぁ-ヿ㐀-鿿]',form):continue
+            pair=(form,reading)
+            if pair in citations:continue
+            citations[pair]=dict(literal=literal.strip(),reading=row['printed_romaji'],source=cite['source_sha256'],locator=cite['locator'])
+            for spelling in pair:
+                branch=trie
+                for char in spelling:branch=branch.setdefault(char,{})
+                branch.setdefault('',[]).append(pair)
+
+    def terms(text):
+        text=folded(text);found=set()
+        for start,char in enumerate(text):
+            if char.isascii() and start and text[start-1].isascii() and text[start-1].isalnum():continue
+            branch=trie;end=start
+            while end<len(text) and text[end] in branch:
+                branch=branch[text[end]];end+=1
+                if not (char.isascii() and end<len(text) and text[end].isascii() and text[end].isalnum()):
+                    found.update(branch.get('',()))
+        return found
+
+    def headings(graph):
+        rows=[];lookups={}
+        for page in graph['pages']:
+            scan=page['scan'];titles={}
+            printed={folded(n['text']) for n in page['nodes'].values() if n['kind']=='heading' and n.get('text')}
+            for key,node in page['nodes'].items():
+                if node['kind'] in ('section','heading') and (label:=node.get('text')):
+                    head=label.partition(':')[0]
+                    if head!=label and folded(head) in printed:label=head
+                    hits=terms(label)
+                    if hits:titles.setdefault(folded(label),(key,hits))
+            if not titles:continue
+            witnesses={}
+            for key,node in page['nodes'].items():
+                if node['kind'] not in ('caption','line') or not (label:=node.get('text')) or len(label)>150:continue
+                for pair in terms(label):witnesses.setdefault(pair,key)
+            for label,(key,hits) in titles.items():
+                rows.append((scan,key));lookups[scan,key]=(hits,witnesses,page['original'],label)
+        return rows,lookups
+
+    a,source=headings(first);b,destination=headings(second)
+    def template(label,term):
+        for surface in sorted(term,key=len,reverse=True):label=label.replace(surface,'#')
+        return label
+    # Learn how these two editions format analogous titles. Distinct vocabulary is
+    # necessary to distinguish a repeated title pattern from repetitions of one word.
+    frames=defaultdict(set)
+    for title,_,_,label in source.values():
+        for titles,_,_,other_label in destination.values():
+            for term in title & titles:frames[template(label,term),template(other_label,term)].add(term[1])
+    records=[]
+    for left in a:
+        title,near,original,label=source[left];options=[]
+        for right in b:
+            titles,witnesses,other,other_label=destination[right]
+            shared=title & titles
+            if not shared:continue
+            extra=(near.keys() & witnesses.keys())-title-titles
+            # Count distinct printed readings once when the dictionary lists spelling variants.
+            readings={r for _,r in extra}
+            repeat=max(len(frames[template(label,t),template(other_label,t)]-{t[1]}) for t in shared)
+            options.append(((min(repeat,3),len(readings)),right,shared,extra))
+        if not options:continue
+        best=max(v[0] for v in options)
+        top=[v for v in options if v[0]==best]
+        alternatives=[]
+        for score,right,shared,extra in top:
+            _,other_near,other,other_label=destination[right]
+            alternatives.append(dict(target=list(right),original=other,
+                title_terms=[citations[t] for t in sorted(shared)],
+                title_patterns=[dict(source=template(label,t),target=template(other_label,t),
+                                other_readings=sorted(frames[template(label,t),template(other_label,t)]-{t[1]})) for t in sorted(shared)],
+                supporting_terms=[dict(**citations[t],source_line=near[t],target_line=other_near[t]) for t in sorted(extra)]))
+        records.append(dict(subject=list(left),original=original,status='supported' if best[1] and len(top)==1 else 'open',alternatives=alternatives))
+    return dict(schema='book-layout-edition-counterparts-v1',source=first['edition'],target=second['edition'],
+                source_forecast=first['forecast'],target_forecast=second['forecast'],matched_headings=records)
+
+
 def _vertical_folios(tree, pages, propose, question, claims):
     """Pair a column label with the number below it and reopen the numbered leaf."""
     numerals = str.maketrans('〇零一二三四五六七八九','00123456789')
@@ -1235,6 +1327,28 @@ def _vertical_folios(tree, pages, propose, question, claims):
 
 
 
+def _styled_glossary(scan, nodes, pending, propose):
+    """Resolve a printed run of definitions, including continuations across leaves."""
+    rows=sorted((n['source_order'],key,n) for key,n in nodes.items() if n['kind']=='paragraph'
+                and n.get('source_order') is not None and n.get('role') in ('body','body_paragraph','glossary_entry'))
+    if not any(n.get('style_runs') for _,_,n in rows):return False
+    for _,key,n in rows:
+        ids=[r for r in n.get('regions',[]) if 'line/'+r in nodes]
+        if not ids:continue
+        for run in n.get('style_runs',[]):
+            if not run.get('bold') or run.get('start')!=0:continue
+            end=run['end'];head=n['text'][:end]
+            if not head or run.get('verified_substring',head)!=head:raise ValueError('Styled headword differs from the retained text')
+            if pending:
+                s,k,lines=pending.pop();propose(s,k,'glossary_definition',lines,'printed headword through the next bold opening')
+            term='glossary/'+ids[0]
+            nodes[term]=dict(kind='term',role='glossary headword',text=head,regions=[ids[0]],span=[0,end])
+            pending.append((scan,term,[]))
+            break
+        if pending:pending[0][2].extend((scan,'line/'+rid) for rid in ids)
+    return True
+
+
 def _glossary_columns(page, nodes, propose):
     """Group hanging-indented definitions on a printed glossary leaf."""
     width,height=page['dimensions']
@@ -1256,6 +1370,95 @@ def _glossary_columns(page, nodes, propose):
                     nodes[term]=dict(kind='term',role='glossary headword',text=m[1],regions=[r['id']],span=list(m.span(1)))
             if term:members.append('line/'+r['id'])
         finish()
+
+
+def _vertical_caption_rows(page, regions, detections):
+    """Match repeated short vertical labels to the illustration on their left or directly below."""
+    if page['writing_mode']!='vertical-rl' or len(detections)<3:return []
+    width,height=page['dimensions']
+    labels=[];lines=[r for r in regions.values() if r.get('text') and r.get('bbox')]
+    for r in lines:
+        b=r['bbox'];text=r['text'].strip()
+        if not (2<=len(text)<=12 and b[3]-b[1]>b[2]-b[0] and b[2]-b[0]<width*.06):continue
+        # A short first line immediately followed by text in the same column is prose.
+        if any(abs(other['bbox'][0]-b[0])<width*.009 and 0<=other['bbox'][1]-b[3]<height*.02 for other in lines if other is not r):continue
+        labels.append(r)
+    bands=[]
+    for r in sorted(labels,key=lambda r:r['bbox'][1]):
+        if not bands or r['bbox'][1]-bands[-1][0]['bbox'][1]>height*.014:bands.append([])
+        bands[-1].append(r)
+    bands=[row for row in bands if len(row)>=3]
+    result=[]
+    for i,row in enumerate(bands):
+        row=sorted(row,key=lambda r:r['bbox'][0])
+        next_y=bands[i+1][0]['bbox'][1] if i+1<len(bands) else height
+        pairs=[]
+        for j,r in enumerate(row):
+            left,top,right,bottom=r['bbox'];previous=row[j-1]['bbox'][2] if j else 0
+            choices=[]
+            for key,(x,y,u,v) in detections.items():
+                if x<previous-width*.02 or u>right+width*.018 or u<left-width*.057:continue
+                if y<top-height*.018 or y>bottom+height*.10 or v>next_y+height*.018:continue
+                if v<bottom+height*.05 or v-y<height*.09 or u-x<width*.024:continue
+                choices.append((key,(x,y,u,v)))
+            if not choices:continue
+            # Near-identical detectors can describe one drawing. Separate shapes remain open.
+            key,b=max(choices,key=lambda item:(item[1][2]-item[1][0])*(item[1][3]-item[1][1]))
+            if all(max(abs(x-b[k])/(width if k%2==0 else height) for k,x in enumerate(other))<.035 for _,other in choices):
+                pairs.append((r['id'],key))
+        if len(pairs)>=3 and len({key for _,key in pairs})==len(pairs):result.extend(pairs)
+    return result
+
+
+def _leading_entry(scan, pages, claims, propose):
+    """Follow a leading signed view to the last printed name on the previous spread."""
+    pg=pages[scan];previous=pages.get(scan-1)
+    if not previous or pg['mode']!='vertical-rl' or previous['mode']!=pg['mode']:return
+    def headings(page):
+        return {k:n for k,n in page['nodes'].items() if n.get('role')=='dictionary_entry_heading' and n.get('bbox')}
+    now=headings(pg);earlier=headings(previous)
+    if not now or not earlier:return
+    first=max(n['bbox'][2] for n in now.values())
+    last=min(earlier,key=lambda k:earlier[k]['bbox'][0])
+    def members(s,k,r):
+        options=claims.get((s,k,r),{})
+        return next(iter(options)) if len(options)==1 else ()
+    def center(n):return (n['bbox'][0]+n['bbox'][2])/2
+    leading={k:n for k,n in pg['nodes'].items() if n['kind']=='picture' and n.get('bbox') and
+             not n.get('context_window') and center(n)>first}
+    if not leading:return
+    prior_scope=members(scan-1,last,'heading_parent')
+    # Fitted section and two consecutive originals constrain the reading interval.
+    leading={k:n for k,n in leading.items() if prior_scope and members(scan,k,'picture_section')==prior_scope}
+    if not leading:return
+    passages=[n['text'] for k,n in previous['nodes'].items() if n['kind']=='paragraph' and n.get('text')
+              and members(scan-1,k,'paragraph_heading')==((scan-1,last),)]
+    quoted=[_key(t) for text in passages for t in re.findall(r'「([^」]+)」',text)]
+    def grams(txt):
+        normalized=_key(txt)
+        return {normalized[i:i+2] for i in range(len(normalized)-1)}
+    name=grams(earlier[last].get('text',''))
+    witnesses={}
+    for key in leading:
+        found=[]
+        for s,k in members(scan,key,'inscribed_by'):
+            text=pages[s]['nodes'][k].get('text','')
+            pairs=grams(text)&name
+            distinct=all(pairs-grams(other.get('text','')) for h,other in earlier.items() if h!=last)
+            if distinct and pairs and (any(len(q)>=3 and q in _key(text) for q in quoted)
+                                        or len(pairs)>=2 and any(grams(q)&pairs for q in quoted)):
+                found.append((s,k))
+        if found:witnesses[key]=found
+    for key,n in leading.items():
+        support=witnesses.get(key,[])
+        if not support:
+            # A dated companion face can share the same bounded, registered image group.
+            for group in pg['nodes'].values():
+                if group.get('context_window') and (b:=group.get('bbox')) and b[0]<=center(n)<=b[2]:
+                    support.extend(r for k,v in witnesses.items() if b[0]<=center(leading[k])<=b[2] for r in v)
+        if support:
+            propose(scan,key,'picture_heading',[(scan-1,last)],'leading group and preceding named entry corroborated by its printed inscription')
+            propose(scan,key,'heading_evidence',support,'inscription used to identify the continuing entry')
 
 
 def semantic_graph(tree, registers=None):
@@ -1308,6 +1511,13 @@ def semantic_graph(tree, registers=None):
             for ref in parents:
                 parent=parent_ref(ref)
                 if parent:propose(s['start'][0],'section/'+s['start'][1],'heading_parent',[parent],origin+' parent range')
+    pending_definition=[]
+    glossary_ranges=[]
+    for section in (*tree['registered_sections'],*tree['sections']):
+        if (section['title'] or '').casefold()=='glossary':
+            end=section.get('end_scan') or section.get('end_uncertain_after')
+            if end is None:end=(section.get('end_before') or [max(pages,default=0)+1])[0]-1
+            glossary_ranges.append((section['start'][0],max(end,section['start'][0])))
     witnessed_sections={parent_ref(s['start']) for s in tree['sections'] if s.get('contents_member') or s.get('contents') or s.get('display_regions')}
     for p in tree['pages']:
         scan=p['scan']; pg=pages[scan]; nodes=pg['nodes']
@@ -1406,8 +1616,11 @@ def semantic_graph(tree, registers=None):
                         candidates.extend(heads or ([(s,'line/'+id_)] if not semantic_input and 'line/'+id_ in previous else []))
                 if candidates:return sorted(set(candidates))
             return []
-        if any((s['title'] or '').casefold()=='glossary' and s['start'][0]<=scan<=s['end_scan'] for s in tree['registered_sections']):
-            _glossary_columns(p,nodes,propose)
+        glossary=any(start<=scan<=end for start,end in glossary_ranges)
+        if not (glossary and _styled_glossary(scan,nodes,pending_definition,propose)):
+            if pending_definition:
+                s,k,lines=pending_definition.pop();propose(s,k,'glossary_definition',lines,'end of source-styled glossary')
+            if glossary:_glossary_columns(p,nodes,propose)
         for k,n in list(nodes.items()):
             kind=n['kind'];role=n.get('role','')
             if kind=='line':
@@ -1485,6 +1698,12 @@ def semantic_graph(tree, registers=None):
                     for _,key in item['pictures']:propose(scan,subject,'caption_picture',['detection/'+key],'aligned caption candidate')
         pictures={k:n for k,n in nodes.items() if n['kind']=='picture'}
         dets={k:v['bbox'] for k,v in nodes.items() if v['kind']=='detection' and v.get('bbox')}
+        if not semantic_input:
+            for rid,key in _vertical_caption_rows(p,rg,dets):
+                propose(scan,'line/'+rid,'caption_picture',[key],'repeated vertical diagram labels and bounded neighboring drawings')
+                propose(scan,key,'captioned_by',['line/'+rid],'aligned label in the same diagram row')
+                if parent:=parent_ref(rg[rid].get('section')):
+                    propose(scan,key,'picture_section',[parent],'section of the aligned printed label')
         matched=set()
         for k,box in dets.items():
             scores=[]
@@ -1497,6 +1716,13 @@ def semantic_graph(tree, registers=None):
             close=[pic for score,pic in scores if score>=best-.08]
             for pic in close:propose(scan,k,'matches_picture',[pic],'overlap of stored source and detector rectangles')
             if len(close)==1:matched.add(close[0])
+            if context and not any(not pictures[id_].get('context_window') for id_ in close):
+                # Detector regions may retain an omitted view or extend beyond a signature crop.
+                # A broad region containing multiple pictures has no single physical subject.
+                covered=[obj for obj in pictures.values() if not obj.get('context_window') and
+                         (b:=obj.get('bbox')) and overlap(box,b)>.7*area(b)]
+                if len(covered)<=1 and (head:=printed_entry(nodes[k])):
+                    propose(scan,k,'picture_heading',[head],'unregistered picture candidate within the printed entry interval')
         registered_heads={(scan,k) for k,n in nodes.items() if n['kind']=='entry' and claims.get((scan,k,'entry_heading'))}
         interior=defaultdict(list)
         for pic,n in pictures.items():
@@ -1547,6 +1773,7 @@ def semantic_graph(tree, registers=None):
                 paragraphs=set().union(*(entry_text[o] for o in option))
                 if paragraphs:propose(scan,pic,'entry_context',sorted(paragraphs),'picture and paragraphs share this entry or heading')
             if not owners and p['writing_mode']=='vertical-rl':question(scan,pic,'entry_context')
+        _leading_entry(scan,pages,claims,propose)
         for panel in pictures:
             for parents in claims.get((scan,panel,'panel_parent'),{}):
                 for parent in parents:
@@ -1558,6 +1785,8 @@ def semantic_graph(tree, registers=None):
                 previous=item['previous'];key='line/'+item['passage'][1]
                 propose(scan,key,'possible_continuation',[[previous[0],'line/'+previous[1]]],'adjacent paragraphs, open sentence and matching section')
         pg['source_holds']=p.get('holds',[])
+    if pending_definition:
+        s,k,lines=pending_definition.pop();propose(s,k,'glossary_definition',lines,'last printed glossary leaf')
     _vertical_folios(tree,pages,propose,question,claims)
     counts=defaultdict(Counter)
     for key in sorted(wanted):

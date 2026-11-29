@@ -37,3 +37,7 @@ Compare both scholarly figure proposals with `python -m book_layout.benchmark.fi
 ## Local headings and external image evidence
 
 Use `contents_row.span`, `contents_destination` and `paragraph_heading` to follow a title within a multi-title column. Use `cited_by_record` and `referenced_picture` for publisher-specified image URLs. Read `column_entry` and its `entry_fields` for learned register groups. [Checks and denominators](benchmark/RESULTS.md#contents-paragraphs-and-published-assets)
+
+## Counterparts, continued pictures and glossary terms
+
+Use `counterparts FIRST SECOND LEXICON [--scan N]` on the default saved edition graphs. Each proposal retains the original, heading, dictionary citation and corroborating source lines. Follow `picture_heading` and `heading_evidence` when a photograph continues a named entry. For `glossary_definition`, reopen every target line in the set. [Checks and scope](benchmark/RESULTS.md#reading-through-a-page-turn)

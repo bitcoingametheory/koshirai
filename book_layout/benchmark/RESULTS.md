@@ -229,3 +229,17 @@ All four editions were replayed over 1,263 available scans. On the Japanese edit
 | Tokyo register field groups retained on export | 0/0 | 0/0 | 32 available scans in the pinned input |
 
 The group-preservation test measures the graph export. The six URL checks also match a source citation. [Machine-readable results](results.json)
+
+## Reading through a page turn
+
+| Reader question on the fixed development originals | Result |
+| --- | ---: |
+| Kotō pictured views reaching their printed smith | 17/17 |
+| Shintō pictured views reaching their printed smith | 19/19 |
+| Named paragraphs and fields on the same eight spreads | 50/50 |
+| Previously inspected index rows reaching the named destination | 29/29 |
+| Complete glossary definitions in the English reference | 459/459, previously 407/459 |
+| Japanese reference diagram labels reaching the individual drawing on scan 290 | 9/9 |
+| Paired Japanese and English headings checked by their printed subjects | 2/2 |
+
+Fifteen of the 17 Kotō views use a registered physical-picture record, including three whose name begins on the preceding spread. Eighteen of the 19 Shintō views use registered physical pictures. The three remaining paths begin at detector boxes independently checked on the originals. The machine register gives the actual point, subject and named target for every view. These eight development spreads contain 36 viewed examples. The term table uses 459 preexisting reviewed typography records. A 100% score on either set describes its stated denominator. [Machine-readable paths](results.json)

@@ -212,3 +212,13 @@ python -m book_layout.benchmark.figure_pairs icml13_6.pdf paper-tree.json \
 ## Inspect the evidence for a local heading
 
 For a title inside a packed contents column, follow `contents_destination` from its `contents_row`. Its `span` identifies the title in the source region. Use `paragraph_heading` on the destination page to find text under that opening. For a publisher's image URL, follow `cited_by_record` to the original byte range. For a vertical register, `entry_fields` returns one group of source lines. [Checked cases](benchmark/RESULTS.md#contents-paragraphs-and-published-assets)
+
+## Compare headings across editions
+
+Parse each edition using its own pagination. Supply the two saved graphs and a bilingual dictionary with printed readings and source citations.
+
+```sh
+python -m book_layout counterparts japanese.json.gz english.json.gz kanji_translator/resources/sword_library.json.gz --scan 290
+```
+
+A proposal gives both source nodes and originals, the literal title terms, the repeated title patterns and the nearby terms that support the comparison. The page filter selects the output after the comparison has learned the patterns across both editions. In a vertical illustrated book, a continuing photograph may also have a `picture_heading` and `heading_evidence` on the preceding-entry route. The glossary reader uses original bold spans when available and otherwise checks indentation. [Measured examples](benchmark/RESULTS.md#reading-through-a-page-turn)

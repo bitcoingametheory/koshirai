@@ -333,3 +333,19 @@ def test_printed_smith_index(volume):
             link = links[relation]
             assert link['status'] == 'linked'
             assert list(map(tuple, link['alternatives'][0]['targets'])) == [(row['target_scan'], key)]
+
+    views = json.loads((BENCHMARK / 'results.json').read_text())['overnight_source_paths']['views'][volume]
+    for row in views:
+        page = graph['pages'][row['scan'] - 1]
+        assert page['original'] == row['original']
+        assert page['nodes'][row['subject']]['bbox'] == row['box']
+        nodes = {(row['scan'], row['subject'])}
+        relations = {'picture_entry','entry_heading','entry_context','entry_passages',
+                     'panel_parent','paragraph_heading','picture_heading'}
+        for _ in range(3):
+            nodes |= {tuple(t) for scan,k in nodes for link in graph['pages'][scan-1]['links']
+                      if link['subject'] == k and link['relation'] in relations and link['status'] == 'linked'
+                      for opt in link['alternatives'] for t in opt['targets']}
+        named = {(scan,k) for scan,k in nodes if graph['pages'][scan-1]['nodes'][k]['kind']=='heading'
+                 and graph['pages'][scan-1]['nodes'][k]['role']=='dictionary_entry_heading'}
+        assert named == {(row['heading_scan'],row['heading'])}
