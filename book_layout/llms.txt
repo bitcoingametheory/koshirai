@@ -43,3 +43,5 @@ Use `contents_row.span`, `contents_destination` and `paragraph_heading` to follo
 Use `counterparts FIRST SECOND LEXICON [--scan N]` on the default saved edition graphs. Each proposal retains the original, heading, dictionary citation and corroborating source lines. Follow `picture_heading` and `heading_evidence` when a photograph continues a named entry. For `glossary_definition`, reopen every target line in the set. [Checks and scope](benchmark/RESULTS.md#reading-through-a-page-turn)
 
 For optical supplements use `parse --regions`. Follow `described_by` to the entire set of vertical description columns, `captioned_by` to printed numbers and `panel_parent` to the original composite. Read `unseen_reader_examples` for the ten public Fujishiro checks and their frozen verdicts. [Input and provenance](README.md#supplemental-observations)
+
+Read the cross_publication_transfer entry for blind reader questions and external heading counts. A drawing_components assignment can join the two printed pieces of one subject. Reopen each component as well as the assigned description lines. [Transfer results](benchmark/RESULTS.md#transfer-to-a-fresh-original)

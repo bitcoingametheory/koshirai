@@ -255,3 +255,23 @@ Fifteen of the 17 Kotō views use a registered physical-picture record, includin
 | Drawing reaches every line of its own vertical description | 0/4 | 4/4 |
 
 The four descriptions contain 4, 5, 4 and 5 columns. The seven initially open views and their printed names can be replayed from the public volumes. Separate checks on three adjacent diagram pages cover 19/19 labels, including five supplementary readings and estimated subdivisions of a composite illustration. [Source rectangles and revisions](results.json)
+
+## Transfer to a fresh original
+
+| Independently inspected item | Result at first inspection |
+| --- | ---: |
+| Named headings on six further Fujishiro spreads | 23/23 |
+| Pictured view to its printed smith on those spreads | 6/6 |
+| Figure number on two further English plates | 12/12 |
+| All columns of a vertical description on two further Japanese plates | 3/7 |
+
+The four open descriptions shared a page. A recheck after preserving divided drawings and recovering one omitted printed opener gave 7/7. The first transcription of one other description dropped a visible particle. Rechecking the original restored it in the reference.
+
+| CompHRDoc on 100 documents, 1,411 pages | Earlier parser | Number sequence alone | Number sequence with title evidence |
+| --- | ---: | ---: | ---: |
+| Proposed headings | 7,846 | 8,472 | 1,230 |
+| Annotated titles found out of 1,411 | 454 | 1,008 | 888 |
+| Correct title and parent | 333 | 779 | 742 |
+| Every paragraph line under its correct section out of 9,942 | 1,502 | 2,939 | 5,819 |
+
+The first 50 documents supplied counterexamples for development. The second 50 were rescored separately. The benchmark register keeps complete paragraphs, caption assignments and cumulative inference usage distinct. [Machine-readable counts](results.json)

@@ -20,6 +20,49 @@ _CLAIM_REF = re.compile(r'\bclaims?\s+(\d+)', re.I)
 
 
 
+def _numbered_outline(pages):
+    """Recover repeated section numbers within an edition when the body and titles share a type size."""
+    arabic=re.compile(r'^(\d{1,2}(?:\.\d{1,2})*)[.)]?\s+([A-Z][^\n]+)$')
+    roman=re.compile(r'^([IVX]{1,5})\s*\.\s*([A-Z][^\n]+)$')
+    letter=re.compile(r'^([A-H])\s*\.\s+([A-Z][^\n]+)$')
+    roman_numbers=('I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV')
+    stems=defaultdict(list);ordinary=[]
+    for page in pages:
+        for r in page['_lines']:
+            text=r['text'].strip()
+            if r['kind']!='line' or not r.get('bbox') or r.get('mode')!='horizontal' or not 2<=len(text)<=100:continue
+            key=(page['scan'],r['id'])
+            if text.casefold() in ('abstract','introduction','conclusion','conclusions','references','acknowledgments','acknowledgements'):
+                ordinary.append((key,text.casefold()))
+            for family,pat in (('arabic',arabic),('roman',roman),('letter',letter)):
+                m=pat.fullmatch(text)
+                if not m:continue
+                marker,title=m.groups()
+                if len(title.split())>12 or title.endswith(('.',',',':',';')) or re.search(r'[=<>]',title):break
+                if family=='arabic':numbers=tuple(map(int,marker.split('.')))
+                elif family=='roman':
+                    if marker not in roman_numbers:break
+                    numbers=(roman_numbers.index(marker)+1,)
+                else:numbers=(ord(marker)-64,)
+                if not all(numbers):break
+                stems[family,numbers[:-1]].append((key,numbers[-1],r))
+                break
+    accepted={};primary=set()
+    for (family,prefix),items in stems.items():
+        distinct={n for _,n,_ in items}
+        if not {1,2}<=distinct or len(distinct)<(2 if prefix else 3):continue
+        if family=='letter' and not ('roman',()) in stems:continue
+        if len({key[0] for key,_,_ in items})<2 and not prefix:continue
+        last=0
+        for key,n,r in items:
+            if n!=last+1:continue
+            accepted[key]=len(prefix)+1+(family=='letter');last=n
+            if not prefix and family!='letter':primary.add(key)
+    if len(primary)>=3 or len({title for _,title in ordinary})>=3:
+        for key,title in ordinary:accepted[key]=1
+    return accepted
+
+
 def _implicit_claim_starts(pages):
     """Locate consecutively numbered claims with explicit backward references."""
     runs = []
@@ -713,6 +756,7 @@ def _infer_book(observations,calibration):
     sections=[];stack=[];labels=defaultdict(list);mentions=[];entry=None;captions={}
     entries={};designs=defaultdict(Counter);registered=[];source_sections=[]
     implicit_claims=_implicit_claim_starts(pages)
+    outline=_numbered_outline(pages) if not implicit_claims and not any(_CLAIM_OPEN.fullmatch(r['text'].strip()) for p in pages for r in p['_lines']) else {}
     claim_open=False;claim_continues=False;claims=defaultdict(list);dependencies=[]
     previous_scan=None
     source_references = defaultdict(list)
@@ -769,7 +813,9 @@ def _infer_book(observations,calibration):
             level=None
             member=r.get('_contents_member')
             if witnesses or member or (not furniture and not caption and not navigation and not cross_reference and len(t)<=130 and not folio):
-                if number and (witnesses or style in style_votes or r['kind'] in ('heading','title')):
+                if (scan,r['id']) in outline:
+                    level=outline[scan,r['id']]
+                elif number and (witnesses or style in style_votes or r['kind'] in ('heading','title')):
                     level=1+number[1].count('.')
                 elif member and not numbered_heading:
                     level=2 if stack else 1
@@ -779,6 +825,11 @@ def _infer_book(observations,calibration):
                     level=levels[style[0]]
                 elif r['kind'] in ('heading','title','section_heading','chapter_heading','page_heading','main_heading'):
                     level=1
+            if (level and outline and (scan,r['id']) not in outline and not (witnesses or member or numbered_heading)
+                    and r['kind']=='line' and not (r.get('font') or r.get('bold'))):
+                # A tall OCR box can also be an equation. In an established numbered outline,
+                # a height-only outlier needs a printed title witness before it opens a section.
+                level=None
             claim_start=number and (claim_open or (scan,r['id']) in implicit_claims) and re.match(r'^\d+\.\s+\S',t)
             if _CLAIM_OPEN.fullmatch(t) and (t.lower().strip(':.')!='claims' or any(_CLAIM_REF.search(q['text']) for q in lines)):
                 level=1;claim_open=True
@@ -800,7 +851,7 @@ def _infer_book(observations,calibration):
                 while stack and stack[-1]['level']>=level:
                     stack.pop()['end_before']=pos
                 section=dict(start=pos,title=r.get('_heading_text',t),level=level,parent=stack[-1]['start'] if stack else None,
-                             basis='printed contents and folio' if witnesses else 'title in printed contents' if member else 'numbered opening' if number or numbered_heading else 'retained heading region' if style not in style_votes else 'repeated display style',
+                             basis='printed contents and folio' if witnesses else 'title in printed contents' if member else 'successive edition outline' if (scan,r['id']) in outline else 'numbered opening' if number or numbered_heading else 'retained heading region' if style not in style_votes else 'repeated display style',
                              contents=witnesses,end_before=None)
                 if r.get('_heading_lines'):section['display_regions']=r['_heading_lines']
                 if member:section['contents_member']=member
@@ -1472,8 +1523,19 @@ def _descriptions_below_pictures(page, regions, detections):
             if not options:break
             k,box=max(options,key=lambda it:(it[1][2]-it[1][0])*(it[1][3]-it[1][1]))
             if any(b[0]<box[0]-.02*width or b[2]>box[2]+.02*width or b[1]<box[1]-.025*height for _,b in options):break
-            matches.append((k,[rid for _,rid in group]))
-        if len(matches)==len(groups) and len({k for k,_ in matches})==len(matches):yield from matches
+            components=[k]
+            upper=[(q,bb) for q,bb in detections.items() if 0<=box[1]-bb[3]<.025*height
+                   and abs(bb[0]-box[0])<.035*width and abs(bb[2]-box[2])<.035*width
+                   and bb[3]-bb[1]>.09*height]
+            if upper:
+                q,bb=min(upper,key=lambda it:it[1][1]);components.insert(0,q)
+                box=[min(bb[0],box[0]),bb[1],max(bb[2],box[2]),box[3]]
+            # A selected OCR engine can split a vertical column into an opener and a lower fragment.
+            spans=[(ob,rid) for ob,rid in lines if rid not in {row[1] for row in group}
+                   and any(abs(ob[0]-gb[0])<.35*(gb[2]-gb[0]) and 0<=ob[1]-gb[3]<.032*height for gb,_ in group)]
+            ordered_ids=[rid for _,rid in sorted([*group,*spans],key=lambda it:(-round(it[0][0]/max(1,width*.009)),it[0][1]))]
+            matches.append((k,ordered_ids,components,box))
+        if len(matches)==len(groups) and len({m[0] for m in matches})==len(matches):yield from matches
 
 
 def _vertical_caption_rows(page, regions, detections):
@@ -1872,7 +1934,11 @@ def semantic_graph(tree, registers=None):
         for rid,pic in _numbered_picture_row(rg,pictures,panels,p['dimensions']):
             propose(scan,'line/'+rid,'caption_picture',[pic],'consecutive printed numerals in distinct figure boxes')
             propose(scan,pic,'captioned_by',['line/'+rid],'printed number in the aligned figure row')
-        for pic,lines in _descriptions_below_pictures(p,rg,dets):
+        for pic,lines,components,box in _descriptions_below_pictures(p,rg,dets):
+            if len(components)>1:
+                pic='drawing/'+pic
+                nodes[pic]=basic('drawing','aligned printed components','',box,[])
+                propose(scan,pic,'drawing_components',components,'vertically aligned pieces separated by a narrow white rule')
             propose(scan,pic,'described_by',['line/'+rid for rid in lines],'aligned vertical description below an individual drawing')
             for rid in lines:propose(scan,'line/'+rid,'describes_picture',[pic],'column between successive printed description markers')
         if not semantic_input:
