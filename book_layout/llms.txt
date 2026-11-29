@@ -1,27 +1,32 @@
-# Koshirai book layout
+# Koshirai edition parser
 
-Run `python -m book_layout parse INPUT --output edition.json`. INPUT is an ordered edition packet, DjVuXML or a PDF with native text. JSON and XML accept gzip. Install the layout extra for PDF input. Existing source registers in the packet are used automatically.
+Run `python -m book_layout parse INPUT --output edition.json`. INPUT accepts an edition JSON packet, DjVuXML or a PDF with native text. JSON and XML may be gzip-compressed. The PDF adapter needs the layout extra. The default result is JSON. The XML below describes the workflow.
 
-Schema `book-layout-semantic-links-v2`. Use `pages[].scan` and the node ID together as an address. Follow each link from its subject to `alternatives[].targets`. A linked relation has one supported target set. An open relation retains all competing or missing targets. For a missing kanji or word, keep two distinct, source-supported meanings open as alternatives in the same lexical lattice slot. Preserve the literal gap and a citation for each meaning. Missing evidence or more than two plausible senses leaves the slot unresolved. Several targets in one option share that relation. Coordinates are native to the named original. A retained OCR fragment may have an offset without a rectangle.
+## Pipeline
 
-First fit the whole edition using the contents, folios, repeated margins and heading styles. Determine writing direction per region. In a vertical Fujishiro spread, read down each column, starting on the right leaf. Then link paragraphs, entries, captions, images and shared text. Keep content outside a predicted margin. Reopen a disputed original, record a source-bound observation and replay the same edition. Mechanical replay makes zero model calls.
+```xml
+<pipeline name="book-layout" output="book-layout-semantic-links-v2">
+  <box id="source">Ordered scans, OCR and rectangles</box>
+  <box id="edition">Fit margins, folios and heading styles</box>
+  <box id="sections">Locate chapters, entries and reading order</box>
+  <box id="links">Group paragraphs and link captions and pictures</box>
+  <box id="result">Export source-linked JSON and open questions</box>
+  <box id="review">Inspect selected originals and record evidence</box>
+  <arrow from="source" to="edition" />
+  <arrow from="edition" to="sections" />
+  <arrow from="sections" to="links" />
+  <arrow from="links" to="result" />
+  <arrow from="result" to="review" when="sample or dispute" />
+  <arrow from="review" to="edition" when="replay with evidence" />
+</pipeline>
+```
 
-Use `--page SCAN` to return one scan with edition-wide coverage. `--links` is the older spelling of the default. Use `outline FILE` or `outline INDEX --work KEY` to summarize a saved graph or an earlier tree. For layout calibration, export `parse INPUT --tree` before and after feedback and run `verify BEFORE AFTER HELD`.
+## Graph contract
 
-Shintō scan 63 links the leading picture to the signature example on scan 62. Inspect `picture_entry`, `inscribed_by`, `entry_context`, `interior_ocr` and `panel_group_*` according to their scope. Use `coverage` for relationship counts.
+- Address a node by edition, `pages[].scan` and its key in `nodes`. Keep the original, native coordinates and available text offsets. A text span may lack a rectangle.
+- A link records a `subject`, `relation`, `status` and candidate `alternatives`. Each alternative contains `targets` as scan/node pairs and a `basis`. Several targets in one alternative share a relationship. A link is `linked` when one target set resolves and none is unbound. An `open` link records its reason.
+- A lexical gap stays on the text node with its literal span. Keep two distinct, cited meanings when both are supported. Other gaps remain unresolved. These slots have their own counts.
+- For `--page SCAN`, fit the whole edition before filtering the output. `--tree` exports the intermediate forecast. Compare two saved forecasts with `verify BEFORE AFTER HELD`. Use `outline FILE` or `outline INDEX --work KEY` to inspect a saved result.
+- In `benchmark/results.json`, read `ten_hour_replay.frozen_collection.by_relation` for the final collection counts and `open_relationship_audit` for reasons. `overnight_reader_tasks.index_rows` contains the Fujishiro index checks.
 
-[Commands and source format](README.md) · [Research and references](RESEARCH.md) · [Measured results](benchmark/RESULTS.md) · [Machine-readable benchmark](benchmark/results.json)
-
-The collection replay covers 2,075 editions. Read `consolidated_parser.by_relation` for linked and open counts by relationship. Use edition-specific coverage before interpreting a missing link. [Collection results](benchmark/RESULTS.md#one-parser-for-individual-editions-and-the-collection)
-
-For the two Fujishiro index bands, read `overnight_reader_tasks.index_rows`. Replay `contents_destination` from the column to the named heading. Inspect the recorded original at its native rectangle. Trace `picture_entry` through `entry_heading` when the first target is an example group. [Source checks](benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
-
-## Public research and source boundaries
-
-Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](README.md#run-a-whole-edition) · [Edition results](benchmark/RESULTS.md)
-
-The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](RESEARCH.md#research-source-index) · [Data and patent scope](../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
-
-## Ten-hour replay
-
-The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](benchmark/RESULTS.md#ten-hour-collection-replay)
+[Input and commands](README.md#run-a-whole-edition) · [Code](document.py) · [Tested ownership questions](benchmark/RESULTS.md#what-the-open-questions-count) · [Bibliography](RESEARCH.md#research-source-index)

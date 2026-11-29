@@ -2,6 +2,8 @@
 
 The parser takes one ordered edition and produces a JSON graph with links back to its printed evidence. It can start from a text-bearing PDF or from the OCR, rectangles and reading directions that a previous pass already collected. The second input is how the two Fujishiro examples work. A scan-only PDF returns its image and a hold for missing positioned text. The original pixels remain the evidence for any later optical check.
 
+The [pipeline diagram](../README.md#reading-a-whole-edition) and its [XML representation](llms.txt) describe the edition parser.
+
 To follow a Fujishiro index row, open its `listed_folio` and `contents_destination` links. The first identifies the physical leaf, the second its named heading. `index_reading` and `heading_reading` point to retained OCR spans when the two optical records differ. A photograph can belong to a registered example group whose `entry_heading` supplies the smith. The source keeps its commentary windows separately identifiable. [Twenty-nine printed examples](benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
 
 ## Run a whole edition
@@ -108,7 +110,7 @@ Feedback names the frozen `edition` and `forecast` and supplies `observations`. 
 
 File parsing runs offline. Registry commands read source-bound corpus evidence through the operator’s PostgreSQL adapters. The former timed `predict` and `supervise` commands and their aliases have been retired. Use `parse` for an edition. In Sword, `ingest DIRECTORY` uses the same edition parser for the complete selected collection.
 
-[Starting brief and research citations](RESEARCH.md) · [Experiments, failures and token accounting](benchmark/RESULTS.md) · [Machine-readable guide](llms.txt)
+[Research and bibliography](RESEARCH.md) · [Experiments, failures and token accounting](benchmark/RESULTS.md) · [Machine-readable guide](llms.txt)
 
 The English corpus integration uses the logical edition prefix `book:EnglishReference:`, the SQL view `catalogue.english_reference_pages` and edition adapters named `english_reference`. An operator maps its own holdings onto those interfaces. Public Fujishiro inputs use NDL frame identifiers.
 
@@ -157,7 +159,7 @@ For the Japanese transfer experiment, make the pinned Archival Structures packag
 python -m book_layout.benchmark.fujishiro_clusters book_layout/benchmark
 ```
 
-The research brief links each project’s implementation at the exact commit. Its comparison gives the claimed units, the missing print originals, the benchmark answers and the methods that lost on held pages. [Pinned source and research comparison](RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [CompHRDoc archive](https://github.com/microsoft/CompHRDoc/blob/ca0fb394bdf01918f49ce2b61ef1564adb8e8b04/CompHRDoc.zip) · [Machine-readable scores](benchmark/results.json)
+[Bibliography](RESEARCH.md#research-source-index) · [CompHRDoc archive](https://github.com/microsoft/CompHRDoc/blob/ca0fb394bdf01918f49ce2b61ef1564adb8e8b04/CompHRDoc.zip) · [Machine-readable scores](benchmark/results.json)
 
 ## Read existing DjVuXML paragraphs
 
@@ -251,12 +253,4 @@ The line node returns the original text and a list of gap spans. `two_supported_
 
 The two gzip-compressed JSON files contain every page and its source-linked nodes, alternative assignments and open relationships. They were built from the published edition inputs. The release tests reconstruct both graphs and compare their uncompressed contents byte for byte. [Kotō, 243 scans](benchmark/fujishiro-koto-graph.json.gz) · [Shintō, 258 scans](benchmark/fujishiro-shinto-graph.json.gz)
 
-## Public research and source boundaries
-
-Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](README.md#run-a-whole-edition) · [Edition results](benchmark/RESULTS.md)
-
-The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](RESEARCH.md#research-source-index) · [Data and patent scope](../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
-
-## Ten-hour replay
-
-The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](benchmark/RESULTS.md#ten-hour-collection-replay)
+[Collection benchmark](benchmark/RESULTS.md#ten-hour-collection-replay) · [Open questions by relationship](benchmark/RESULTS.md#what-the-open-questions-count) · [Source register](RESEARCH.md#research-source-index) · [Rights and attribution](../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)

@@ -1,10 +1,10 @@
 # Book layout experiments and token use
 
-The default command produces a source-linked graph for each of the three benchmark editions. All three still have open picture or passage assignments. The separate historical whole-book optical check stands at 0/3.
+The frozen collection covers 2,075 editions and 82,048 scans. It contains 5,621,737 linked and 2,738,562 open questions. The four-edition reader tests and the earlier whole-book optical checks measure different outcomes. [Reader results](#four-benchmark-editions) · [Collection replay](#ten-hour-collection-replay) · [Open questions by type](#what-the-open-questions-count)
 
 ## One parser for individual editions and the collection
 
-The collection run produced 2,075 graphs from 82,047 of 82,136 declared scans. Of the supplied scans, 81,130 had selected text and 78,103 had positioned text. Thirty-seven editions had no positioned text. One edition had no selected text. The 89 outstanding scans have no graph page in this run.
+The earlier collection run produced 2,075 graphs from 82,047 of 82,136 declared scans. Of the supplied scans, 81,130 had selected text and 78,103 had positioned text. Thirty-seven editions had no positioned text. One edition had no selected text. The 89 outstanding scans have no graph page in this run.
 
 Each compressed file was reopened and checked against its checksum. Each link's subject and each bound target resolved to a node on the named scan. Across 31 relationship types, 5,568,364 links have a single supported target set and 2,508,057 questions remain open. Of the open questions, 1,160 have competing assignments. Paragraph-to-heading ownership accounts for 2,251,348 open questions. A single supported target can still be a chapter when the more useful local heading was missed.
 
@@ -49,7 +49,7 @@ The denominator includes registered pictures, panels and retained source windows
 
 **What entered the parser.** When a printed claim heading is missing, the normal parse now tests a consecutive numbered run beginning at 1. At least two of the next four openings must explicitly refer backwards to earlier claims. A later referencing line beyond a gap invalidates that run. Two looser variants recovered more claim text but introduced new dependencies unsupported by the markup or the corresponding original claim. The selected rule added zero unmatched dependencies in either test. It triggered on zero of 2,075 library trees, zero of 500 academic papers and zero of 101 repository PDF fixtures. These sets overlap other benchmarks and are controls for false activation. The 24 new prints were drawn from 4,043 eligible linked titles, eight each from US grants, US applications and WIPO publications. Twenty-three families were new to the inventory. [Calibration original, scans 16–17](https://patents.google.com/patent/US20060155703A1/en) · [Prospective positive original](https://patents.google.com/patent/US20110106823A1/en)
 
-**What remained intact.** Geometry and reading-order checks use the existing rectangles and OCR. Training opposite-volume page labels and testing all target scans each require only local arithmetic. The grouping benchmark calls the actual upstream PDFMiner method on horizontal lines without block IDs, in buckets defined by the existing section and entry predictions. All six experimental grouping methods reproduced their forecasts on all 500 test documents. A Fujishiro prior applied to the third English-language reference abstained on all 376 scans. Both priors also abstained throughout six unrelated English papers. These passes made zero model API calls. Prior OCR, earlier reviews and the agent work recorded in the ledger consumed resources. No matched end-to-end vision-token savings were measured. Zero of three benchmark books has complete independently verified picture and passage ownership. [Research and test boundaries](../RESEARCH.md#re-examination-against-the-printed-originals)
+**What remained intact.** Geometry and reading-order checks use the existing rectangles and OCR. Training opposite-volume page labels and testing all target scans each require only local arithmetic. The grouping benchmark calls the actual upstream PDFMiner method on horizontal lines without block IDs, in buckets defined by the existing section and entry predictions. All six experimental grouping methods reproduced their forecasts on all 500 test documents. A Fujishiro prior applied to the third English-language reference abstained on all 376 scans. Both priors also abstained throughout six unrelated English papers. These passes made zero model API calls. Prior OCR, earlier reviews and the agent work recorded in the ledger consumed resources. No matched end-to-end vision-token savings were measured. Zero of three benchmark books has complete independently verified picture and passage ownership. [Scope of the measurements](../RESEARCH.md#evidence-and-limits)
 
 ## Shinto scan 63
 
@@ -136,15 +136,9 @@ The register in the JSON contains all 316 distinct recorded stages on the select
 
 The public figure scores retain each before/after label, complete-caption verdict, box verdict and overlap. The author evaluator divides intersection area by enclosing-rectangle area. The conventional intersection-over-union uses the union area. At the 0.80 threshold both produced the same passing counts on the reported held cohort. Each public Fujishiro input can regenerate the book tree. Neither a stored verdict nor a public replay confers a fresh original-page streak.
 
-## Sources and adaptations
+## Research references
 
-- Fischer, Hartelt and Puppe use recurring layout evidence to connect and classify lines in historical print. Here a candidate next vertical column lies to the left, overlaps vertically and is within half the mean column width. Entry, leaf, source-reading and role changes or ambiguous forks stop a chain. The 166/166 result measures relative order for judged pairs. The paper's high main-text recognition rate has a different denominator. The project describes OCR4all integration. LAREX is related software; the exact 2023 implementation was not identified as a public repository. [Original paper, §4.6.1](https://www.mdpi.com/1999-4893/16/3/136) · [Würzburg project](https://www.informatik.uni-wuerzburg.de/en/is/projects/segmentation-of-scans-of-old-prints/) · [OCR4all/LAREX](https://github.com/OCR4all/LAREX)
-- Prieto and colleagues decode document starts, middles and endings under sequence constraints. The Fujishiro adaptation scores section witnesses over the ordered volume and preserves uncertainty where optimal paths disagree. [Original paper](https://link.springer.com/article/10.1007/s10044-024-01235-6) · [Authors’ research deposit](https://zenodo.org/records/10418179)
-- Clark and Divvala use caption anchors to propose and evaluate scholarly figure regions. Here numbered anchors, complete captions, boxes and their conjunction are scored separately. [Paper and project](https://pdffigures2.allenai.org/) · [Pinned author evaluator](https://github.com/allenai/pdffigures2/tree/3d7ad46753d4a315cccd1c2bcab398380e88c534/evaluation)
-- The chronology test uses directional morphological operations to locate printed rules. Comp-HRDoc motivates distinct measurements for order, heading and parent. The layout patent documents repeated geometric relations and also supplies public claims for the dependency test. [OpenCV implementation](https://docs.opencv.org/4.x/dd/dd7/tutorial_morph_lines_detection.html) · [Comp-HRDoc](https://github.com/microsoft/CompHRDoc) · [Patent](https://patents.google.com/patent/US8719700B2/en) · [USPTO description of a utility patent](https://www.uspto.gov/patents/basics/apply/utility-patent)
-- Disagreement among candidate readings can identify the next original worth inspecting. A model's uncertainty cannot supply the missing observation. Publisher and language references explain which layout conventions to look for. [Committee-based sampling research](https://doi.org/10.1613/jair.612) · [modAL disagreement implementation](https://github.com/modAL-python/modAL/blob/bba6f6fd00dbb862b1e09259b78caf6cffa2e755/modAL/disagreement.py) · [Japanese layout requirements](https://www.w3.org/TR/jlreq/#writing_mode) · [UNC Press production guide](https://uncpress.org/author-guide-to-design-and-production/) · [Adobe parent pages](https://helpx.adobe.com/indesign/using/parent-pages.html)
-
-The initial proposal includes HRDoc, Archival Structures, LayoutDM, PaddleOCR, Surya, MinerU, Docling, Marker, YomiToku, NDL Koten OCR, Chapter Segmentation and OmniDocBench. It also proposes five end-to-end configurations, including a full-page vision baseline. No matched five-way token-savings result was established. [Archival Structures author repository](https://github.com/Data-Scopes/archival-structures) · [Original research brief and project links](../RESEARCH.md)
+The benchmark measures reading order, heading ownership, caption association and picture extent separately. On the held vertical-column pairs the ordering test recovered 166/166. No matched five-way end-to-end token-savings result was established. [Methods and denominators](#methods-tried-and-results) · [Research bibliography](../RESEARCH.md#research-source-index)
 
 ## Release verification
 
@@ -200,7 +194,7 @@ The extension examined 71 further publications selected from 5,630 linked titles
 
 On those 66 prints, 816 of 1,119 claims had a clearly legible numbered opening that matched the source markup. For 399 of those 816 the parser retained the text but assigned no claim opening at any matching position. The errors spanned 24 publications. The source on scan 16 of US20060155703A1 starts its claims after whitespace. All 19 claim numbers on scans 16–17 survive in body text. [Original print](https://patentimages.storage.googleapis.com/b6/fb/d6/bbcab41b8fc0ae/US20060155703A1.pdf)
 
-The author’s relational clustering code failed to distinguish any of the five rare Fujishiro sections in either cross-volume direction. A separate coverage-ranked folio experiment also lost 269 previously correct page numbers. Both experiments remain available for reproduction. The two Fujishiro source registers each still supply six section ranges. On the third, English-language reference book, 85/85 independently checked chapter owners were preserved. Full picture and passage verification remains open for all three books. [Technical comparison with the original brief](../RESEARCH.md#how-closely-the-parser-follows-the-research-brief) · [Machine-readable evidence](results.json)
+The author’s relational clustering code failed to distinguish any of the five rare Fujishiro sections in either cross-volume direction. A separate coverage-ranked folio experiment also lost 269 previously correct page numbers. Both experiments remain available for reproduction. The two Fujishiro source registers each still supply six section ranges. On the third, English-language reference book, 85/85 independently checked chapter owners were preserved. Full picture and passage verification remains open for all three books. [Research design and evidence](../RESEARCH.md#design) · [Machine-readable evidence](results.json)
 
 ## Following a smith index to its printed heading
 
@@ -356,6 +350,40 @@ The collection cohorts checked 5,650,031 linked source endpoints. Of 41 earlier 
 The frozen graph files and their index used 377,861,154 bytes. PostgreSQL stored 6 selected-result records, 0 associated detail rows and 97 related registry events, with 280,248 bytes of measured row data. This excludes database indexes and free space. Maintained public Python additions/deletions were 1234/59 in parser modules, 1/65 in benchmark helpers and 110/3 in tests.
 
 The public distribution contains two complete NDL public-domain book fixtures and their graphs. The four published NDL item-metadata responses matched the recorded rights hashes for 639 frames. A comparison with 5,667 distinctive text controls and original-file hashes found no matching private passage or private original in the audited public tree. An earlier adapter fallback contained a bibliographic title. The published branch history was rewritten to remove that string. Three overlapping method manuals were consolidated. [Rights and scope](../../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations) · [Research source index](../RESEARCH.md#research-source-index)
+
+## What the open questions count
+
+Each edition has its own graph. A link asks one question about one subject on one scan. Its address is the edition, scan, subject ID and relationship type. A rectangle can supply evidence for several questions. A paragraph can be counted even when its text has no rectangle. The collection totals sum the links in 2,075 edition graphs.
+
+Of 8,360,299 questions, 5,621,737 had one supported assignment and 2,738,562 were open. The table covers all 16 relationship types with open questions. The other 28 recorded types had zero open links. The same subject may appear in several rows. A shared caption with one supported set of two views is a linked answer.
+
+| Relationship | Question the parser asked | No supported target | Competing assignments | Total open |
+| --- | --- | ---: | ---: | ---: |
+| `paragraph_heading` | Which printed heading or enclosing section owns this paragraph? | 2,296,461 | 340 | 2,296,801 |
+| `line_paragraph` | Which paragraph record contains this OCR line? | 250,587 | 0 | 250,587 |
+| `picture_section` | Which section contains this picture or detected picture region? | 183,265 | 0 | 183,265 |
+| `matches_picture` | Which registered picture matches this detector rectangle? | 2,089 | 571 | 2,660 |
+| `picture_text` | Which passages specifically caption, describe or transcribe this picture? | 2,659 | 0 | 2,659 |
+| `caption_picture` | Which picture or group of pictures does this caption label? | 1,138 | 3 | 1,141 |
+| `entry_context` | Which paragraphs share this picture’s entry or heading? | 451 | 0 | 451 |
+| `picture_entry` | Which catalogue entry owns this picture? | 373 | 0 | 373 |
+| `contents_destination` | Which heading does this contents or index row lead to? | 181 | 97 | 278 |
+| `captioned_by` | Which caption labels this picture? | 0 | 154 | 154 |
+| `listed_folio` | Which physical leaf carries the printed page cited in this index row? | 101 | 21 | 122 |
+| `paragraph_entry` | Which entry contains this paragraph? | 0 | 43 | 43 |
+| `heading_parent` | Which higher-level heading or section contains this heading? | 20 | 0 | 20 |
+| `heading_reading` | Which positioned text witnesses the reading of this heading? | 0 | 6 | 6 |
+| `index_qualifier_evidence` | Which entry passage supports the qualifier in this index row? | 0 | 1 | 1 |
+| `text_inside_picture` | Which picture contains this OCR line? | 0 | 1 | 1 |
+| **Total** | | **2,737,325** | **1,237** | **2,738,562** |
+
+**How to read the count.** “No supported target” means the graph had no candidate assignment supported by the available evidence. “Competing assignments” means multiple different target sets remained. The parser can also record a target ID that fails to resolve. Zero open links had that reason in this selection. These are recorded outcomes. Source inspection is needed to decide whether an owner exists, is missing from the observations, or was overlooked by a rule.
+
+The parser asks for a paragraph owner for every line. Of the 250,587 open line questions, 75,372 subjects were labelled as folios and 44,118 as running text. Those 119,490 questions illustrate why the open count overstates the number of missing body paragraphs. A page number can be complete as a standalone element. Among the 183,265 open picture-to-section questions, 183,246 subjects were detector candidates. The collection had 296,447 detected picture regions and 3,913 registered picture records.
+
+The question “header or table?” concerns a region’s classification. Two OCR engines disagreeing over a character concerns its transcription. Neither is counted as a separate question in this table. The six open heading-reading links ask which positioned witness belongs to a heading. The 6,406 unresolved lexical marker runs are counted separately. A reader can inspect a graph’s `pages[].links`, follow its `subject` and `alternatives[].targets`, and read the `basis` or open `reason`.
+
+The recount verified the frozen index and all 2,075 graph-file checksums, tallied every link and reconciled each type with the published collection totals. [Machine-readable counts](results.json) · [Graph contract](../llms.txt)
 
 ## Final replay of patents and a historical print
 

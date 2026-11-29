@@ -15,15 +15,25 @@ stay outside public releases. Public examples retain their rights and attributio
 
 ## Reading a whole edition
 
-A book-level implementation can start with the selected text and positioned regions already available for each scan. The contents, printed folios and repeated headings establish the section. Within that section, the opening of the next entry limits how far a biography or catalogue description can extend. A caption or inscription may refer to one view, several views, or the entry as a whole. Record each relationship with the original page, coordinates and text offsets.
+Koshirai works from the whole volume down to the individual passage. Repeated folios and heading styles establish where a section starts. Within it, reading order helps assign each paragraph, caption and picture to its owner. Each assignment points back to the original scan and the available region or text span.
 
-Determine the writing mode locally. In a traditional vertical Japanese spread, body text normally starts at the top of the rightmost column on the right leaf, proceeds down, and moves left. English prose normally moves across each line from left to right and down the page. Running heads, figure labels and tables can use a different arrangement. A learned margin proposes a boundary. Check the full scan for clipped strokes and separate marginal text before using the crop.
+```mermaid
+flowchart TD
+    source["Ordered scans, OCR and rectangles"]
+    edition["Fit margins, folios and heading styles"]
+    sections["Locate chapters, entries and reading order"]
+    links["Group paragraphs and link captions and pictures"]
+    result["Export source-linked JSON and open questions"]
+    review["Inspect selected originals and record evidence"]
+    source --> edition
+    edition --> sections
+    sections --> links
+    links --> result
+    result -->|sample or dispute| review
+    review -->|replay with evidence| edition
+```
 
-Account for every retained rectangle. Cite a matching selected passage or keep the supplementary reading with its original coordinates and region identifier. Preserve the recorded text source when an earlier transcription supplies a missing optical reading. For a ruled table, use the retained bands and cells to predict a reading order, then locate the printed rules on the original. For a numbered illustration, trace the marker to the exact characters in its legend. Two captions can share one OCR line. Save ambiguous picture matches and the first missing observation for the checker.
-
-For a missing kanji or word, keep two distinct, source-supported meanings open as alternatives in the same lexical lattice slot. Preserve the literal gap and a citation for each meaning. Missing evidence or more than two plausible senses leaves the slot unresolved.
-
-For verification, freeze alternatives before opening an independent reading. Measure section location, line order, whole-subject containment and the complete set of passages that describe each picture separately. Preserve the forecast when evidence is missing. Compare rule changes against the current parser on separate original pages and count earlier correct assignments that broke. A corpus operator supplies the edition-specific evidence, reviewer receipts and qualification history.
+On a traditional Japanese spread, read down each vertical column, starting on the right leaf and moving left. English prose usually runs left to right and down. Keep marginal text and mixed layouts visible. When two pictures share a caption, keep them together in one assignment. When two different assignments remain plausible, preserve both. [XML diagram and graph contract](book_layout/llms.txt) · [Research and bibliography](book_layout/RESEARCH.md)
 
 ### Running the book parser
 
@@ -33,7 +43,7 @@ From this checkout, run the following command with Python 3.12 or later. It read
 python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 238 --output koto-238.json
 ```
 
-Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō. For a text-bearing PDF, install `python -m pip install '.[layout]'` and pass the PDF as input. The default output is a source-linked graph. Use `--tree` for a layout forecast. Both paths apply local geometry, contents and heading rules without calling a model. The public guide traces paragraphs to numbered references, captions and image boxes, and shows how to test an edition rule on separate pages. [Parser and worked examples](book_layout/README.md) · [Machine-readable guide](book_layout/llms.txt) · [Results and token accounting](book_layout/benchmark/RESULTS.md) · [Starting research brief](book_layout/RESEARCH.md)
+Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō. For a text-bearing PDF, install `python -m pip install '.[layout]'` and pass the PDF as input. The default output is a source-linked graph. Use `--tree` for a layout forecast. Both paths apply local geometry, contents and heading rules without calling a model. The public guide traces paragraphs to numbered references, captions and image boxes, and shows how to test an edition rule on separate pages. [Parser and worked examples](book_layout/README.md) · [Machine-readable guide](book_layout/llms.txt) · [Results and token accounting](book_layout/benchmark/RESULTS.md) · [Research and bibliography](book_layout/RESEARCH.md)
 
 ## One end-to-end process
 
@@ -183,12 +193,6 @@ credentials or corpus databases. Follow the [contribution guide](docs/reviewed_c
 [MIT](LICENSE) covers original code; [third-party notices](docs/notices/third_party_data.md)
 cover separate software and data terms. External models keep their own licenses.
 
-## Public research and source boundaries
+## Public benchmarks
 
-Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](book_layout/benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](book_layout/benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](book_layout/README.md#run-a-whole-edition) · [Edition results](book_layout/benchmark/RESULTS.md)
-
-The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](book_layout/RESEARCH.md#research-source-index) · [Data and patent scope](docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
-
-## Ten-hour replay
-
-The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)
+Replay both public-domain Fujishiro editions from their saved observations. The frozen collection replay reproduced 2,075 graphs across 82,048 available scans. Of 2,738,562 open questions, 2,296,801 concern a paragraph’s heading. Private editions contribute aggregate measurements. [Downloadable public graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Question counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)

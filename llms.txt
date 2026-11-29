@@ -4,24 +4,9 @@ README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
 limits. benchmarks/README.md owns counting, reproducibility and comparisons.
 Use those owners; do not duplicate their workflow or create another parser/queue.
 
-Shintō scan 63 links its leading photograph to the signature example on scan 62. Run `python -m book_layout parse INPUT` for an edition's addressable paragraphs, pictures, shared entry context and open layout questions. [Reproduce the Shintō comparison](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links).
+For edition parsing use `python -m book_layout parse INPUT --output edition.json`. Reuse selected OCR, offsets and positioned regions. The graph retains original references, shared target sets and open questions. Review representative or disputed originals before adding a source-bound observation.
 
-Use `overnight_reader_tasks` for the inspected Fujishiro index rows, named picture-owner paths and paragraph fields. [Benchmark results](book_layout/benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
-
-For book-level structure, see [Reading a whole edition](README.md#reading-a-whole-edition).
-Input order: original and edition identity, selected OCR and rectangles, contents
-and folios, section boundaries, entry and paragraph order, then picture owners.
-Retain each original's coordinates, text offsets, writing mode and reading order.
-A shared caption can have multiple owners. Distinguish an explicit empty owner
-set from an unknown set. Score whole pictures and complete related passages on
-the same held original pages. Record contrary evidence, both reader decisions,
-regressions and whether the check was fresh or a replay.
-Account for each retained region as a passage reference, graphic, or explicit hold.
-Keep supplemental wording tied to its native region. Preserve selected OCR offsets.
-Check table bands against original rule lines and numbered legends at character offsets.
-Record the competing picture assignments before checking the original.
-
-Use the package’s [graph contract](book_layout/llms.txt) and [parser manual](book_layout/README.md) for input formats, Fujishiro commands and held-page comparisons. The [results](book_layout/benchmark/RESULTS.md) and [research brief](book_layout/RESEARCH.md) record the measurements and their sources.
+[XML pipeline and graph contract](book_layout/llms.txt) · [Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
 
 One application lives in kanji_translator/. document_parser.py routes inputs;
 image_regions.py and document_layout.py own structure; readers/ocr owns explicit
@@ -85,15 +70,6 @@ Edit existing owners. No new plans, checkpoint files, duplicate instructions or 
 Run appropriate checks, update the existing file-purpose inventory once, and scan
 checkout, index and reachable history before publication. Stop auditing after acceptance.
 
-The portable book_layout suite supports learn-columns, parse --prior and held comparison of vertical register fields. Input and evidence contracts are in [the parser manual](book_layout/README.md).
-Use python -m book_layout outline TREE to inspect the section hierarchy and picture review coverage from a saved parse. A collection index also accepts --work KEY.
+## Edition benchmarks
 
-## Public research and source boundaries
-
-Use the complete published observations and graph files for Fujishiro Kotō and Shintō to reproduce the book-layout benchmark. Other book comparisons are reported in aggregate. Sources, OCR and page content from private editions stay private. [Kotō graph](book_layout/benchmark/fujishiro-koto-graph.json.gz) · [Shintō graph](book_layout/benchmark/fujishiro-shinto-graph.json.gz) · [Schema and replay](book_layout/README.md#run-a-whole-edition) · [Edition results](book_layout/benchmark/RESULTS.md)
-
-The research source index lists all 140 patent publications, 27 revision-pinned repositories and 18 papers, including Fischer, Déjean, CompHRDoc, PDFFigures2 and PaddleOCR. Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. [Patent, project and paper citations](book_layout/RESEARCH.md#research-source-index) · [Data and patent scope](docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)
-
-## Ten-hour replay
-
-The ten hourly cohorts covered 2,071 of 2,071 other editions. A separate frozen readback covered 2,075 editions and 82,048 selected scans out of 82,136 catalogued. Independent source questions on the four benchmark editions and 500 annotated scholarly documents supply the semantic tests. [Source coverage, relationship counts and usage](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)
+Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)
