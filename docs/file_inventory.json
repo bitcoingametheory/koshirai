@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "cf2bb4716a7ef67fb8cecbe7cd5f5214fc4b6bbdce9ce68c96f6e439308480e5"
+      "sha256": "4aa7eccd85368850be7a79edd44cb2ec7327bea9cd00b87205b8b0c26e4cef61"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -412,7 +412,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "0e0737854ee769fea2fa3ce23bc9a2ce20005dbc03da69f6066168415bf39ef6"
+      "sha256": "de7db178e7fa16de46d91d3c239f48c0f5c2afc52bad91d39f90937ab6c7c83e"
     },
     {
       "path": "book_layout/document.py",
