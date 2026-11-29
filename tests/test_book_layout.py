@@ -240,7 +240,7 @@ def test_paragraph_replay_keeps_documents_without_scored_paragraphs(tmp_path, mo
     assert result['counts']['grouping_gains'] == result['counts']['grouping_losses'] == 0
 
 
-def test_shinto_source_links_and_open_leading_picture(tmp_path):
+def test_shinto_source_links_and_cross_page_leading_picture(tmp_path):
     path = tmp_path / 'relationships.json'
     with patch.object(socket.socket, 'connect', side_effect=AssertionError('network access')):
         main(['parse', str(BENCHMARK / 'fujishiro-shinto.json.gz'), '--links',
@@ -253,10 +253,15 @@ def test_shinto_source_links_and_open_leading_picture(tmp_path):
     for subject, link in assignments.items():
         if link['status'] == 'A':
             (scan, heading), = link['alternatives'][0]['targets']
+            if scan==62:
+                assert subject.endswith(':shape-2') and heading=='heading/ndl:1116191:62:mechanical-heading:61ecdb3b3b2a'
+                continue
             assert scan == 63
             actual[subject.rsplit('-', 1)[1]] = page['nodes'][heading]['text']
     assert actual == {'0': '◇賴貞源', '1': '◇賴貞源', '4': '◇大道陸奥守', '5': '◇大道陸奥守', '6': '◇大道陸奥守'}
-    assert assignments['picture/1116191:63:shape-2']['status'] == 'open'
+    assert assignments['picture/1116191:63:shape-2']['status'] == 'A'
+    assert page['nodes']['reading/outer-right-signature']['text'] == '平安駒井法橋慶任'
+    assert page['nodes']['reading/right-running-head']['text'] == '慶任・賴貞'
     assert len(page['original']) == 64
 
 

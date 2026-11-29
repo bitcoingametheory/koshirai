@@ -21,7 +21,7 @@ What you're describing combines:
 The objective is not merely PDF → Markdown. It is **PDF → inferred publishing grammar → verified document reconstruction.**
 ## Tested edition relationships
 
-A direct test of the publishing-grammar hypothesis used the existing rectangles and text from 877 scans. With 817 Shintō image-to-heading assignments withheld, passage order within one leaf recovered 570. Continuing the printed entry from the right leaf onto the left recovered the other 247. The test measures agreement with source records. Twelve separate original-page checks supplied visual evidence on index structure, headings, images, mixed spreads and glossary indentation. [Counts and remaining gaps](benchmark/RESULTS.md#working-picture-and-passage-links) · [Run the two published editions](README.md#read-source-linked-paragraphs-and-pictures)
+A direct test of the publishing-grammar hypothesis used the existing rectangles and text from 877 scans. With 817 Shintō image-to-heading assignments withheld, passage order within one leaf recovered 570. Continuing the printed entry from the right leaf onto the left recovered the other 247. The test measures agreement with source records. Twelve initial original-page checks and a thirteenth cross-page reading supplied visual evidence on index structure, headings, images, mixed spreads and glossary indentation. [Counts and remaining gaps](benchmark/RESULTS.md#working-picture-and-passage-links) · [Run the two published editions](README.md#read-source-linked-paragraphs-and-pictures)
 
 
 ## **1. Why typesetting should be predictable**

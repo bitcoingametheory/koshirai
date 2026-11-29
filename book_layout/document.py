@@ -1312,7 +1312,8 @@ def semantic_graph(tree, registers=None):
                 propose(scan,pic,'interior_ocr',printed[pic],'positioned OCR fragments within a matched depiction')
             owners=claims.get((scan,pic,'picture_entry'),{})
             if owners:question(scan,pic,'entry_context')
-            for option in owners:
+            imported=claims.get((scan,pic,'entry_context'),{})
+            for option in (() if imported else owners):
                 paragraphs=set().union(*(entry_text[o] for o in option))
                 if paragraphs:propose(scan,pic,'entry_context',sorted(paragraphs),'picture and paragraphs share this entry or heading')
             if not owners and p['writing_mode']=='vertical-rl':question(scan,pic,'entry_context')

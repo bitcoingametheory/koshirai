@@ -522,6 +522,12 @@ def selected_edition_pages(db,manifest,work,pages=None,*,include_reviews=False):
     reader=_ndl_composition_pages if work.startswith('book:NDL:') else _english_reference_pages
     bindings={p:(frames[p][0],*selected[p][:2]) for p in wanted}
     reviews=_registered_reviews(db,manifest,work,bindings) if include_reviews else {}
+    observed=defaultdict(list)
+    for (item,) in db.execute("SELECT evidence FROM registry.events WHERE kind='figure_layout_semantic_observation' AND evidence->>'manifest'=%s AND evidence->>'work'=%s ORDER BY id",(manifest,work)):
+        at=item['page']
+        if at in wanted and item['original']==selected[at][0] and all(selected.get(s,(None,))[0]==sha for s,sha in item['witnesses']):
+            observed[at].append(item)
+
     seen=set()
     for page,source,values in reader(db,work,wanted,hierarchy['meta']['layout_pilot']):
         original,text_sha,body=selected[page]
@@ -532,6 +538,7 @@ def selected_edition_pages(db,manifest,work,pages=None,*,include_reviews=False):
         seen.add(page)
         for passage in values.get('source_passages',[]):
             passage['selected_offsets']=_unique_page_offsets(body or '',passage['literal'])
+        if page in observed:values['observed_semantics']=observed[page]
         if 'numbered_caption_candidates' in values:
             by_id={r['region_id']:r for r in values['regions']}
             positions={key:_unique_page_offsets(body or '',r.get('text') or r.get('ocr_witness_text'))
@@ -958,4 +965,11 @@ def semantic_register(page):
             section=put('leaf_section',leaf['leaf']+'/'+title,title,regions=leaf.get('region_ids'),side=leaf['leaf'])
             link(key,'leaf_section',[section],'source-bound printed table or heading')
     for (key,rel,basis),values in groups.items():link(key,rel,values,basis)
+    for observation in page.get('observed_semantics',[]):
+        if observation['original']!=page['original']:raise ValueError('Visual observation belongs to another original')
+        for key,reading in observation['nodes'].items():
+            if key in nodes and nodes[key]!=reading:raise ValueError('Conflicting visual reading identifier')
+            nodes[key]=reading
+        facts.extend(observation['facts'])
+
     return dict(original=page['original'],register=page['register'],nodes=nodes,facts=facts)

@@ -4,7 +4,7 @@ README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
 limits. benchmarks/README.md owns counting, reproducibility and comparisons.
 Use those owners; do not duplicate their workflow or create another parser/queue.
 
-Run `python -m book_layout parse INPUT --links` for an edition's addressable paragraphs, pictures, shared entry context and scoped A/B/open assignments. [Reproduce the Shintō comparison](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links).
+Shintō scan 63 links its leading photograph to the signature example on scan 62. Run `python -m book_layout parse INPUT --links` for an edition's addressable paragraphs, pictures, shared entry context and scoped A/B/open assignments. [Reproduce the Shintō comparison](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links).
 
 For book-level structure, see [Reading a whole edition](README.md#reading-a-whole-edition).
 Input order: original and edition identity, selected OCR and rectangles, contents
