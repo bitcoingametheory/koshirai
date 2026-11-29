@@ -117,3 +117,7 @@ All 16 benchmark reader questions have source-grounded answers on the measured e
 ## Reading the lines of a numbered legend
 
 Follow `described_by` from the picture to its complete source passage set. `next_legend_line` gives the order within a numbered legend, including a supported break from one printed column to the next. [Seven checked legends](book_layout/benchmark/RESULTS.md#numbered-captions-across-a-column-break)
+
+## Lexical alternatives in the graph
+
+Read `pages[].nodes[line_id].lexical_slots` for literal spans, candidate meanings and cited source quotes. A pair remains open only with two distinct cited meanings. [Input and output fields](book_layout/README.md#citing-two-meanings-for-a-gap)

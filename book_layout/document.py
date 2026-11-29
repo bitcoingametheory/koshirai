@@ -1967,6 +1967,42 @@ def _continued_entries(pages, claims, propose):
             last=(scan,min(heads,key=lambda k:heads[k]['bbox'][0]))
 
 
+def _lexical_slots(region, witnesses):
+    """Retain literal OCR gaps and candidate senses with exact citations into supplied source observations."""
+    text=region['text']
+    declared=region.get('lexical_slots',[])
+    slots={(m.start(),m.end()):[] for m in re.finditer(r'[□〓�]+',text)}
+    for row in declared:
+        start,end=row['span']
+        if not (type(start) is int and type(end) is int and 0<=start<end<=len(text) and text[start:end]==row['literal']):
+            raise ValueError('Lexical gap does not match the selected line')
+        slots.setdefault((start,end),[]).extend(row.get('candidates',[]))
+    result=[];previous=0
+    for (start,end),candidates in sorted(slots.items()):
+        if start<previous:raise ValueError('Overlapping lexical gap spans in one line')
+        previous=end;meanings={};incomplete=False
+        for candidate in candidates:
+            meaning=' '.join(candidate.get('meaning','').split())
+            if not meaning:incomplete=True;continue
+            option=meanings.setdefault(meaning.casefold(),dict(meaning=meaning,citations=[]))
+            for cite in candidate.get('citations',[]):
+                page=witnesses.get((cite.get('source'),cite.get('scan')))
+                if not page:continue
+                line=next((r for r in page['regions'] if r['id']==cite.get('region')),None)
+                span=cite.get('span');quote=cite.get('quote')
+                if (line and isinstance(quote,str) and quote and isinstance(span,(list,tuple)) and len(span)==2
+                        and all(type(i) is int for i in span) and 0<=span[0]<span[1]<=len(line.get('text',''))
+                        and line['text'][span[0]:span[1]]==quote and cite not in option['citations']):
+                    option['citations'].append(cite)
+        alternatives=list(meanings.values())
+        slot=dict(span=[start,end],literal=text[start:end],status='unresolved')
+        if alternatives:slot['alternatives']=alternatives
+        if len(alternatives)==2 and not incomplete and all(o['citations'] for o in alternatives):
+            slot['status']='two_supported_meanings'
+        result.append(slot)
+    return result
+
+
 def semantic_graph(tree, registers=None):
     """Resolve working relationships against addressable originals, with explicit alternatives."""
     registers=iter(registers) if registers is not None else None
@@ -2018,6 +2054,14 @@ def semantic_graph(tree, registers=None):
             for ref in parents:
                 parent=parent_ref(ref)
                 if parent:propose(s['start'][0],'section/'+s['start'][1],'heading_parent',[parent],origin+' parent range')
+    witness_pages={}
+    for page in tree['pages']:
+        for witness in (page,*page.get('lexical_witnesses',[])):
+            for source in {witness.get('original_sha256'),witness['source']}-{None}:
+                address=source,witness['scan']
+                prior=witness_pages.setdefault(address,witness)
+                if prior is not witness and prior['regions']!=witness['regions']:
+                    raise ValueError('Different lexical witness readings at the same source and scan')
     pending_definition=[]
     glossary_ranges=[]
     for section in (*tree['registered_sections'],*tree['sections']):
@@ -2044,6 +2088,7 @@ def semantic_graph(tree, registers=None):
             if not r.get('text'):continue
             key='line/'+rid
             nodes[key]=basic('line',r.get('role') or r['kind'],r['text'],r.get('bbox'),[])
+            if slots:=_lexical_slots(r,witness_pages):nodes[key]['lexical_slots']=slots
             if r.get('offsets'):nodes[key]['offsets']=r['offsets']
             if r.get('observed_on'):
                 nodes[key]['observed_on']=r['observed_on']

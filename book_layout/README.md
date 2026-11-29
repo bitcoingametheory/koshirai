@@ -240,3 +240,9 @@ For a contents row, follow `listed_folio` to the page number and `folio_evidence
 ## Reading the lines of a numbered legend
 
 Follow `described_by` from the picture to its complete source passage set. `next_legend_line` gives the order within a numbered legend, including a supported break from one printed column to the next. [Seven checked legends](benchmark/RESULTS.md#numbered-captions-across-a-column-break)
+
+## Citing two meanings for a gap
+
+Input text regions can carry `lexical_slots`. Each item has a half-open `span`, the exact `literal` at that span and `candidates`. Each candidate supplies a `meaning` and `citations`. A citation names `source`, `scan`, `region`, `span` and `quote`. Citations can point into the same edition or to selected reference pages supplied in `lexical_witnesses` on an input page. Supply the reference page’s `source`, `scan` and `regions`. Retain its immutable original for inspection. The parser verifies the quote against the supplied source text. The reviewer checks that each quoted passage supports a reading of this particular gap.
+
+The line node returns the original text and a list of gap spans. `two_supported_meanings` keeps both cited options open. `unresolved` covers missing evidence, a single meaning or more than two meanings. A marker without candidates stays unresolved. The input layer differentiates a printed mark from an OCR substitution when source evidence is available. [Checked cases](benchmark/RESULTS.md#missing-words-and-supported-meanings)

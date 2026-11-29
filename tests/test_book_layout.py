@@ -391,3 +391,21 @@ def test_legend_continues_across_column_break():
     assert groups()['left'] == ['start', 'end', 'tail']
     nodes['end']['text'] = 'is complete.'
     assert groups()['left'] == ['start', 'end']
+
+
+def test_source_bound_lexical_slots():
+    from book_layout.document import parse_edition
+    src='a'*64;ref='b'*64
+    line=lambda k,t:dict(id=k,kind='line',text=t,bbox=[12,25,320,60])
+    words=['橋 bridge','箸 chopsticks','端 edge'];page_ref=dict(source=ref,scan=8,regions=[line(str(i),t) for i,t in enumerate(words)])
+    def opt(i):
+     return dict(meaning=words[i].split()[1],citations=[dict(source=ref,scan=8,region=str(i),span=[0,len(words[i])],quote=words[i])])
+    def read(options,expected):
+     r=line('label','はし：□');r['lexical_slots']=[dict(span=[3,4],literal='□',candidates=options)]
+     _,g=parse_edition([dict(source=src,scan=1,dimensions=[500,800],regions=[r],lexical_witnesses=[page_ref])])
+     line_node=g['pages'][0]['nodes']['line/label'];slot,=line_node['lexical_slots'];assert slot['status']==expected and line_node['text']=='はし：□' and slot['literal']=='□'
+     return slot
+    pair=read([opt(0),opt(1)],'two_supported_meanings')
+    bad=opt(1);bad['citations'][0]['quote']='unattested gloss'
+    for choices in ([],[opt(0)],[opt(0),opt(0)],[opt(0),bad],[opt(0),opt(1),opt(2)]):read(choices,'unresolved')
+    assert [item['meaning'] for item in pair['alternatives']] == ['bridge','chopsticks']

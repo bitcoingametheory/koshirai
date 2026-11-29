@@ -645,3 +645,7 @@ A numbered legend can continue through several lines with the other column of th
 ## Reading a legend across columns
 
 Three further English pages contained seven numbered legends. Six were complete on the first pass. In the seventh, a hyphenated word crossed from the bottom of the left column to the top of the right. The graph kept its first two lines and missed the final three. Requiring a trailing hyphen, a lowercase continuation, aligned caption lines and the next printed figure number recovered the full legend. All seven now have the right lines in the original order. Across 376 scans, this was the only change to the existing figure-to-description target sets. [Machine-readable counts](benchmark/results.json)
+
+## Two interpretations of a missing word
+
+A search for the same date pattern in other works found two different months. The source contexts named different subjects. The parser preserved the gap in the selected edition. Restricting an ambiguity to two meanings requires evidence for each interpretation at that particular position. The graph keeps a source quote and its address with each proposed meaning. [Source results and controlled tests](benchmark/RESULTS.md#missing-words-and-supported-meanings)

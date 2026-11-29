@@ -294,3 +294,7 @@ On 100 externally annotated papers, a repeated first-line indent, line pitch and
 ## Numbered captions across a column break
 
 Three further English pages contained seven numbered legends. Six were complete on the first pass. In the seventh, a hyphenated word crossed from the bottom of the left column to the top of the right. The graph kept its first two lines and missed the final three. Requiring a trailing hyphen, a lowercase continuation, aligned caption lines and the next printed figure number recovered the full legend. All seven now have the right lines in the original order. Across 376 scans, this was the only change to the existing figure-to-description target sets. [Machine-readable counts](results.json)
+
+## Missing words and supported meanings
+
+All 712 observed OCR marker runs retained their original characters and offsets. Kotō had 314, Shintō 383, the Japanese reference 15, and the English reference had none. A square can also represent a printed symbol or a recognition failure. A separate historical date had exactly two candidate months in an earlier search. The witnesses referred to different named subjects, so this date stayed unresolved. In a controlled Japanese vocabulary example two externally cited meanings occupied the same slot, while absent, duplicate, unverified and three-way alternatives remained unresolved. [Machine register](results.json)
