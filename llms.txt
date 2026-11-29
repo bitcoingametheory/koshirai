@@ -4,7 +4,7 @@ README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
 limits. benchmarks/README.md owns counting, reproducibility and comparisons.
 Use those owners; do not duplicate their workflow or create another parser/queue.
 
-Shintō scan 63 links its leading photograph to the signature example on scan 62. Run `python -m book_layout parse INPUT --links` for an edition's addressable paragraphs, pictures, shared entry context and scoped A/B/open assignments. [Reproduce the Shintō comparison](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links).
+Shintō scan 63 links its leading photograph to the signature example on scan 62. Run `python -m book_layout parse INPUT` for an edition's addressable paragraphs, pictures, shared entry context and scoped A/B/open assignments. [Reproduce the Shintō comparison](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links).
 
 For book-level structure, see [Reading a whole edition](README.md#reading-a-whole-edition).
 Input order: original and edition identity, selected OCR and rectangles, contents
@@ -25,7 +25,7 @@ Run from this checkout or an installed package. PDF input requires the layout ex
 ```sh
 python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 238 --output koto.json
 python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --page 63 --output shinto.json
-python -m book_layout parse INPUT --feedback feedback.json --output revised.json
+python -m book_layout parse INPUT --tree --feedback feedback.json --output revised.json
 python -m book_layout verify tree.json revised.json held.json
 ```
 
@@ -33,9 +33,9 @@ Evidence: [method results and token accounting](book_layout/benchmark/RESULTS.md
 Original goal and references: [research brief](book_layout/RESEARCH.md).
 
 Input schema: pages[].{scan,source,dimensions,unit,regions}; each region has id,kind,bbox,text when present.
-Output schema: book-layout-v1; edition and forecast hashes, sections, entries, captions, pages with original regions and links.
+Default output schema: book-layout-semantic-links-v1. Follow scan/node references with their stated scope. Use --tree for the intermediate book-layout-v1 forecast.
 Coordinates: left,top,right,bottom. Locations: [physical scan, local region ID].
-Corpus readback: registered_sections supplies earlier section evidence; verified_picture_passages supplies source-bound complete readings and alternatives.
+Intermediate tree readback: registered_sections supplies earlier section evidence; verified_picture_passages supplies source-bound complete readings and alternatives.
 Evidence: bind corrections to the frozen forecast. Exclude calibration scans from held scores.
 
 One application lives in kanji_translator/. document_parser.py routes inputs;

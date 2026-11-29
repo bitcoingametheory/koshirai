@@ -957,8 +957,30 @@ def compare_books(before,after,evidence):
     return dict(edition=edition,counts=dict(counts),questions=rows)
 
 
+def parse_edition(pages, *, registers=None, calibration=None, prior=None, tree_export=False):
+    """Fit the edition once. Both exports use the same source observations and forecast."""
+    observations=[]
+    embedded=[]
+    for original in pages:
+        page=dict(original)
+        embedded.append(page.pop('source_structure',{}))
+        observations.append(page)
+    if registers is not None and any(embedded):
+        raise ValueError('Edition has both embedded and separately selected source registers')
+    tree=infer_book(observations,calibration,prior=prior)
+    output=tree if tree_export else semantic_graph(tree,registers if registers is not None else embedded)
+    return tree,output
+
+
 def source_outline(tree):
     """Summarize one frozen tree, retaining heading origins and the extent of picture review."""
+    if tree.get('schema')=='book-layout-semantic-links-v1':
+        pages=tree['pages']
+        sections=[dict(scan=p['scan'],id=key,**node) for p in pages for key,node in p['nodes'].items() if node['kind']=='section']
+        kinds=Counter(node['kind'] for p in pages for node in p['nodes'].values())
+        return dict(edition=tree['edition'],forecast=tree['forecast'],pages=len(pages),sections=sections,
+                    writing_modes=dict(Counter(p['mode'] for p in pages)),paragraphs=kinds['paragraph'],
+                    entries=kinds['entry'],pictures=kinds['picture'],detections=kinds['detection'],coverage=tree['coverage'])
     if tree.get('schema') != 'book-layout-v1':
         raise ValueError('Expected a frozen book-layout-v1 document')
     pages=tree['pages']

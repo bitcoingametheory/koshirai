@@ -284,48 +284,7 @@ def edition_state(db,work,manifest=None,cursor=None):
     return state
 
 
-def freeze_retained_owners(db, manifest, epoch, f, layout):
-    """Freeze a question on selected, already positioned text before opening the independent answers."""
-    from .control import bind_branch_rules
-    from .forecast import retained_owner_forecast
-    from .learning import source_rule_revision
-    from .grammar import FUJISHIRO
-    from .review import figure_whole_build
-    from ndl.compare_document_ocr import _figure_audit_receipt as get, _figure_review_store as save
-    work,frame,t=f['work'],f['frame'],f['target']
-    if work not in FUJISHIRO or not f.get('publisher_context') or not f['panels']:
-        raise ValueError('This trial needs an illustrated Fujishiro entry with its saved text roles')
-    census=db.execute("""SELECT evidence->>'receipt' FROM registry.events WHERE kind='figure_layout_pattern_census'
-        AND evidence->>'manifest'=%s AND evidence->>'work'=%s ORDER BY id DESC LIMIT 1""",(manifest,work)).fetchone()[0]
-    book=get(db,census)
-    pool={fr:(0,0,None,dict(discovery_pattern=[census,*path]),False) for fr,_,path in book['pages']}
-    if (frame not in pool or not any(s['title']=='Illustrated smith entries' and s['page']<=f['page']<=s['end_page']
-                                     for s in book['meta']['section_sources'])):
-        raise ValueError('This scan is outside the selected illustrated entries')
-    rules=dict(db.execute("""SELECT DISTINCT ON (evidence->>'rule') evidence->>'rule',evidence->>'receipt'
-        FROM registry.events WHERE kind='figure_layout_source_rule' AND evidence->>'manifest'=%s AND evidence->>'work'=%s
-        ORDER BY evidence->>'rule',id DESC""",(manifest,work)))
-    history=[e for e, in db.execute("""SELECT evidence FROM registry.events WHERE kind='figure_layout_cursor'
-        AND evidence->>'manifest'=%s AND evidence->>'work'=%s AND (evidence?'rule' OR evidence?'branch_fit') ORDER BY id""",(manifest,work))]
-    state=next(e for e in reversed(history) if e.get('rule') and e.get('revision'))
-    revision=source_rule_revision(state,history,rules,census=census) or state
-    overlay=rules.get('verified edition branch repairs')
-    bind_branch_rules(pool,history,get(db,overlay)['pages'] if overlay else [],db=db)
-    row=db.execute("""SELECT encode(source,'hex'), original_page, encode(text_sha,'hex'), dictionary_shadow.page_text_v1(id)
-        FROM dictionary_shadow.page_locator_v1 WHERE id=%s""",(t['address'],)).fetchone()
-    if (not row or row[:3]!=(t['source'],t['physical_page'],f['text_sha256'])
-            or not any(r[0]==t['physical_page'] and r[2]==frame and t['address'] in r[1] for r in layout['pages'])):
-        raise ValueError('Selected text or rectangle register changed')
-    base=pool[frame][3].get('branch_link_rule',revision['rule'])
-    proposal=retained_owner_forecast(f,row[3],rules,base)
-    meta=dict(forecast=epoch,work=work,frame=frame,page=f['page'],original=t['source'],layout=t['layout'],text_sha256=row[2],
-              section='Illustrated smith entries',census=census,edition_rules=rules,revision=revision['revision'],
-              build=figure_whole_build(),primary=base,zero_streak_credit=True)
-    pin=save(db,manifest,digest([meta,proposal]),'work retained semantic forecast v1',meta,[proposal])
-    return dict(receipt=pin,**meta,**proposal)
-
-
-def inspect_page(db, work, page, *, recheck=False, reforecast=False, semantics=False, compare=False, forecast=None, comparison=None):
+def inspect_page(db, work, page, *, semantics=False, forecast=None, comparison=None):
     """Reopen the latest scored forecast and its independent readings on one physical page."""
     from ndl.compare_document_ocr import _figure_audit_receipt as receipt
     item = db.execute("""SELECT evidence FROM registry.events WHERE kind='figure_layout_cursor'
@@ -341,95 +300,16 @@ def inspect_page(db, work, page, *, recheck=False, reforecast=False, semantics=F
     source = receipt(db,layout['meta']['source_screen'])
     if source['source'] != target['source'] or focus['frame'] != event['frame']:
         raise ValueError('Source or frame differs from the scored forecast')
-    if (semantics or recheck or reforecast or compare) and db.execute("""SELECT 1 FROM dictionary_shadow.figure_scan_index_v1 i JOIN ocr_shadow.reader_audit_v1 r USING(run_sha),
+    if semantics and db.execute("""SELECT 1 FROM dictionary_shadow.figure_scan_index_v1 i JOIN ocr_shadow.reader_audit_v1 r USING(run_sha),
                 LATERAL jsonb_array_elements(r.result->'pages') p WHERE i.pilot=%s
                 AND i.stage='work whole page verdict supersession v1' AND p->>0=%s LIMIT 1""",
                 (event['manifest'],event['proof'])).fetchone():
         return dict(status='superseded verdict',forecast=event['forecast'],verdict=event['proof'])
-    if reforecast:
-        from book_layout.forecast import figure_layout_forecast
-        from book_layout.local_review import local_whole_layout_vote
-        from book_layout.review import figure_whole_build
-        from ndl.compare_document_ocr import _figure_review_store
-        if not target.get('whole_page'):
-            raise ValueError('A whole-page comparison requires a frozen whole-page forecast')
-        build=figure_whole_build()
-        replay_target=dict(target,whole_build=build,selection='directed same-frame replay')
-        if not replay_target.get('publisher_grammar'):
-            state=edition_state(db,work,event['manifest'])
-            if state['grammar']:replay_target['publisher_grammar']=state['grammar']
-        checked=db.execute("""SELECT evidence->>'receipt' FROM registry.events WHERE kind='figure_layout_source_rule'
-            AND evidence->>'manifest'=%s AND evidence->>'work'=%s AND evidence->>'rule'='independently checked print edges'
-            ORDER BY id DESC LIMIT 1""",(event['manifest'],work)).fetchone()
-        if checked:
-            rows=receipt(db,checked[0])['pages']
-            indices=[i for i,r in enumerate(rows) if r['frame']==focus['frame'] and r['judge_after'] and not r['judge_before']]
-            if indices:replay_target['checked_print_edges']=[checked[0],indices]
-        revision=digest([focus['revision'],build,replay_target.get('publisher_grammar')])
-        new=figure_layout_forecast(db,dict(work=work,work_id=focus['work_id']),replay_target,layout['stage'],
-                                  focus['rule'],revision,True,all_panels=True,geometry=focus.get('geometry',()),
-                                  folio=focus.get('folio_model'))
-        new['previous_forecast']=event['forecast']
-        key=_figure_review_store(db,event['manifest'],digest(new),'frozen figure passage forecast v1',new,[])
-        reg=new.get('region_register',{})
-        vote=local_whole_layout_vote(db,new,diagnostic=True)
-        paired=dict(previous=event['forecast'],forecast=key,original=target['source'],fresh_streak_credit=0)
-        evidence=_figure_review_store(db,event['manifest'],digest([paired,vote]),'directed whole-page forecast comparison v1',paired,[vote])
-        return dict(work=work,page=page,original=target['source'],previous=event['forecast'],forecast=key,
-                    comparison=evidence,local_proofs=vote['proofs'],local_unresolved=vote['unresolved'],
-                    fresh_streak_credit=0,unchanged_pictures=new['panels']==focus['panels'],
-                    primary=[len(v['spans']) for v in (focus,new)],
-                    supplementary=[len(v.get('source_passages',[])) for v in (focus,new)],
-                    register=reg.get('reading'),registered=reg.get('provided'),unresolved=reg.get('holds',[]),
-                    proposed_subjects=new.get('native_subject_candidates',{}),table_detections=new.get('table_detections',{}),
-                    leaf_sections=new.get('leaf_sections',[]))
-    if compare:
-        return freeze_retained_owners(db,event['manifest'],event['forecast'],focus,layout)
     proof=receipt(db,event['proof'])
     vote=proof['pages'][0] if proof['pages'] else proof['meta']
     if semantics:
         from book_layout.agreement import reviewed_passages
         return reviewed_passages(db,proof['pilot'],event['forecast'],focus,vote,comparison)
-    if recheck:
-        from book_layout.agreement import check_disposition
-        from book_layout.local_review import local_page_agrees, local_whole_layout_vote, local_layout_vote
-        from ndl.compare_document_ocr import _figure_review_store
-        if check_disposition(event['result'],vote.get('failures',[]))!='needs evidence':
-            raise ValueError('The saved observation already has a verdict')
-        key=event['forecast']
-        recovered=db.execute('''SELECT i.run_sha,r.result->'meta' FROM dictionary_shadow.figure_scan_index_v1 i
-            JOIN ocr_shadow.reader_audit_v1 r USING(run_sha) WHERE i.pilot=%s AND i.stage='work frozen observation recovery v1'
-            AND r.result#>>'{meta,forecast}'=%s AND r.result#>>'{meta,frame}'=%s AND r.result#>>'{meta,prior}'=%s
-            AND r.result#>>'{meta,disposition}' IN ('confirmed','contradicted') ORDER BY i.run_sha''',
-            (proof['pilot'],key,focus['frame'],event['proof'])).fetchall()
-        if recovered and len({r[1]['disposition'] for r in recovered})==1:
-            return dict(recovered[0][1],receipt=recovered[0][0],corroborating_receipts=[r[0] for r in recovered[1:]])
-        if (proof['stage']=='local figure layout sample v1'
-                and 'hosted packet held' not in vote.get('unresolved',[])):
-            if target.get('whole_page'):
-                check=local_whole_layout_vote(db,dict(focus,epoch=key))
-                result='independent whole-page check unavailable'
-                if check['complete'] and check['proofs']:
-                    result='exact' if local_page_agrees(focus,check) else 'independent page register differs'
-            else:
-                from .forecast import figure_layout_score
-                check=local_layout_vote(db,dict(focus,epoch=key))
-                result,_=figure_layout_score(focus,[check],'sound' if check['complete'] else 'open')
-        else:
-            recovered=db.execute("""SELECT i.run_sha,r.result#>'{pages,0}' FROM dictionary_shadow.figure_scan_index_v1 i
-                JOIN ocr_shadow.reader_audit_v1 r USING(run_sha) WHERE i.pilot=%s AND i.source=%s
-                AND i.stage='work whole page layout verdict v1' AND r.result#>>'{meta,frame}'=%s
-                AND r.result#>>'{meta,whole_build}'=%s AND r.result#>>'{meta,work}'=%s
-                AND r.result#>>'{meta,focus_epoch}'=%s""",(proof['pilot'],key,focus['frame'],target.get('whole_build'),work,key)).fetchone()
-            observed=recovered[1] if recovered else vote
-            check=dict(proof=recovered[0] if recovered else event['proof'],
-                       missing=observed.get('failures') or observed.get('unresolved',[]))
-            result=recovered[1]['result'] if recovered else event['result']
-        replay=dict(work=work,page=page,frame=focus['frame'],forecast=key,prior=event['proof'],
-                    result=result,disposition=check_disposition(result,check.get('missing',[])),
-                    observation=check,zero_streak_credit=True)
-        return dict(replay,receipt=_figure_review_store(db,proof['pilot'],digest(replay),
-                    'work frozen observation recovery v1',replay,[]))
     candidates=[dict(receipt=key,stage=stage,observation=observation) for key,stage,observation in db.execute("""
         SELECT i.run_sha,i.stage,v FROM dictionary_shadow.figure_scan_index_v1 i
         JOIN ocr_shadow.reader_audit_v1 r USING(run_sha), LATERAL jsonb_array_elements(r.result->'pages') v
@@ -447,133 +327,6 @@ def inspect_page(db, work, page, *, recheck=False, reforecast=False, semantics=F
         primary_passages=focus['spans'],supplementary_passages=focus.get('source_passages',[]),
         failures=vote.get('failures',vote.get('unresolved',[])),
         semantic_contrast=focus.get('semantic_contrast'),missing_observation=event.get('missing_observation'))
-
-
-def _layout_slot(rule, page, pages):
-    if rule=='page side':
-        return str(page%2)
-    if rule=='section and side':
-        return f'{min(3,4*(page-1)//pages)}:{page%2}'
-    return '*'
-
-
-def figure_layout_prediction(work_row, page):
-    slot=_layout_slot(work_row['rule'],page,work_row['pages'])
-    anchor=work_row['anchors'].get(slot,work_row['anchors'].get('*'))
-    return dict(rule=work_row['rule'],revision=work_row['revision'],
-                reference=anchor[1] if anchor else None,prediction=anchor[0] if anchor else None)
-
-
-def _layout_signature(detections):
-    figures={tuple(d[2:6]) for d in detections if d[0]==6}
-    captions={tuple(d[2:6]) for d in detections if d[0]==2}
-    if not figures:
-        return (0,len(captions),-1,-1)
-    x,y,r,b=max(sorted(figures),key=lambda box:(box[2]-box[0])*(box[3]-box[1]))
-    return (len(figures),len(captions),min(2,3*(x+r)//20000),min(2,3*(y+b)//20000))
-
-
-def _layout_fit(wid, pages, examples, related, version):
-    """Select revisions on development errors and a fresh gate for each challenger."""
-    def prototype(records):
-        if not records:
-            return None
-        votes=Counter(r[2] for r in records)
-        label=min(votes,key=lambda s:(-votes[s],s))
-        return [list(label),min(r[3] for r in records if r[2]==label)]
-
-    train=[r for r in examples if r[1]<45]
-    develop=[r for r in examples if 45<=r[1]<60]
-    base=prototype(train)
-    chosen=dict(rule='work majority',pages=pages,anchors={'*':base},revision=digest([version,wid,'work majority',base]))
-    def correct(model, records):
-        return sum(figure_layout_prediction(model,r[0])['prediction']==list(r[2]) for r in records)
-    attempts=[]
-    for ix,rule in enumerate(('page side','section and side','related volume')):
-        slots=defaultdict(list)
-        for r in train:
-            slots[_layout_slot(rule,r[0],pages)].append(r)
-        anchors=({'*':related} if rule=='related volume' else
-                 {'*':base,**{s:prototype(group) for s,group in sorted(slots.items())}})
-        if not any(anchors.values()) or anchors==chosen['anchors'] or correct(chosen,develop)==len(develop):
-            continue
-        candidate=dict(rule=rule,pages=pages,anchors=anchors,revision=digest([version,wid,rule,anchors]))
-        gate=[r for r in examples if 60+8*ix<=r[1]<68+8*ix]
-        old,new=correct(chosen,develop),correct(candidate,develop)
-        before,after=correct(chosen,gate),correct(candidate,gate)
-        accepted=new>old and after>before
-        attempts.append([rule,len(develop),old,new,len(gate),before,after,accepted])
-        if accepted:
-            chosen=candidate
-    holdout=[r for r in examples if r[1]>=84]
-    return dict(chosen,attempts=attempts,training=len(train),verification=[correct(chosen,holdout),len(holdout)])
-
-
-def figure_layout_trial(db, manifest):
-    """Replay the mechanical layout forecast. Keep the frozen crop draw outside all training and gates."""
-    from db.library_store import connect
-    from ndl.compare_document_ocr import _figure_audit_receipt, _figure_review_store
-    stage='per-work layout hypothesis v1'
-    draw=db.execute("""SELECT run_sha FROM dictionary_shadow.figure_scan_index_v1
-        WHERE pilot=%s AND stage='all candidate figures blind spot check v1'""",(manifest,)).fetchone()
-    if not draw:
-        raise ValueError('Missing independent figure draw')
-    roster=_figure_audit_receipt(db,manifest)
-    volumes={f'book:NDL:{pid}':group for pid,group in db.execute("""SELECT pid,work_id::text
-        FROM catalogue.ndl_volumes WHERE work_id IS NOT NULL AND work_id::text<>''""")}
-    version=digest([stage,manifest,draw[0],sorted(volumes.items()),'scene signature v1'])
-    saved=db.execute("""SELECT run_sha FROM dictionary_shadow.figure_scan_index_v1
-        WHERE pilot=%s AND source=%s AND stage=%s""",(manifest,version,stage)).fetchone()
-    if saved:
-        return saved[0],dict(_figure_audit_receipt(db,saved[0])['pages'])
-    frozen={r[5] for r in _figure_audit_receipt(db,draw[0])['pages']}
-    pilot=_figure_audit_receipt(db,roster['meta']['parent_layout'])['pilot']
-    by_work=defaultdict(dict)
-    layouts=[]
-    with db.cursor() as cur:
-        for receipt,rows in cur.stream("""SELECT i.run_sha,r.result->'pages'
-            FROM dictionary_shadow.figure_scan_index_v1 i JOIN ocr_shadow.reader_audit_v1 r USING(run_sha)
-            WHERE i.pilot=%s AND i.stage ~ '^NDL layout pages [0-9]+ [0-9]+$' ORDER BY i.source,i.stage""",(pilot,)):
-            layouts.append(receipt)
-            for physical,addresses,frame,size,det,_ in rows:
-                if frame in frozen:
-                    continue
-                signature=_layout_signature(det)
-                fold=int(frame[:12],16)%100
-                for address in addresses:
-                    wid,page=divmod(address,10000)
-                    by_work[wid].setdefault(frame,(page,fold,signature,[receipt,physical]))
-    parent=_figure_audit_receipt(db,roster['meta']['parent_layout'])['meta']
-    if digest(layouts)!=parent['receipts_root']:
-        raise ValueError('Layout forecast inputs differ from the selected release')
-    # Only training frames from a different volume of the same registered NDL work can supply a donor.
-    family=defaultdict(list)
-    for work in roster['pages']:
-        wid=work['work_id']
-        if group:=volumes.get(work['work']):
-            family[group].append(wid)
-    results=[]
-    for work in roster['pages']:
-        wid=work['work_id']; group=volumes.get(work['work'])
-        donor=[r for other in family.get(group,()) if other!=wid for r in by_work[other].values() if r[1]<45]
-        related=None
-        if donor:
-            counts=Counter(r[2] for r in donor)
-            label=min(counts,key=lambda s:(-counts[s],s))
-            related=[list(label),min(r[3] for r in donor if r[2]==label)]
-        results.append([wid,_layout_fit(wid,work['stats']['pages'],list(by_work[wid].values()),related,version)])
-    scores=Counter()
-    for _,w in results:
-        scores.update(works=1,attempts=len(w['attempts']),promoted=sum(a[-1] for a in w['attempts']),
-                      correct=w['verification'][0],tested=w['verification'][1],untested=int(not w['verification'][1]))
-    meta=dict(draw=draw[0],layout=roster['meta']['parent_layout'],counts=dict(scores),
-              signature=['distinct figures','distinct captions','largest figure column third','largest figure row third'],
-              score='Exact detector signature on independent frames. Source pixels, OCR and caption ownership require separate checks.',
-              attempt_fields=['rule','development pages','old correct','new correct','fresh gate pages','old correct','new correct','promoted'],
-              split='Frame hash modulo 100: fit 0–44, develop 45–59, three disjoint gates 60–83, report 84–99. Exclude every frame in the independent crop draw.')
-    with connect() as writer:
-        key=_figure_review_store(writer,manifest,version,stage,meta,results)
-    return key,dict(results)
 
 
 def figure_layout_cursor(db, manifest):
@@ -594,15 +347,6 @@ def _layout_round_rows(db, state):
     if not rows or rows[0][:2]!=[state['forecast'],state['frame']]:
         raise ValueError('Cursor differs from its ordered frozen batch')
     return rows
-
-
-def figure_layout_pending(db, manifest):
-    from ndl.compare_document_ocr import _figure_audit_receipt
-    state=figure_layout_cursor(db,manifest)
-    if state.get('action')!='frozen':
-        return []
-    return [dict(_figure_audit_receipt(db,key)['meta'],epoch=key)
-            for key,frame,hosted in _layout_round_rows(db,state)]
 
 
 def figure_layout_focus(db, manifest, expected_epoch=None):

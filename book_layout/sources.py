@@ -860,6 +860,13 @@ def corpus_observations(db,manifest,work):
                    verified_picture_passages=verified_picture_passages(reviews.get(scan,[]),src))
 
 
+def edition_registers(db, manifest, work):
+    """Load the selected text and picture relationships on editions with source registers."""
+    if work in BENCHMARK_WORKS:
+        return [semantic_register(page) for page in selected_edition_pages(db,manifest,work)]
+    return None
+
+
 def semantic_register(page):
     """Project selected source identities and typed relationships into portable, addressable evidence."""
     from collections import defaultdict

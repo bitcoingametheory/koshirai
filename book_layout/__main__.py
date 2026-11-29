@@ -1,9 +1,8 @@
-"""Run the source controller or its workstation supervisor."""
+"""Parse complete editions from retained text, geometry and source-bound observations."""
 
 import argparse
 import json
 import sys
-from datetime import datetime
 
 
 def require_registry():
@@ -18,9 +17,6 @@ def require_registry():
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
-    if args[:1] in (['supervise'], ['figure-manager']):
-        from .supervision import supervise_figures
-        return supervise_figures(args[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     outline=commands.add_parser('outline',help='Read the headings and coverage from a saved document tree or corpus index')
@@ -30,7 +26,9 @@ def main(argv=None):
     parse.add_argument('file',nargs='?',help='PDF, DjVuXML OCR, or JSON with a pages array')
     parse.add_argument('--manifest',help='Use the selected corpus manifest with --work')
     parse.add_argument('--work',help='Edition in the manifest')
-    parse.add_argument('--links',action='store_true',help='Resolve source relationships with their coordinates, evidence and alternatives')
+    export=parse.add_mutually_exclusive_group()
+    export.add_argument('--tree',action='store_true',help='Export the intermediate layout tree for forecast comparisons')
+    export.add_argument('--links',action='store_true',help=argparse.SUPPRESS)  # Old explicit spelling of the default.
     parse.add_argument('--page',type=int,help='Return one scan after fitting the entire edition')
     parse.add_argument('--feedback',help='JSON with source-bound observed corrections from a previously frozen prediction')
     parse.add_argument('--prior',help='A witnessed column-spacing prior saved by learn-columns')
@@ -44,11 +42,6 @@ def main(argv=None):
     verify.add_argument('before')
     verify.add_argument('after')
     verify.add_argument('observations')
-    controller = commands.add_parser('predict', aliases=['figure-layout-controller'])
-    controller.add_argument('manifest')
-    controller.add_argument('layout_pilot')
-    controller.add_argument('deadline', type=datetime.fromisoformat)
-    commands.add_parser('supervise', help='Monitor workers, evidence and budget')
     read=commands.add_parser('read',help='Read the selected edition page, paragraph fields, images and source-bound links')
     read.add_argument('manifest')
     read.add_argument('work')
@@ -62,11 +55,7 @@ def main(argv=None):
     inspect.add_argument('page', type=int)
     inspect.add_argument('--forecast',help='Reopen a particular frozen prediction on this page')
     inspect.add_argument('--comparison',help='Check a frozen --compare receipt against both readers with --semantics')
-    inspection=inspect.add_mutually_exclusive_group()
-    inspection.add_argument('--recheck',action='store_true',help='Recover the missing observation for the frozen forecast')
-    inspection.add_argument('--reforecast',action='store_true',help='Replay the current parser on this original and preserve both predictions')
-    inspection.add_argument('--compare',action='store_true',help='Freeze competing passage owners on existing Fujishiro rectangles')
-    inspection.add_argument('--semantics',action='store_true',help='Show literal passages, entry fields and both independent picture assignments')
+    inspect.add_argument('--semantics',action='store_true',help='Read the stored passage assignments and reader evidence')
     prepare = commands.add_parser('prepare-censuses', help='Prepare the next ranked source layout censuses from retained geometry')
     prepare.add_argument('manifest')
     prepare.add_argument('layout_pilot')
@@ -99,35 +88,30 @@ def main(argv=None):
         from pathlib import Path
         from .document import compare_books
         data=[json.loads(Path(f).read_text()) for f in (options.before,options.after,options.observations)]
+        if any(t.get('schema')=='book-layout-semantic-links-v1' for t in data[:2]):
+            parser.error('Forecast comparison requires intermediate trees. Export both editions with parse --tree.')
         print(json.dumps(compare_books(*data),ensure_ascii=False))
         return 0
     if options.command=='parse':
         from pathlib import Path
         from tempfile import NamedTemporaryFile
-        from .document import infer_book,load_pages,semantic_graph
+        from .document import load_pages,parse_edition
         if bool(options.work)!=bool(options.manifest) or bool(options.file)==bool(options.work):
             parser.error('Supply a PDF/JSON file or both --manifest and --work')
         if options.output and options.file and Path(options.file).resolve()==Path(options.output).resolve():
             parser.error('Output would overwrite the input')
         calibration=json.loads(Path(options.feedback).read_text()) if options.feedback else None
         prior=json.loads(Path(options.prior).read_bytes()) if options.prior else None
+        registers=None
         if options.file:
-            pages=load_pages(options.file,with_structure=options.links)
-            registers=[p.pop('source_structure',{}) for p in pages]
-            result=infer_book(pages,calibration,prior=prior)
-            if options.links:result=semantic_graph(result,registers)
+            pages=load_pages(options.file,with_structure=not options.tree)
         else:
             from db.library_store import connect
-            from .sources import corpus_observations
+            from .sources import corpus_observations,edition_registers
             with connect(readonly=True) as db:
-                result=infer_book(corpus_observations(db,options.manifest,options.work),calibration,prior=prior)
-                if options.links:
-                    from .sources import BENCHMARK_WORKS,selected_edition_pages,semantic_register
-                    registers=None
-                    if options.work in BENCHMARK_WORKS:
-                        selected=selected_edition_pages(db,options.manifest,options.work)
-                        registers=(semantic_register(p) for p in selected)
-                    result=semantic_graph(result,registers)
+                pages=list(corpus_observations(db,options.manifest,options.work))
+                if not options.tree:registers=edition_registers(db,options.manifest,options.work)
+        _,result=parse_edition(pages,registers=registers,calibration=calibration,prior=prior,tree_export=options.tree)
         if options.page is not None:
             result['pages']=[p for p in result['pages'] if p['scan']==options.page]
             if not result['pages']:
@@ -169,10 +153,10 @@ def main(argv=None):
     if options.command in ('patterns','inspect'):
         from db.library_store import connect
         from .sampling import inspect_page
-        with connect(readonly=not (getattr(options,'recheck',False) or getattr(options,'reforecast',False) or getattr(options,'compare',False))) as db:
+        with connect(readonly=True) as db:
             if options.command=='inspect':
                 if options.comparison and not options.semantics:parser.error('--comparison requires --semantics')
-                record=inspect_page(db,options.work,options.page,recheck=options.recheck,reforecast=options.reforecast,compare=options.compare,semantics=options.semantics,forecast=options.forecast,comparison=options.comparison)
+                record=inspect_page(db,options.work,options.page,semantics=options.semantics,forecast=options.forecast,comparison=options.comparison)
             else:
                 from ndl.compare_document_ocr import _figure_audit_receipt
                 from .sampling import edition_state
@@ -180,8 +164,7 @@ def main(argv=None):
                 record['hierarchy']=_figure_audit_receipt(db,record['census'])['meta'] if record['census'] else None
             print(json.dumps(record,ensure_ascii=False,indent=2))
         return 0
-    from .control import figure_layout_controller
-    return figure_layout_controller(options.manifest, options.layout_pilot, options.deadline.timestamp())
+
 
 
 if __name__ == '__main__':

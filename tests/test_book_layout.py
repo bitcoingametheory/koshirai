@@ -18,7 +18,7 @@ BENCHMARK = Path(__file__).resolve().parents[1] / 'book_layout' / 'benchmark'
 def test_contents_to_image_and_marginal_note(tmp_path):
     output = tmp_path / 'tree.json'
     with patch.object(socket.socket, 'connect', side_effect=AssertionError('network access')):
-        assert main(['parse', str(BENCHMARK / 'atlas-example.json'), '--output', str(output)]) == 0
+        assert main(['parse', '--tree', str(BENCHMARK / 'atlas-example.json'), '--output', str(output)]) == 0
     book = json.loads(output.read_text())
     chapter, section = book['sections']
     assert section['parent'] == chapter['start']
@@ -243,7 +243,7 @@ def test_paragraph_replay_keeps_documents_without_scored_paragraphs(tmp_path, mo
 def test_shinto_source_links_and_cross_page_leading_picture(tmp_path):
     path = tmp_path / 'relationships.json'
     with patch.object(socket.socket, 'connect', side_effect=AssertionError('network access')):
-        main(['parse', str(BENCHMARK / 'fujishiro-shinto.json.gz'), '--links',
+        main(['parse', str(BENCHMARK / 'fujishiro-shinto.json.gz'),
               '--page', '63', '--output', str(path)])
     graph = json.loads(path.read_bytes())
     page, = graph['pages']
@@ -273,3 +273,21 @@ def test_caption_group_from_file_without_a_source_register(tmp_path):
     caption, = [link for link in page['links'] if link['relation'] == 'caption_picture']
     assert caption['status'] == 'A'
     assert set(tuple(t) for t in caption['alternatives'][0]['targets']) == {(2, 'detection/map')}
+
+
+
+def test_default_graph_compatibility_and_retired_launchers(tmp_path):
+    src = str(BENCHMARK / 'atlas-example.json')
+    graph = tmp_path / 'source.json'
+    assert main(['parse', src, '--output', str(graph)]) == 0
+    old_spelling = tmp_path / 'explicit.json'
+    assert main(['parse', src, '--links', '--output', str(old_spelling)]) == 0
+    assert graph.read_bytes() == old_spelling.read_bytes()
+    from book_layout.document import read_outline
+    outline = read_outline(graph)
+    assert outline['coverage']['contents_destination']['A'] == 2
+    assert outline['pages'] == 4
+    for retired in ('predict', 'supervise', 'figure-layout-controller', 'figure-manager'):
+        with pytest.raises(SystemExit) as exc:
+            main([retired])
+        assert exc.value.code == 2

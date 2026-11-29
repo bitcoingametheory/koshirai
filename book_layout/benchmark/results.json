@@ -3133,7 +3133,7 @@
   ],
   "token_accounting": {
     "unit": "native input plus output; cached input is included in input",
-    "cutoff_utc": "2026-11-29 01:34:57",
+    "cutoff_utc": "2026-11-29 02:15:18",
     "direct_task_totals": {
       "Picture association and whole-page review": {
         "input": 1478920205,
@@ -3144,20 +3144,20 @@
         "last_record_utc": "2026-11-27 14:29:25"
       },
       "Sectioning, general parser and publication": {
-        "input": 364032386,
-        "cached_input": 360694528,
-        "uncached_input": 3337858,
-        "output": 1170414,
-        "total": 365202800,
-        "last_record_utc": "2026-11-29 01:34:57"
+        "input": 380938680,
+        "cached_input": 377456896,
+        "uncached_input": 3481784,
+        "output": 1224902,
+        "total": 382163582,
+        "last_record_utc": "2026-11-29 02:15:18"
       }
     },
     "combined_direct_tasks": {
-      "input": 1842952591,
-      "cached_input": 1777761408,
-      "uncached_input": 65191183,
-      "output": 8795455,
-      "total": 1851748046
+      "input": 1859858885,
+      "cached_input": 1794523776,
+      "uncached_input": 65335109,
+      "output": 8849943,
+      "total": 1868708828
     },
     "earlier_related_english_proof": {
       "total": 1103121,
@@ -3927,12 +3927,23 @@
         "hour_utc": "2026-11-29T01:00Z",
         "task": "Sectioning, general parser and publication",
         "phase": "implementation",
-        "events": 4,
-        "input": 19549317,
-        "cached_input": 19364992,
-        "uncached_input": 184325,
-        "output": 75499,
-        "total": 19624816
+        "events": 6,
+        "input": 24857077,
+        "cached_input": 24642944,
+        "uncached_input": 214133,
+        "output": 89291,
+        "total": 24946368
+      },
+      {
+        "hour_utc": "2026-11-29T02:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 3,
+        "input": 11598534,
+        "cached_input": 11484416,
+        "uncached_input": 114118,
+        "output": 40696,
+        "total": 11639230
       }
     ],
     "nested_windows": [
@@ -4010,9 +4021,21 @@
       {
         "name": "Working edition relationships and original-page spot checks",
         "start_total": 351922061,
-        "spent": 13280739,
+        "spent": 17534940,
         "allowance": 40000000,
-        "as_of_utc": "2026-11-29 01:34:57"
+        "as_of_utc": "2026-11-29T01:53:49.687Z",
+        "published_snapshot": {
+          "as_of_utc": "2026-11-29 01:34:57",
+          "spent": 13280739
+        },
+        "closed_at_next_authorization": true
+      },
+      {
+        "name": "Consolidated edition parser and collection replay",
+        "start_total": 369457001,
+        "spent": 12706581,
+        "allowance": 20000000,
+        "as_of_utc": "2026-11-29 02:15:18"
       }
     ],
     "per_method_tokens": null,
@@ -12768,5 +12791,150 @@
     "withheld_same_leaf": 570,
     "withheld_across_spread": 817,
     "withheld_denominator": 817
+  },
+  "consolidated_parser": {
+    "counts": {
+      "parsed": 82047,
+      "expected": 82136,
+      "text_pages": 81130,
+      "positioned_text_pages": 78103,
+      "paragraphs": 3724780,
+      "without_positioned_text": 37,
+      "without_text": 1,
+      "editions": 2075,
+      "nodes": 8288753
+    },
+    "relationships": {
+      "A": 5568364,
+      "open": 2506956,
+      "B": 1101
+    },
+    "by_relation": {
+      "line_paragraph": {
+        "A": 4002728,
+        "open": 248813
+      },
+      "paragraph_heading": {
+        "open": 2251010,
+        "A": 1450754,
+        "B": 338
+      },
+      "picture_entry": {
+        "A": 72193,
+        "open": 373
+      },
+      "possible_continuation": {
+        "A": 2853
+      },
+      "caption_picture": {
+        "open": 1140,
+        "A": 1254
+      },
+      "contents_destination": {
+        "A": 1266,
+        "open": 202,
+        "B": 32
+      },
+      "captioned_by": {
+        "A": 1798,
+        "B": 124,
+        "open": 29
+      },
+      "heading_parent": {
+        "A": 13636,
+        "open": 23
+      },
+      "folio_evidence": {
+        "A": 3509
+      },
+      "matches_picture": {
+        "open": 2097,
+        "A": 1957,
+        "B": 563
+      },
+      "listed_folio": {
+        "A": 95,
+        "open": 53
+      },
+      "entry_context": {
+        "open": 493,
+        "A": 2337
+      },
+      "picture_section": {
+        "A": 3894,
+        "open": 19
+      },
+      "picture_text": {
+        "open": 2704,
+        "A": 1209
+      },
+      "text_inside_picture": {
+        "A": 837,
+        "B": 1
+      },
+      "interior_ocr": {
+        "A": 558
+      },
+      "entry_heading": {
+        "A": 151
+      },
+      "paragraph_entry": {
+        "A": 1943,
+        "B": 43
+      },
+      "entry_passages": {
+        "A": 689
+      },
+      "inscribed_by": {
+        "A": 856
+      },
+      "inscription_picture": {
+        "A": 856
+      },
+      "parallel_printed_reading": {
+        "A": 1
+      },
+      "continued_heading": {
+        "A": 1
+      },
+      "described_by": {
+        "A": 307
+      },
+      "leaf_section": {
+        "A": 12
+      },
+      "panel_parent": {
+        "A": 552
+      },
+      "row_table": {
+        "A": 931
+      },
+      "panel_group_described_by": {
+        "A": 300
+      },
+      "reference_paragraph": {
+        "A": 185
+      },
+      "panel_group_captioned_by": {
+        "A": 119
+      },
+      "glossary_definition": {
+        "A": 583
+      }
+    },
+    "open_reasons": {
+      "no supported target": 2506897,
+      "more than two supported alternatives": 59
+    },
+    "relationship_types": 31,
+    "semantic_model_calls": 0,
+    "cache_reuse_editions": 2075,
+    "cache_replay_index_identical": true,
+    "complete_default_graph_equals_previous_output": {
+      "fujishiro_koto_scans": 243,
+      "fujishiro_shinto_scans": 258,
+      "english_reference_scans": 376
+    },
+    "individual_batch_exact_matches": 4
   }
 }

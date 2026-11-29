@@ -1,6 +1,14 @@
 # Book layout experiments and token use
 
-The public file parser can reconstruct and test meaningful parts of a book. The three benchmark editions each still have unresolved whole-picture or passage assignments. **Zero of three qualified** under the full-book criterion. A held heading, a correctly ordered pair of lines and a fully evidenced picture with all its related passages are different test units. All reported gains below compare the same questions within a row.
+The default command produces a source-linked graph for each of the three benchmark editions. All three still have open picture or passage assignments. The separate historical whole-book optical check stands at 0/3.
+
+## One parser for individual editions and the collection
+
+The collection run produced 2,075 graphs from 82,047 of 82,136 declared scans. Of the supplied scans, 81,130 had selected text and 78,103 had positioned text. Thirty-seven editions had no positioned text. One edition had no selected text. The 89 outstanding scans have no graph page in this run.
+
+Each compressed file was reopened and checked against its checksum. Each link's subject and each bound target resolved to a node on the named scan. Recounting all 31 relationship types gave 5,568,364 single assignments (A), 1,101 pairs of alternatives (B) and 2,506,956 open questions. Paragraph-to-heading ownership accounts for 2,251,010 of the open questions. A records the number of supported assignments. Judging whether the chosen owner is correct requires comparison with the original.
+
+A second run on the same collection reused all 2,075 files and reproduced the identical index. Individual and batch exports matched on the two Fujishiro books, the English reference and an eight-scan source. The full graphs for the three benchmarks also matched their saved pre-consolidation graphs. Earlier visual checks covered 13 originals. The mechanical replay added zero model calls. [Relationship counts by type](results.json)
 
 ## Working picture and passage links
 
@@ -75,10 +83,10 @@ The prose check asks whether a larger proposed image rectangle takes in multiple
 | Research task | Input | Cached within input | Output | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Picture association and whole-page review | 1,478,920,205 | 1,417,066,880 | 7,625,041 | 1,486,545,246 |
-| Sectioning, general parser and publication | 364,032,386 | 360,694,528 | 1,170,414 | 365,202,800 |
-| Both recorded tasks | 1,842,952,591 | 1,777,761,408 | 8,795,455 | 1,851,748,046 |
+| Sectioning, general parser and publication | 380,938,680 | 377,456,896 | 1,224,902 | 382,163,582 |
+| Both recorded tasks | 1,859,858,885 | 1,794,523,776 | 8,849,943 | 1,868,708,828 |
 
-Native ledger cutoff **2026-11-29 01:34:57 UTC**. The working-edition window used **13,280,739 of 40,000,000** through this cutoff. Its allowance includes work after the snapshot. Earlier windows retain their published cutoffs and the totals at the following authorization.
+The native ledger recorded **12,706,581 of 20,000,000** tokens for consolidation through **2026-11-29 02:15:18 UTC**. This cutoff covers engineering and verification recorded by that time. The deterministic collection replay made zero model calls. Earlier windows retain both the published snapshot and the closing total where a subsequent authorization establishes the boundary.
 
 Input includes cached input. The total is input plus output. These are native token counts across planning, implementation, management and review. They do not give a dollar cost, tokens per vision crop, or tokens attributable to each layout algorithm. The machine-readable ledger groups every recorded increment for the two directly scoped tasks by UTC hour and phase. It also preserves overlapping windows separately, including the overnight retrospective and the publication allowance. Earlier related English reference book proof work is listed separately. The accounting cutoff is a timestamp, so later work can be added without recounting the historical sessions. [Ledger, method register and scores](results.json)
 

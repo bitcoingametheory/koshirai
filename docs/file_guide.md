@@ -50,7 +50,7 @@ Runtime files support scanning and lookup; the other categories support installa
 | [benchmarks/train_bert.py](../benchmarks/train_bert.py) | evaluation | Train a reproducible BERT role head with page-disjoint source and template tests. |
 | [book_layout/README.md](../book_layout/README.md) | parser documentation | Public book layout workflow, input contract and verification commands. |
 | [book_layout/RESEARCH.md](../book_layout/RESEARCH.md) | parser documentation | Public book layout workflow, input contract and verification commands. |
-| [book_layout/__main__.py](../book_layout/__main__.py) | book layout | Run the source controller or its workstation supervisor. |
+| [book_layout/__main__.py](../book_layout/__main__.py) | book layout | Parse complete editions from retained text, geometry and source-bound observations. |
 | [book_layout/agreement.py](../book_layout/agreement.py) | book layout | Freeze and test at most two complete ownership alternatives per passage. |
 | [book_layout/benchmark/RESULTS.md](../book_layout/benchmark/RESULTS.md) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/atlas-example.json](../book_layout/benchmark/atlas-example.json) | layout evidence | Published layout benchmark results or source-bound heading replay. |
@@ -63,7 +63,6 @@ Runtime files support scanning and lookup; the other categories support installa
 | [book_layout/benchmark/patent_claims.py](../book_layout/benchmark/patent_claims.py) | book layout | Compare a frozen book_layout tree with the numbered claims in a publication's HTML. |
 | [book_layout/benchmark/printer-heading-check-37e2bfe566.json](../book_layout/benchmark/printer-heading-check-37e2bfe566.json) | layout evidence | Published layout benchmark results or source-bound heading replay. |
 | [book_layout/benchmark/results.json](../book_layout/benchmark/results.json) | layout evidence | Published layout benchmark results or source-bound heading replay. |
-| [book_layout/control.py](../book_layout/control.py) | book layout | Advance the single active source through frozen guesses, checks, repairs and qualification. |
 | [book_layout/document.py](../book_layout/document.py) | book layout | Infer a document tree from native lines and regions. Input IDs carry no layout meaning. |
 | [book_layout/forecast.py](../book_layout/forecast.py) | book layout | Freeze a whole-page prediction, score its evidence and project a qualified revision. |
 | [book_layout/grammar.py](../book_layout/grammar.py) | book layout | Learn source sections from prior publisher evidence and independently checked frames. |
@@ -77,7 +76,6 @@ Runtime files support scanning and lookup; the other categories support installa
 | [book_layout/runtime.py](../book_layout/runtime.py) | book layout | Portable content identities and operator-selected edition aliases. |
 | [book_layout/sampling.py](../book_layout/sampling.py) | book layout | Freeze the source, random frame order and current PostgreSQL cursor. |
 | [book_layout/sources.py](../book_layout/sources.py) | book layout | Load one work's page frames, authorized reading routes and registered layout rules. |
-| [book_layout/supervision.py](../book_layout/supervision.py) | book layout | Supervise the timed run, native ledger and source-by-source throughput. |
 | [book_layout/text_layout.py](../book_layout/text_layout.py) | book layout | Locate the source text and determine its layout and reading order. |
 | [docs/approaches.md](../docs/approaches.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/bert_evaluation.md](../docs/bert_evaluation.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |

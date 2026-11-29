@@ -1,10 +1,10 @@
 # Reverse-engineering the layout of a book
 
-The parser takes one ordered edition and produces a JSON tree with links back to its printed evidence. It can start from a text-bearing PDF or from the OCR, rectangles and reading directions that a previous pass already collected. The second input is how the two Fujishiro examples work. A scan-only PDF returns its image and a hold for missing positioned text. The original pixels remain the evidence for any later optical check.
+The parser takes one ordered edition and produces a JSON graph with links back to its printed evidence. It can start from a text-bearing PDF or from the OCR, rectangles and reading directions that a previous pass already collected. The second input is how the two Fujishiro examples work. A scan-only PDF returns its image and a hold for missing positioned text. The original pixels remain the evidence for any later optical check.
 
 ## Run a whole edition
 
-From the Koshirai checkout with Python 3.12 or later, these commands use only the standard library. Each reads the entire edition before returning the requested spread. Omit `--page` to write the whole tree.
+From the Koshirai checkout with Python 3.12 or later, these commands use only the standard library. Each reads the entire edition before returning the requested spread. Omit `--page` to write the whole graph.
 
 ```sh
 python -m book_layout parse book_layout/benchmark/atlas-example.json --output atlas.json
@@ -12,7 +12,7 @@ python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 
 python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --page 63 --output shinto.json
 ```
 
-To inspect the saved hierarchy, run `python -m book_layout outline atlas.json`. It reports where each heading begins and ends, its parent, and whether the parser inferred it or recovered it from a source register. It also counts paragraphs, pictures and reviewed picture-to-passage sets. With a collection index, use `python -m book_layout outline index.json --work WORK_KEY`. This checks the tree checksum and forecast before returning the same outline. Both commands read local files and use no model calls.
+Run `python -m book_layout outline atlas.json` to see its sections, paragraph and picture counts, and coverage by relationship. `outline index.json --work WORK_KEY` validates the selected file’s checksum and forecast. Both commands also read older saved layout trees.
 
 If the usual folio check finds no chapter openings, the parser revisits pages explicitly marked as contents. It reads a title before the dotted leader and a folio at the end of the row. An author's name can appear between them. It looks for a unique later line with the same title. Two distinct titles and folios must imply the same scan offset, and any independently established folio offsets must allow it. Competing offsets or repeated destination titles keep the opening unresolved. Each accepted heading links back to the contents row and the printed number.
 
@@ -22,14 +22,22 @@ For a PDF with selectable text, install the PDF reader and run the same command.
 
 ```sh
 python -m pip install '.[layout]'
-python -m book_layout parse input.pdf --output tree.json
+python -m book_layout parse input.pdf --output edition.json
+```
+
+To parse both complete public editions into separate files, run the same command once for each input. The stored-collection adapter in Sword supplies one edition at a time through this entry point. The public fixtures contain the edition material needed for offline replay.
+
+```sh
+for volume in koto shinto; do
+    python -m book_layout parse "book_layout/benchmark/fujishiro-${volume}.json.gz" --output "${volume}-graph.json" || exit 1
+done
 ```
 
 ## Read source-linked paragraphs and pictures
 
 ```sh
-python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --links --page 63 --output page.json
-python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --links --output volume.json
+python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --page 63 --output page.json
+python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --output volume.json
 ```
 
 Both commands fit the whole edition. Omitting `--page` exports every scan. `coverage` always describes the edition. Each returned page identifies its original, dimensions and reading mode. Use a link's `subject` to find its node on that scan. Follow each `[scan, node ID]` in `alternatives[].targets` to the printed evidence. Read the node's role, text, source region IDs, rectangle and offsets where available. Some retained records have only a region reference or an enclosing section.
@@ -70,13 +78,15 @@ English body lines normally run left to right within each column. The physical s
 
 ## Inputs, output and correction
 
+`parse` writes the linked edition. `--links` remains compatible with previous commands. Use `--tree` when examining the intermediate heading fit or using the tree-based forecast verifier.
+
 A JSON object contains `pages` in increasing physical scan order. Each page has `scan`, `source`, `dimensions` as width and height, and `regions`. Each region has a unique string `id`, a `kind`, and a `bbox` of left, top, right and bottom, or null. Text regions carry `text`. Optional fields include `unit`, `frame`, `mode`, `size`, `font`, `bold`, `block` and `offsets`. Retain unpositioned text in `selected_ocr`. Use `image`, `graphic` or `table` for illustration candidates. Native PDF geometry uses unrotated crop-box points. The Fujishiro files declare their own coordinate units. [Input and inference](document.py)
 
-The `book-layout-v1` output records `rules`, inferred `sections`, inherited `registered_sections`, recurring `section_layouts`, `entries`, `captions` and `pages`. Each page carries its original regions, reading order, paragraphs, figures, typed relations, picture links and holds. A location is a physical scan and a region ID. A missing owner, an ambiguous owner and an independently observed empty owner set have different meanings. A geometry-only candidate cannot establish that the linked passages are exhaustive.
+The `--tree` export (`book-layout-v1`) records `rules`, inferred `sections`, inherited `registered_sections`, recurring `section_layouts`, `entries`, `captions` and `pages`. Each page carries its original regions, reading order, paragraphs, figures, typed relations, picture links and holds. A location is a physical scan and a region ID. A missing owner, an ambiguous owner and an independently observed empty owner set have different meanings. A geometry-only candidate cannot establish that the linked passages are exhaustive.
 
 ```sh
-python -m book_layout parse input.pdf --output before.json
-python -m book_layout parse input.pdf --feedback feedback.json --output after.json
+python -m book_layout parse --tree input.pdf --output before.json
+python -m book_layout parse --tree input.pdf --feedback feedback.json --output after.json
 python -m book_layout verify before.json after.json held.json
 python -m book_layout replay /usr/share/doc/printer-driver-foo2zjs/manual.pdf
 ```
@@ -92,9 +102,9 @@ Feedback names the frozen `edition` and `forecast` and supplies `observations`. 
 | [Text layout](text_layout.py), [panels](panels.py), [print geometry](print_geometry.py) | Locate columns, folios, plate components, seams, printed rules and figure extents. |
 | [Passages](passages.py), [forecast](forecast.py), [learning](learning.py) | Propose paragraph, picture and entry assignments, freeze alternatives and test rule changes. |
 | [Agreement](agreement.py), [local review](local_review.py), [review](review.py) | Compare independent original-bound readings, check local pixels and record conflicts and incomplete checks. |
-| [Control](control.py), [supervision](supervision.py) | Manage pending reviews, retained forecasts, budgets and verification in a configured corpus deployment. |
 
-File mode runs from a public checkout. Registry commands (`--manifest`, `read`, `patterns`, `inspect`, `benchmark`, `predict`, `prepare-censuses`, `supervise`) integrate with an operator's PostgreSQL corpus, stored original frames and reader adapters. Their implementations are included. The service interfaces they call live in `db`, `ndl` and `kanji_readers`. Supervisor use also needs operator-specified usage and session stores, work directories and systemd unit names. The public file path needs none of these services.
+
+File parsing runs offline. Registry commands read source-bound corpus evidence through the operator’s PostgreSQL adapters. The former timed `predict` and `supervise` commands and their aliases have been retired. Use `parse` for an edition. In Sword, `ingest DIRECTORY` uses the same edition parser for the complete selected collection.
 
 [Starting brief and research citations](RESEARCH.md) · [Experiments, failures and token accounting](benchmark/RESULTS.md) · [Machine-readable guide](llms.txt)
 
@@ -107,8 +117,8 @@ A vertical register can print a headword, a place or other qualifier, and severa
 
 ```sh
 python -m book_layout learn-columns training-pages.json observed-heads.json > prior.json
-python -m book_layout parse target-pages.json --output baseline.json
-python -m book_layout parse target-pages.json --prior prior.json --output candidate.json
+python -m book_layout parse --tree target-pages.json --output baseline.json
+python -m book_layout parse --tree target-pages.json --prior prior.json --output candidate.json
 python -m book_layout verify baseline.json candidate.json held-observations.json
 ```
 
@@ -128,7 +138,7 @@ For a publication with a text-bearing PDF, save the original-language patent HTM
 
 ```sh
 python -m pip install '.[layout]' beautifulsoup4
-python -m book_layout parse publication.pdf --output publication-tree.json
+python -m book_layout parse --tree publication.pdf --output publication-tree.json
 python -m book_layout.benchmark.patent_claims publication.html publication-tree.json
 ```
 
@@ -190,7 +200,7 @@ Build PDFFigures2 from commit `3d7ad46753d4a315cccd1c2bcab398380e88c534` using t
 ```sh
 mkdir -p figure-output
 java -jar pdffigures2.jar -d figure-output/ icml13_6.pdf
-python -m book_layout parse icml13_6.pdf --output paper-tree.json
+python -m book_layout parse --tree icml13_6.pdf --output paper-tree.json
 python -m book_layout.benchmark.figure_pairs icml13_6.pdf paper-tree.json \
   figure-output/icml13_6.json annotations.json icml13_6 > comparison.json
 ```

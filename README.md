@@ -13,7 +13,7 @@ translation and PostgreSQL storage are deployment responsibilities; the `scan`
 command does not automatically perform them. Private books, scans and passages
 stay outside public releases. Public examples retain their rights and attribution.
 
-The parser can learn vertical register spacing on witnessed columns and compare its proposals on another work. Run `python -m book_layout outline TREE.json` to read the saved chapter hierarchy and see which pictures have reviewed passages. The [book layout manual](book_layout/README.md) gives the training schema and paired verification commands.
+The default parser links each edition’s contents, headings, paragraphs and pictures to their source scans. The collection replay produced 2,075 graphs from 82,047 supplied scans. Use `python -m book_layout outline EDITION.json` to see a saved graph’s relationship coverage. [Parser manual](book_layout/README.md) · [Collection counts and open assignments](book_layout/benchmark/RESULTS.md#one-parser-for-individual-editions-and-the-collection)
 
 Across the two Fujishiro editions, a model trained on either volume found all six registered section openings in the other. Picture boundaries remain harder. On Shintō scan 63, the parser proposed six views. Two independent readers marked 10 and 7 candidates and both left the middle view on the left leaf unresolved. **0 of 3 benchmark books** have independently verified pictures and complete sets of related passages throughout. [Scan 63 and the two readings](book_layout/benchmark/RESULTS.md#shinto-scan-63) · [Original spread](https://dl.ndl.go.jp/pid/1116191/1/63)
 
@@ -37,7 +37,7 @@ From this checkout, run the following command with Python 3.12 or later. It read
 python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 238 --output koto-238.json
 ```
 
-Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō. For a text-bearing PDF, install `python -m pip install '.[layout]'` and pass the PDF as input. Both paths apply local geometry, contents and heading rules without calling a model. The public guide traces paragraphs to numbered references, captions and image boxes, and shows how to test an edition rule on separate pages. [Parser and worked examples](book_layout/README.md) · [Machine-readable guide](book_layout/llms.txt) · [Results and token accounting](book_layout/benchmark/RESULTS.md) · [Starting research brief](book_layout/RESEARCH.md)
+Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō. For a text-bearing PDF, install `python -m pip install '.[layout]'` and pass the PDF as input. The default output is a source-linked graph. Use `--tree` for a layout forecast. Both paths apply local geometry, contents and heading rules without calling a model. The public guide traces paragraphs to numbered references, captions and image boxes, and shows how to test an edition rule on separate pages. [Parser and worked examples](book_layout/README.md) · [Machine-readable guide](book_layout/llms.txt) · [Results and token accounting](book_layout/benchmark/RESULTS.md) · [Starting research brief](book_layout/RESEARCH.md)
 
 ## One end-to-end process
 
