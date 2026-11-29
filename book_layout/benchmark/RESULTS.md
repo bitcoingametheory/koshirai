@@ -2,6 +2,24 @@
 
 The public file parser can reconstruct and test meaningful parts of a book. The three benchmark editions each still have unresolved whole-picture or passage assignments. **Zero of three qualified** under the full-book criterion. A held heading, a correctly ordered pair of lines and a fully evidenced picture with all its related passages are different test units. All reported gains below compare the same questions within a row.
 
+## Working picture and passage links
+
+The 17,032 Shintō input regions comprise 15,065 positioned OCR lines, 1,966 image proposals and one unpositioned line. The older register's 37 counts saved picture–passage pairs on seven of 258 scans. Those 37 pairs cover 28 distinct picture records. Keeping the denominator at 1,210 picture records gives a usable comparison. The new pass reaches 950 records with at least one source-backed text relationship. The remaining 260 still lack one. Of the 950, 807 have paragraphs linked through the same entry and 492 have positioned OCR inside a matched picture. These groups overlap. A character inside a photograph establishes its position. A registered description, caption or inscription has its own relationship type.
+
+| Edition | Scans | Picture records | Pictures with a saved passage edge before | Pictures with a text relationship now | Remaining |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fujishiro Kotō | 243 | 1,620 | 1,533 | 1,550 | 70 |
+| Fujishiro Shintō | 258 | 1,210 | 28 | 950 | 260 |
+| English reference work | 376 | 1,083 | 215 | 667 | 416 |
+
+The denominator includes registered pictures, panels and retained source windows. Several may represent one object. The wider text relationship includes explicit picture text, shared entry text, OCR enclosed by corroborated rectangles, and a parent figure's caption or description. It excludes broad chapter membership. Each graph keeps these relations separate. In the English work 343 panels have text through a parent figure. Counts measure addressable relationships. Accuracy over all 877 scans has not been estimated.
+
+**Check on the vertical reading rule.** With 817 stored Shintō heading assignments hidden, a rule reading only within one leaf recovered 570. Allowing the last entry on the right leaf to continue on the left recovered all 817 against the stored register. The register and the rule both use the printed layout, so this is an agreement test. On scan 63 the printed spread shows six subjects. Two follow the right-hand heading and three follow a left-hand heading. The far-right subject precedes the local headings. Its entry stays open; OCR can still be placed inside its photograph. On scan 95 eight visible subjects span the gutter; only the two at far left follow the new heading. Digit counts, rectangles and physical subjects are three different units.
+
+**Check on contents and definitions.** The Kotō and Shintō index leaves use short vertical labels, leaders and digits. Comparing each volume's marginal folios gives 73 of 84 paired Kotō listings and 22 of 64 Shintō listings a target leaf. A matching entry heading is a further test. In the English work, a contents entry on scan 10 gives printed page 55, and scan 77 has the matching heading, six captions and five distinct definition headwords. On scan 366 two glossary columns use hanging indents. Four originals in each edition were inspected visually, using source hashes and the frozen parse. These observations apply to those originals.
+
+**Cost.** The relationship pass uses selected OCR, scan order, coordinates and stored references in local Python. Replaying either published volume makes zero model requests. The reported native-token ledger covers research and implementation and records a dated cutoff. Twelve original frames received a visual spot check. No population-wide transcription or crop accuracy follows from that sample.
+
 ## Source re-examination and independent tests
 
 | Test unit | Previous result | New result | What changed |
@@ -57,10 +75,10 @@ The prose check asks whether a larger proposed image rectangle takes in multiple
 | Research task | Input | Cached within input | Output | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Picture association and whole-page review | 1,478,920,205 | 1,417,066,880 | 7,625,041 | 1,486,545,246 |
-| Sectioning, general parser and publication | 344,483,069 | 341,329,536 | 1,094,915 | 345,577,984 |
-| Both recorded tasks | 1,823,403,274 | 1,758,396,416 | 8,719,956 | 1,832,123,230 |
+| Sectioning, general parser and publication | 359,942,847 | 356,617,728 | 1,154,507 | 361,097,354 |
+| Both recorded tasks | 1,838,863,052 | 1,773,684,608 | 8,779,548 | 1,847,642,600 |
 
-Native ledger cutoff **2026-11-28 23:38:53 UTC**. The current research re-examination window accounts for **43,729,566 of 50,000,000** tokens through that cutoff. Earlier windows and the 24-hour retrospective have their own endpoints in the machine-readable ledger.
+Native ledger cutoff **2026-11-29 01:28:16 UTC**. The working-edition window used **9,175,293 of 40,000,000** through this cutoff. Its allowance includes work after the snapshot. Earlier windows retain their published cutoffs and the totals at the following authorization.
 
 Input includes cached input. The total is input plus output. These are native token counts across planning, implementation, management and review. They do not give a dollar cost, tokens per vision crop, or tokens attributable to each layout algorithm. The machine-readable ledger groups every recorded increment for the two directly scoped tasks by UTC hour and phase. It also preserves overlapping windows separately, including the overnight retrospective and the publication allowance. Earlier related English reference book proof work is listed separately. The accounting cutoff is a timestamp, so later work can be added without recounting the historical sessions. [Ledger, method register and scores](results.json)
 

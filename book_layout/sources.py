@@ -851,3 +851,111 @@ def corpus_observations(db,manifest,work):
                    text_sha256=text_hash,selected_ocr=body,section_openings=section_starts[scan],frame=layout[1] if layout else None,
                    layout=layout[-1] if layout else None,register=native[1] if native else None,regions=regions,
                    verified_picture_passages=verified_picture_passages(reviews.get(scan,[]),src))
+
+
+def semantic_register(page):
+    """Project selected source identities and typed relationships into portable, addressable evidence."""
+    from collections import defaultdict
+    scan=page['page']
+    nodes={}; facts=[]; groups=defaultdict(list)
+    def put(kind, key, text='', rect=None, regions=(), role='', **meta):
+        ident=kind+'/'+str(key)
+        node=dict(kind=kind,role=role or kind)
+        if text: node['text']=text
+        if rect: node['bbox']=rect
+        if regions: node['regions']=list(regions)
+        node.update((k,v) for k,v in meta.items() if v is not None and v!=[])
+        if ident in nodes and nodes[ident]!=node:
+            raise ValueError(f'Different source records for {ident} on scan {scan}')
+        nodes[ident]=node
+        return ident
+
+    def link(origin,relation,targets,basis):
+        if targets: facts.append([origin,relation,targets,basis])
+
+    def grouped(origin,relation,target,basis):
+        values=groups[origin,relation,basis]
+        if target not in values: values.append(target)
+
+    headings_by_region=defaultdict(set)
+    for h in page['headings']:
+        if h.get('role')=='generated_navigation': continue
+        key=h.get('heading_id') or h.get('section_id')
+        if not key: continue
+        regions=h.get('source_region_ids') or h.get('heading_region_ids') or []
+        hid=put('heading',key,h.get('text_source_reading') or h.get('text') or h.get('title'),regions=regions,
+                role=h.get('role') or 'heading',parent_id=h.get('parent_heading_id') or h.get('parent_section_id'))
+        for rg in regions: headings_by_region[rg].add(hid)
+    for g in page.get('example_groups',[]):
+        key=put('entry',g['id'],regions=g.get('source_region_ids'),role=g.get('scope_kind'),side=g.get('leaf_side'))
+        if g.get('heading_id'): link(key,'entry_heading',['heading/'+g['heading_id']],'registered entry heading')
+    image_ids={}; paragraph_ids={}
+    for p in [*page['paragraphs'],*page.get('image_paragraphs',[])]:
+        key=p.get('id') or p['unit_id']
+        if key in paragraph_ids: continue
+        literal=p.get('text') or p.get('ja') or ''
+        ident=put('paragraph',key,literal,p.get('bbox'),p.get('source_region_ids'),p.get('role'),section_key=p.get('section_id'),
+                  entry_key=p.get('entry_id'),source_id=p.get('original_id'),lineage=p.get('review_state'))
+        paragraph_ids[key]=ident
+        if p.get('original_id'):paragraph_ids[p['original_id']]=ident
+        if p.get('example_group_id'):link(ident,'paragraph_entry',['entry/'+p['example_group_id']],'registered example group')
+    for g in page['paragraph_groups']:
+        for k in g.get('paragraph_ids',[]):
+            if k not in paragraph_ids:continue
+            if g.get('section_id'):link(paragraph_ids[k],'paragraph_heading',['heading/'+g['section_id']],'registered paragraph group')
+            if g.get('example_group_id'):link(paragraph_ids[k],'paragraph_entry',['entry/'+g['example_group_id']],'registered example group')
+    for s in page.get('source_passages',[]):
+        key=s.get('source_node_id') or s['id']
+        if key not in paragraph_ids:
+            paragraph_ids[key]=put('paragraph',key,s.get('literal'),s.get('bbox_native'),s.get('source_region_ids'),s['role'])
+        if s.get('example_group_id'):link(paragraph_ids[key],'paragraph_entry',['entry/'+s['example_group_id']],'registered example group')
+    for i in [*page.get('native_image_regions',[]),*page['images']]:
+        if i['id'] in image_ids:continue
+        ident=put('picture',i['id'],rect=i.get('bbox_native') or i.get('bbox'),role=i.get('depiction_type') or i.get('panel_kind'),
+                  lineage=i.get('review_state'),side=i.get('leaf_side'),context_window=(True if i['id'].endswith(':context-window') else None))
+        image_ids[i['id']]=ident
+        if i.get('original_id'):image_ids[i['original_id']]=ident
+        if i.get('panel_parent'):link(ident,'panel_parent',['picture/'+i['panel_parent']],'registered printed panel')
+        if i.get('example_group_id'):link(ident,'picture_entry',['entry/'+i['example_group_id']],'registered example group')
+        for ctx in i.get('context',[]):
+            if ctx.get('role')!='entry_or_plate_heading':continue
+            for key in sorted({h for rg in ctx.get('source_region_ids',[]) for h in headings_by_region[rg]}):
+                link(ident,'picture_entry',[key],'source image context identifies heading region')
+    for cap in page.get('captions',[]):
+        key=put('caption',cap['id'],cap.get('text'),cap.get('bbox'))
+        img=image_ids.get(cap['owner_image_id'])
+        if img:
+            link(key,'caption_picture',[img],'printed caption register')
+            grouped(img,'captioned_by',key,'printed caption register')
+    for edge in page['relations']:
+        pic=image_ids.get(edge['image_id']);par=paragraph_ids.get(edge['paragraph_id'])
+        if not pic or not par:continue
+        scope=edge['scope']
+        relation=('inscribed_by' if 'inscription' in scope else 'captioned_by' if 'caption' in scope
+                  else 'entry_passages' if 'entry' in scope else 'described_by')
+        grouped(pic,relation,par,scope)
+        if relation in ('inscribed_by','captioned_by'):
+            grouped(par,'inscription_picture' if relation=='inscribed_by' else 'caption_picture',pic,scope)
+    for claim in page.get('historical_passage_claims',[]):
+        if claim['status']!='exact source substring':continue
+        pic=image_ids.get(claim['figure'])
+        if not pic:continue
+        dest=claim['target_scan'];start,end=claim['offsets']
+        key=put('reference',str((claim['figure'],dest,claim['paragraph_id'],start,end)),claim['literal'],
+                role=claim.get('scope'),target_scan=dest,target_sha256=claim['target_original'],span=[start,end])
+        grouped(pic,'described_by',key,'source-bound description substring')
+        target='source_paragraph/'+claim['paragraph_id']
+        link(key,'reference_paragraph',[[dest,target]],'exact characters in target paragraph')
+    for t in page.get('table_rows',[]):
+        table='table/'+t['table_id']
+        if table not in nodes:put('table',t['table_id'])
+        row=put('table_row',t['id'],t.get('text'),t.get('bbox'))
+        link(row,'row_table',[table],'registered table and row identifiers')
+    for leaf in page.get('leaf_sections',[]):
+        key=put('leaf',leaf['leaf'],regions=leaf.get('region_ids'),side=leaf['leaf'])
+        title=leaf.get('title')
+        if title:
+            section=put('leaf_section',leaf['leaf']+'/'+title,title,regions=leaf.get('region_ids'),side=leaf['leaf'])
+            link(key,'leaf_section',[section],'source-bound printed table or heading')
+    for (key,rel,basis),values in groups.items():link(key,rel,values,basis)
+    return dict(original=page['original'],register=page['register'],nodes=nodes,facts=facts)

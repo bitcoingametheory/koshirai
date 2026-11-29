@@ -162,7 +162,7 @@ def _djvu_pages(stream, source):
     return pages
 
 
-def load_pages(path):
+def load_pages(path, *, with_structure=False):
     import gzip
     import hashlib
     path = Path(path)
@@ -176,10 +176,17 @@ def load_pages(path):
         stream.seek(0)
         source = hashlib.file_digest(stream, 'sha256').hexdigest() if xml else None
         stream.seek(0)
+        def read_input(reader):
+            if xml:return _djvu_pages(reader, source)
+            data=json.load(reader)
+            pages=data['pages']
+            if with_structure and 'source_structure' in data:
+                for page,register in zip(pages,data['source_structure'],strict=True):
+                    page['source_structure']=register
+            return pages
         if compressed:
-            with gzip.GzipFile(fileobj=stream) as archive:
-                return _djvu_pages(archive, source) if xml else json.load(archive)['pages']
-        return _djvu_pages(stream, source) if xml else json.load(stream)['pages']
+            with gzip.GzipFile(fileobj=stream) as archive:return read_input(archive)
+        return read_input(stream)
 
 
 def _gap_order(lines, axis, vertical):
@@ -994,3 +1001,355 @@ def read_outline(path, work=None):
             raise ValueError('Stored forecast differs from the source index')
         result.update(work=work,title=record['title'],declared_pages=record['expected'],collection=index['collection'])
     return result
+
+
+def _vertical_folios(tree, pages, propose, question):
+    """Pair a column label with the number below it and reopen the numbered leaf."""
+    numerals = str.maketrans('〇零一二三四五六七八九','00123456789')
+    def page_number(text):
+        digits = text.strip().translate(numerals)
+        return int(digits) if re.fullmatch('[0-9]{1,3}', digits) else None
+    witnesses = defaultdict(lambda: defaultdict(dict))
+    for page in tree['pages']:
+        if page['writing_mode'] != 'vertical-rl':
+            continue
+        scan = page['scan']
+        width,height = page['dimensions']
+        for region in page['regions']:
+            box = region.get('bbox')
+            number = page_number(region.get('text',''))
+            if number is None or not box:continue
+            x,y=(box[0]+box[2])/(2*width),(box[1]+box[3])/(2*height)
+            if .68 < y < .94 and (x < .21 or x > .79):
+                side='left' if x < .5 else 'right'
+                witnesses[side][2*scan-number][scan] = 'line/'+region['id']
+    if set(witnesses) != {'left','right'}:return
+    rules={}
+    for side,offsets in witnesses.items():
+        ranked=sorted(offsets,key=lambda offset:len(offsets[offset]),reverse=True)
+        if len(offsets[ranked[0]]) < max(4,2*len(offsets[ranked[1]]) if len(ranked)>1 else 4):return
+        rules[side]=ranked[0]
+    if rules['right']-rules['left'] != 1:return
+    folios={}
+    for side,offset in rules.items():
+        hits=witnesses[side][offset]
+        for scan,page in pages.items():
+            number=2*scan-offset
+            near=[s for s in range(scan-4,scan+5) if s in hits]
+            if scan in hits:
+                anchors=[[scan,hits[scan]]]
+            elif any(s<scan for s in near) and any(s>scan for s in near):
+                anchors=[[s,hits[s]] for s in (max(s for s in near if s<scan),min(s for s in near if s>scan))]
+            else:continue
+            key='folio/'+side
+            page['nodes'][key]=dict(kind='folio',role='printed' if scan in hits else 'interpolated',side=side,number=number)
+            propose(scan,key,'folio_evidence',anchors,'printed outer-margin folio' if scan in hits else 'bracketing printed folios on this side')
+            folios[number]=[scan,key]
+    for page in tree['pages']:
+        if not any((s['title'] or '').casefold() in ('contents','index of smiths','table of contents','目次','索引') and s['start'][0]<=page['scan']<=s['end_scan'] for s in tree['registered_sections']):continue
+        scan=page['scan'];width,height=page['dimensions'];nodes=pages[scan]['nodes']
+        positioned=[r for r in page['regions'] if r.get('bbox') and r.get('text')]
+        labels=[r for r in positioned if re.fullmatch('[ぁ-ヿ一-鿿]{1,3}',r['text'].strip()) and page_number(r['text']) is None]
+        for row in positioned:
+            number=page_number(row['text']);box=row['bbox']
+            if number is None or number==0:continue
+            x=(box[0]+box[2])/2
+            paired=[r for r in labels if abs((r['bbox'][0]+r['bbox'][2])/2-x)<width*.0045 and height*.065 < box[1]-r['bbox'][3] < height*.145]
+            if len(paired)!=1:continue
+            label=paired[0];key='listing/'+row['id']
+            nodes[key]=dict(kind='contents_row',role='vertical index column',text=label['text'],number=number,regions=[label['id'],row['id']])
+            question(scan,key,'listed_folio');question(scan,key,'contents_destination')
+            if number not in folios:continue
+            dest,leaf=folios[number]
+            propose(scan,key,'listed_folio',[[dest,leaf]],'aligned label and numeric OCR, edition folio sequence')
+            side=pages[dest]['nodes'][leaf]['side']
+            for head,n in pages[dest]['nodes'].items():
+                b=n.get('bbox')
+                if n['kind']=='heading' and b and ('left' if b[0]+b[2]<pages[dest]['dimensions'][0] else 'right')==side and n.get('text','').lstrip('◇◆◊ ').startswith(label['text']):
+                    propose(scan,key,'contents_destination',[[dest,head]],'index label repeated at the start of a heading on the numbered leaf')
+
+
+def _glossary_columns(page, nodes, propose):
+    """Group hanging-indented definitions on a printed glossary leaf."""
+    width,height=page['dimensions']
+    for right in (False,True):
+        lines=[r for r in page['regions'] if r.get('bbox') and r.get('text') and
+               (r['bbox'][0]>=width/2)==right and r['bbox'][3]<height*.94 and r['bbox'][2]-r['bbox'][0]<width*.55]
+        if not lines:continue
+        left=sorted(r['bbox'][0] for r in lines)[len(lines)//10]
+        term=None;members=[]
+        def finish():
+            if term and members:propose(page['scan'],term,'glossary_definition',members,'headword and hanging-indented continuation in this column')
+        for r in sorted(lines,key=lambda r:(r['bbox'][1],r['bbox'][0])):
+            x=r['bbox'][0];text=r['text'].strip()
+            if x <= left+width*.009:
+                finish();term=None;members=[]
+                m=re.match(r"^([a-z][\wōū’'-]*(?: [a-z][\wōū’'-]*){0,3})\s+(?=[A-Z(“])",text)
+                if m:
+                    term='glossary/'+r['id']
+                    nodes[term]=dict(kind='term',role='glossary headword',text=m[1],regions=[r['id']],span=list(m.span(1)))
+            if term:members.append('line/'+r['id'])
+        finish()
+
+
+def semantic_graph(tree, registers=None):
+    """Resolve working relationships against addressable originals, with explicit alternatives."""
+    registers=iter(registers) if registers is not None else None
+    pages={}; claims=defaultdict(dict); wanted=set(); section_refs={}; source_ids={}
+    def question(scan,subject,relation):
+        key=(scan,subject,relation);wanted.add(key);return key
+    def propose(scan,subject,relation,targets,basis):
+        key=question(scan,subject,relation)
+        option=tuple(sorted({(scan,t) if isinstance(t,str) else tuple(t) for t in targets}))
+        if option:claims[key].setdefault(option,set()).add(basis)
+    def area(box):return max(0,box[2]-box[0])*max(0,box[3]-box[1])
+    def overlap(a,b):return max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]))
+    def parent_ref(ref):
+        return section_refs.get(tuple(ref)) if ref else None
+    for p in tree['pages']:
+        scan=p['scan'];src=p.get('original_sha256') or p['source']
+        register=next(registers,None) if registers is not None else {}
+        if register is None:raise ValueError(f'Missing source structure on scan {scan}')
+        if register and register['original']!=src:raise ValueError(f'Structure belongs to another original on scan {scan}')
+        nodes={k:dict(v) for k,v in register.get('nodes',{}).items()}
+        for key,node in nodes.items():
+            if node.get('source_id'):source_ids[scan,'source_paragraph/'+node['source_id']]=key
+        pages[scan]=dict(scan=scan,source=p['source'],original=src,dimensions=p['dimensions'],mode=p['writing_mode'],
+                         register=register.get('register'),nodes=nodes,links=[])
+        for sub,rel,to,why in register.get('facts',[]):propose(scan,sub,rel,to,why)
+    if registers is not None and next(registers,None) is not None:raise ValueError('Extra source structure after the last scan')
+    for origin,records in [('inferred',tree['sections']),('registered',tree['registered_sections'])]:
+        for s in records:
+            scan,rid=s['start']; key='section/'+rid
+            node=dict(kind='section',role='chapter' if s.get('level')==1 else 'subsection',text=s['title'],origin=origin)
+            if s.get('witness',{}).get('opening_offsets'):node['offsets']=s['witness']['opening_offsets']
+            pages[scan]['nodes'][key]=node;section_refs[(scan,rid)]=(scan,key)
+            w=s.get('witness',{});toc=w.get('contents_page')
+            if toc in pages:
+                for rg in w.get('regions',[]):
+                    if rg:propose(toc,'line/'+rg,'contents_destination',[[scan,key]],'contents row, printed folio and registered heading')
+            for toc,rg,folio in s.get('contents',[]):
+                propose(toc,'line/'+rg,'contents_destination',[[scan,key]],'printed contents title and repeated folio offset')
+    for origin,records in [('inferred',tree['sections']),('registered',tree['registered_sections'])]:
+        for s in records:
+            parents=s.get('parent_candidates',[]) or [s.get('parent')]
+            for ref in parents:
+                parent=parent_ref(ref)
+                if parent:propose(s['start'][0],'section/'+s['start'][1],'heading_parent',[parent],origin+' parent range')
+    for p in tree['pages']:
+        scan=p['scan']; pg=pages[scan]; nodes=pg['nodes']
+        rg={r['id']:r for r in p['regions']}
+        semantic_input=bool(pg['register'])
+        local_sections=[v for r in p['registered_sections'] if (v:=parent_ref(r))]
+        def region_box(ids):
+            boxes=[rg[i]['bbox'] for i in ids if i in rg and rg[i].get('bbox')]
+            return [min(b[0] for b in boxes),min(b[1] for b in boxes),max(b[2] for b in boxes),max(b[3] for b in boxes)] if boxes else None
+        def basic(kind,role,text,box,regions):
+            node=dict(kind=kind,role=role)
+            if text:node['text']=text
+            if box:node['bbox']=box
+            if regions:node['regions']=regions
+            return node
+        for rid,r in rg.items():
+            if not r.get('text'):continue
+            key='line/'+rid
+            nodes[key]=basic('line',r.get('role') or r['kind'],r['text'],r.get('bbox'),[])
+            if r.get('offsets'):nodes[key]['offsets']=r['offsets']
+        by_region=defaultdict(list);head_at=defaultdict(list); aliases={}
+        for k,n in nodes.items():
+            ids=n.get('regions',[])
+            if ids and not n.get('bbox'):
+                box=region_box(ids)
+                if box:n['bbox']=box
+            if n['kind']=='paragraph':
+                for rid in ids:by_region[rid].append(k)
+            if n['kind']=='heading':
+                for rid in ids:head_at[rid].append(k)
+            if n['kind']=='leaf_section':aliases[n.get('side')]=k
+        for a in p['paragraphs']:
+            rid=a['start'][1];originals=a['lines']
+            missing=[x for x in originals if x not in by_region]
+            if not missing:continue
+            key='parsed_paragraph/'+rid
+            nodes[key]=basic('paragraph','parsed paragraph',' '.join(rg[x]['text'] for x in originals if x in rg),region_box(originals),list(originals))
+            for member in missing:by_region[member].append(key)
+        for rid,region in rg.items():
+            if region.get('role')=='entry' and 'line/'+rid in nodes:
+                if not semantic_input and not head_at[rid]:head_at[rid].append('line/'+rid)
+        def scope(node):
+            if aliases and node.get('bbox'):
+                x=(node['bbox'][0]+node['bbox'][2])/2
+                side='left' if x<p['dimensions'][0]/2 else 'right'
+                if side in aliases:return (scan,aliases[side])
+            if local_sections:return local_sections[-1]
+            ids=node.get('regions',[])
+            dest={parent_ref(rg[i].get('section')) for i in ids if i in rg}
+            dest.discard(None)
+            return dest.pop() if len(dest)==1 else None
+        def within_heading(node):
+            own=node.get('section_key')
+            if own and nodes.get('heading/'+own,{}).get('text'):return [(scan,'heading/'+own)]
+            if node.get('regions'):
+                starts={tuple(rg[i]['entry']) for i in node['regions'] if i in rg and rg[i].get('entry')}
+                candidates=[]
+                for s,id_ in sorted(starts):
+                    if s==scan:candidates.extend((s,x) for x in head_at[id_])
+                    elif s in pages:
+                        previous=pages[s]['nodes']
+                        heads=[(s,k) for k,v in previous.items() if v['kind']=='heading' and id_ in v.get('regions',[])]
+                        candidates.extend(heads or ([(s,'line/'+id_)] if not semantic_input and 'line/'+id_ in previous else []))
+                if candidates:return sorted(set(candidates))
+            return []
+        if any((s['title'] or '').casefold()=='glossary' and s['start'][0]<=scan<=s['end_scan'] for s in tree['registered_sections']):
+            _glossary_columns(p,nodes,propose)
+        for k,n in list(nodes.items()):
+            kind=n['kind'];role=n.get('role','')
+            if kind=='line':
+                question(scan,k,'line_paragraph')
+                members=sorted(set(by_region[k[5:]]))
+                if members:propose(scan,k,'line_paragraph',members,'source records containing this region')
+            if kind=='heading':
+                dest='heading/'+str(n.get('parent_id',''))
+                if dest in nodes and dest!=k:propose(scan,k,'heading_parent',[dest],'printed heading hierarchy')
+                elif parent:=scope(n):propose(scan,k,'heading_parent',[parent],'edition section interval')
+                else:question(scan,k,'heading_parent')
+            if kind=='paragraph':
+                question(scan,k,'paragraph_heading')
+                if not claims[(scan,k,'paragraph_heading')]:
+                    for head in within_heading(n):propose(scan,k,'paragraph_heading',[head],'printed heading and paragraph region')
+                if not claims[(scan,k,'paragraph_heading')] and (parent:=scope(n)):
+                    propose(scan,k,'paragraph_heading',[parent],'enclosing section interval')
+                if 'toc_entry' in role or role=='chapter_entry':
+                    question(scan,k,'contents_destination')
+                    for i in n.get('regions',[]):
+                        for target,why in list(claims.get((scan,'line/'+i,'contents_destination'),{}).items()):
+                            for basis in why:propose(scan,k,'contents_destination',target,basis)
+                if 'definition' in role or 'glossary' in role:
+                    match=re.match(r'^([^:\n]{1,75}):\s*(\S.*)',n.get('text',''),re.S)
+                    if match:
+                        term='term/'+k
+                        nodes[term]=dict(kind='term',role='headword',text=match[1],regions=n.get('regions',[]),span=[0,len(match[1])])
+                        propose(scan,term,'glossary_definition',[k],'printed headword and definition separator')
+                if 'caption' in role:question(scan,k,'caption_picture')
+                if role=='image_mei' or 'image_inscription' in role:question(scan,k,'inscription_picture')
+        for link in p['picture_links']:
+            id_=link['image'];r=rg[id_];key='detection/'+id_
+            nodes[key]=basic('detection','picture candidate','',r.get('bbox'),[])
+            for idx in link['verified_sets']:
+                reading=p['verified_picture_passages'][idx]
+                nodes[key].setdefault('reviewed_passage_sets',[]).append(reading)
+            if semantic_input:question(scan,key,'matches_picture')
+            else:
+                for off in link['captions']:
+                    if 'line/'+off[1] in nodes:propose(scan,key,'captioned_by',['line/'+off[1]],'printed caption and aligned picture candidate')
+                if link.get('entry'):
+                    s,rid=link['entry'];propose(scan,key,'picture_entry',[[s,'line/'+rid]],'printed entry interval')
+        if not semantic_input:
+            grouped=set()
+            for figure in p['figures']:
+                start=figure['caption'];targets=['detection/'+key for key in figure['components']]
+                propose(scan,'line/'+start[1],'caption_picture',targets,'captioned component group')
+                grouped.add(tuple(start))
+            for item in p['relations']:
+                if item['kind']=='caption_candidate' and tuple(item['passage']) not in grouped:
+                    subject='line/'+item['passage'][1];question(scan,subject,'caption_picture')
+                    for _,key in item['pictures']:propose(scan,subject,'caption_picture',['detection/'+key],'aligned caption candidate')
+        pictures={k:n for k,n in nodes.items() if n['kind']=='picture'}
+        dets={k:v['bbox'] for k,v in nodes.items() if v['kind']=='detection' and v.get('bbox')}
+        matched=set()
+        for k,box in dets.items():
+            scores=[]
+            for pic,n in pictures.items():
+                b=n.get('bbox')
+                if not b or area(b)<=0:continue
+                cross=overlap(box,b);union=area(box)+area(b)-cross
+                if union and cross/union>=.5:scores.append((cross/union,pic))
+            best=max((score for score,_ in scores),default=0)
+            close=[pic for score,pic in scores if score>=best-.08]
+            for pic in close:propose(scan,k,'matches_picture',[pic],'overlap of stored source and detector rectangles')
+            if len(close)==1:matched.add(close[0])
+        context={k:v for k,v in nodes.items() if v['kind']=='heading' and v.get('bbox') and v.get('role')=='dictionary_entry_heading'}
+        interior=defaultdict(list)
+        for pic,n in pictures.items():
+            box=n.get('bbox');question(scan,pic,'picture_text')
+            if p['writing_mode']=='vertical-rl' or claims.get((scan,pic,'picture_entry')):question(scan,pic,'picture_entry')
+            question(scan,pic,'picture_section')
+            if parent:=scope(n):propose(scan,pic,'picture_section',[parent],'registered section interval')
+            if box and context and not claims[(scan,pic,'picture_entry')]:
+                x=(box[0]+box[2])/2;mid=p['dimensions'][0]/2
+                choices=[(v['bbox'][2],k) for k,v in context.items() if (v['bbox'][2]>=mid)==(x>=mid) and v['bbox'][2]>=x]
+                basis='preceding printed entry on the same vertical leaf'
+                if not choices and x<mid and not aliases and p['writing_mode']=='vertical-rl':
+                    choices=[(v['bbox'][2],k) for k,v in context.items() if v['bbox'][0]>=mid]
+                    basis='last printed entry on the preceding right leaf of this spread'
+                if choices:propose(scan,pic,'picture_entry',[min(choices)[1]],basis)
+            if not box or pic not in matched or n.get('role') in ('entry_context','context_window') or n.get('context_window'):continue
+            for rid,r in rg.items():
+                b=r.get('bbox');text=r.get('text','').strip()
+                if not b or not text or area(b)<=0 or len(text)>52:continue
+                if r.get('role') in ('heading','entry','header','footer') or r['kind'] in ('folio','running_footer','running_header'):continue
+                if overlap(b,box)/area(b)>=.93:interior[rid].append(pic)
+        printed=defaultdict(list)
+        for rid,owners in interior.items():
+            for pic in owners:
+                propose(scan,'line/'+rid,'text_inside_picture',[pic],'OCR box inside a matched picture rectangle')
+            if len(owners)==1:printed[owners[0]].append('line/'+rid)
+        entry_text=defaultdict(set)
+        for k,n in nodes.items():
+            if n['kind']!='paragraph' or not n.get('text'):continue
+            for relation in ('paragraph_entry','paragraph_heading'):
+                options=claims.get((scan,k,relation),{})
+                if len(options)==1:
+                    for owner in next(iter(options)):entry_text[owner].add(k)
+        for pic,n in pictures.items():
+            # A single target set can include a caption and several associated passages.
+            targets=set()
+            for relation in ('inscribed_by','captioned_by','described_by'):
+                options=claims.get((scan,pic,relation),{})
+                for option in options:targets.update(option)
+            if targets:propose(scan,pic,'picture_text',targets,'registered scoped picture texts')
+            if printed[pic]:
+                propose(scan,pic,'interior_ocr',printed[pic],'positioned OCR fragments within a matched depiction')
+            owners=claims.get((scan,pic,'picture_entry'),{})
+            if owners:question(scan,pic,'entry_context')
+            for option in owners:
+                paragraphs=set().union(*(entry_text[o] for o in option))
+                if paragraphs:propose(scan,pic,'entry_context',sorted(paragraphs),'picture and paragraphs share this entry or heading')
+            if not owners and p['writing_mode']=='vertical-rl':question(scan,pic,'entry_context')
+        for panel in pictures:
+            for parents in claims.get((scan,panel,'panel_parent'),{}):
+                for parent in parents:
+                    for relation in ('captioned_by','described_by','inscribed_by'):
+                        for assignments in claims.get((*parent,relation),{}):
+                            propose(scan,panel,'panel_group_'+relation,assignments,'text belongs to the registered parent figure')
+        for item in p.get('relations',[]):
+            if item['kind']=='paragraph_continuation_candidate':
+                previous=item['previous'];key='line/'+item['passage'][1]
+                propose(scan,key,'possible_continuation',[[previous[0],'line/'+previous[1]]],'adjacent paragraphs, open sentence and matching section')
+        pg['source_holds']=p.get('holds',[])
+    _vertical_folios(tree,pages,propose,question)
+    counts=defaultdict(Counter)
+    for key in sorted(wanted):
+        scan,subject,rel=key
+        if subject not in pages[scan]['nodes']:continue
+        options=[];unbound=[]
+        canonical=defaultdict(set)
+        for targets,bases in claims[key].items():
+            resolved=tuple(sorted({(s,source_ids.get((s,t),t)) for s,t in targets}))
+            if rel=='contents_destination' and len(resolved)==1:
+                s,t=resolved[0];target=pages.get(s,{}).get('nodes',{}).get(t,{})
+                if target.get('kind')=='section' and target.get('text'):
+                    title=target['text'].casefold().strip()
+                    choices=[k for k,v in pages[s]['nodes'].items() if v['kind']=='section' and v.get('origin')=='registered' and (v.get('text') or '').casefold().strip()==title]
+                    if len(choices)==1:resolved=((s,choices[0]),)
+            canonical[resolved].update(bases)
+        for targets,bases in sorted(canonical.items()):
+            if all(s in pages and t in pages[s]['nodes'] for s,t in targets):
+                options.append(dict(targets=targets,basis=sorted(bases)))
+            else:unbound.append(dict(targets=targets,basis=sorted(bases)))
+        status='open' if unbound or len(options) not in (1,2) else 'A' if len(options)==1 else 'B'
+        row=dict(subject=subject,relation=rel,status=status,alternatives=options)
+        if unbound:row['unresolved']=unbound
+        if status=='open':row['reason']='source target missing' if unbound else 'more than two supported alternatives' if options else 'no supported target'
+        pages[scan]['links'].append(row);counts[rel][status]+=1
+    return dict(schema='book-layout-semantic-links-v1',edition=tree['edition'],forecast=tree['forecast'],coverage=dict(counts),pages=list(pages.values()))

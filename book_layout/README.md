@@ -25,6 +25,19 @@ python -m pip install '.[layout]'
 python -m book_layout parse input.pdf --output tree.json
 ```
 
+## Read source-linked paragraphs and pictures
+
+```sh
+python -m book_layout parse book_layout/benchmark/fujishiro-shinto.json.gz --links --page 63 --output page.json
+python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --links --output volume.json
+```
+
+Both commands fit the whole edition. Omitting `--page` exports every scan. `coverage` always describes the edition. Each returned page identifies its original, dimensions and reading mode. Use a link's `subject` to find its node on that scan. Follow each `[scan, node ID]` in `alternatives[].targets` to the printed evidence. Read the node's role, text, source region IDs, rectangle and offsets where available. Some retained records have only a region reference or an enclosing section.
+
+The parser first locates sections from contents, repeated title styles and printed folios. On vertical spreads it checks the right leaf first and reads columns downwards, moving left. It pairs vertical index labels with printed numbers and compares the numbered leaf's heading. Hanging indents help join English glossary definitions. Picture and paragraph records that share an entry retain that scope. A separate geometric test places an OCR line inside a picture if its rectangle is at least 93% enclosed and a detector identifies a matching picture. OCR within the field can still be incomplete or wrong. Caption and inscription registers, cross-scan quotations and panel-parent references supply more specific links.
+
+`A` gives one supported assignment, which can contain multiple joint targets. `B` gives two distinct assignments and their evidence. `open` gives the missing target or remaining alternatives. For example, the far-right photograph on Shintō scan 63 has a visible OCR fragment and an open entry. Each edition's coverage and spot checks are in [the benchmark](benchmark/RESULTS.md#working-picture-and-passage-links).
+
 ## From contents to a picture and the paragraph that describes it
 
 The four-scan atlas example is original teaching material. Its contents on scan 1 list *1 Landforms* and *1.1 Valleys* on printed page 10. Open `atlas.json` after running the first command and follow these decisions. [Example input](benchmark/atlas-example.json)

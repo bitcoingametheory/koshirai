@@ -3133,7 +3133,7 @@
   ],
   "token_accounting": {
     "unit": "native input plus output; cached input is included in input",
-    "cutoff_utc": "2026-11-28 23:38:53",
+    "cutoff_utc": "2026-11-29 01:28:16",
     "direct_task_totals": {
       "Picture association and whole-page review": {
         "input": 1478920205,
@@ -3144,20 +3144,20 @@
         "last_record_utc": "2026-11-27 14:29:25"
       },
       "Sectioning, general parser and publication": {
-        "input": 344483069,
-        "cached_input": 341329536,
-        "uncached_input": 3153533,
-        "output": 1094915,
-        "total": 345577984,
-        "last_record_utc": "2026-11-28 23:38:53"
+        "input": 359942847,
+        "cached_input": 356617728,
+        "uncached_input": 3325119,
+        "output": 1154507,
+        "total": 361097354,
+        "last_record_utc": "2026-11-29 01:28:16"
       }
     },
     "combined_direct_tasks": {
-      "input": 1823403274,
-      "cached_input": 1758396416,
-      "uncached_input": 65006858,
-      "output": 8719956,
-      "total": 1832123230
+      "input": 1838863052,
+      "cached_input": 1773684608,
+      "uncached_input": 65178444,
+      "output": 8779548,
+      "total": 1847642600
     },
     "earlier_related_english_proof": {
       "total": 1103121,
@@ -3922,6 +3922,17 @@
         "uncached_input": 119897,
         "output": 56459,
         "total": 20069604
+      },
+      {
+        "hour_utc": "2026-11-29T01:00Z",
+        "task": "Sectioning, general parser and publication",
+        "phase": "implementation",
+        "events": 3,
+        "input": 15459778,
+        "cached_input": 15288192,
+        "uncached_input": 171586,
+        "output": 59592,
+        "total": 15519370
       }
     ],
     "nested_windows": [
@@ -3987,13 +3998,21 @@
       {
         "name": "Re-examination of publisher research and prospective tests",
         "start_total": 301848418,
-        "spent": 43729566,
+        "spent": 50073643,
         "allowance": 50000000,
-        "as_of_utc": "2026-11-28 23:38:53",
+        "as_of_utc": "2026-11-29T01:08:11.190Z",
         "published_snapshot": {
-          "as_of_utc": "2026-11-28 23:08:00",
-          "spent": 33551872
-        }
+          "as_of_utc": "2026-11-28 23:38:53",
+          "spent": 43729566
+        },
+        "closed_at_next_authorization": true
+      },
+      {
+        "name": "Working edition relationships and original-page spot checks",
+        "start_total": 351922061,
+        "spent": 9175293,
+        "allowance": 40000000,
+        "as_of_utc": "2026-11-29 01:28:16"
       }
     ],
     "per_method_tokens": null,
@@ -12669,5 +12688,85 @@
       "paragraph_grouping_gains": 3606,
       "paragraph_grouping_losses": 134
     }
-}
+},
+  "working_edition_relationships": {
+    "coverage": {
+      "koto": {
+        "scans": 243,
+        "observed_regions": 16968,
+        "selected_ocr_regions": 15430,
+        "registered_picture_passage_edges": 1783,
+        "registered_edge_scans": 228,
+        "picture_records": 1620,
+        "previous_pictures_with_saved_edges": 1533,
+        "entry_context": 1529,
+        "interior_ocr": 58,
+        "scoped_text": 876,
+        "parent_figure_context": 0,
+        "existing_entry_passages": 667,
+        "union": 1550,
+        "newly_addressed": 17,
+        "without_these_links": 70,
+        "paragraphs": 3139,
+        "source_scopes": {"dictionary_entry_description":111,"shared_dictionary_entry_context":794,"direct_visible_image_inscription":855,"explicit_printed_caption":16,"explicit_local_hamon_caption":1,"figure_description":4,"explicit_paired_example_caption":2},
+        "coverage": {"matches_picture":{"open":546,"B":143,"A":847},"line_paragraph":{"A":15424},"paragraph_heading":{"open":50,"A":5802,"B":160},"contents_destination":{"A":20,"open":58,"B":6},"listed_folio":{"A":73,"open":11},"entry_heading":{"A":124},"heading_parent":{"A":808},"paragraph_entry":{"A":1840,"B":38},"inscription_picture":{"A":855},"entry_context":{"A":1529,"open":91},"entry_passages":{"A":667},"picture_entry":{"A":1607,"open":13},"picture_section":{"A":1617,"open":3},"picture_text":{"open":744,"A":876},"inscribed_by":{"A":855},"folio_evidence":{"A":360},"caption_picture":{"A":17,"open":84},"captioned_by":{"A":19},"text_inside_picture":{"A":83,"B":1},"interior_ocr":{"A":58},"described_by":{"A":4},"leaf_section":{"A":8}},
+        "contents_rows_by_status": {"A":20,"open":58,"B":6},
+        "withheld_heading_agreement": {"abstained":1},
+        "spot_checks": {"6":{"original":"dff547bdffc010f7e626d0c5def6cf099a5d065b09c07ea5b9007c8a5d0f3e60","observation":"Two bound leaves have ruled horizontal bands. Each vertical index column pairs a short label with digits below.","status":{"line_paragraph":273,"contents_destination":18,"listed_folio":65,"paragraph_heading":16}},"20":{"original":"215d85dfe2622224e000e46c63a30d76683a6f809531645dfa0d712dfc41655a","observation":"Two diamond headings on the right. The left leaf contains two photographic views and one drawing; the text beside the drawing is outside it.","status":{"matches_picture":6,"folio_evidence":2,"heading_parent":2,"line_paragraph":51,"paragraph_heading":20,"paragraph_entry":8,"inscription_picture":3,"entry_context":5,"entry_passages":2,"picture_entry":6,"picture_section":6,"inscribed_by":3,"picture_text":3}},"63":{"original":"6c4dbfcfb380c936c3db7aea2992a153a18a4e5c948f47a2a7ad4781da1a3acf","observation":"Five pictured views span two leaves. Two headings interrupt the right leaf. Captions and neighboring commentary occupy separate vertical lines.","status":{"matches_picture":6,"entry_heading":2,"folio_evidence":1,"heading_parent":2,"line_paragraph":56,"text_inside_picture":1,"paragraph_heading":33,"caption_picture":2,"paragraph_entry":17,"inscription_picture":4,"captioned_by":2,"entry_context":12,"interior_ocr":1,"picture_entry":13,"picture_section":13,"picture_text":6,"inscribed_by":4,"entry_passages":7}},"236":{"original":"baba05855fc83b479579736aa7517cb6934ae75155bd03d50f501730a9eb1a1d","observation":"The final two catalogue entries and end notice occupy the right leaf. The chronology title opens on the left.","status":{"heading_parent":2,"leaf_section":1,"line_paragraph":25,"paragraph_heading":4,"entry_context":1,"picture_entry":1,"picture_section":1}}},
+        "forecast": "696abca569014e1c172cf26da17ea150e7c6de5dfd925d251a5b4ed40abb57ef"
+      },
+      "shinto": {
+        "scans": 258,
+        "observed_regions": 17032,
+        "selected_ocr_regions": 15065,
+        "registered_picture_passage_edges": 37,
+        "registered_edge_scans": 7,
+        "picture_records": 1210,
+        "previous_pictures_with_saved_edges": 28,
+        "entry_context": 807,
+        "interior_ocr": 492,
+        "scoped_text": 10,
+        "parent_figure_context": 0,
+        "existing_entry_passages": 22,
+        "union": 950,
+        "newly_addressed": 922,
+        "without_these_links": 260,
+        "paragraphs": 4107,
+        "source_scopes": {"dictionary_entry_description":24,"explicit_printed_caption":10,"figure_description":3},
+        "coverage": {"matches_picture":{"open":953,"A":1012,"B":1},"line_paragraph":{"A":15062},"paragraph_heading":{"open":24,"A":6510,"B":178},"contents_destination":{"A":4,"open":56,"B":4},"listed_folio":{"A":22,"open":42},"heading_parent":{"A":849},"entry_context":{"open":403,"A":807},"picture_entry":{"A":849,"open":361},"picture_section":{"A":1210},"picture_text":{"open":1200,"A":10},"text_inside_picture":{"A":704},"interior_ocr":{"A":492},"entry_heading":{"A":27},"paragraph_entry":{"A":103,"B":5},"entry_passages":{"A":22},"folio_evidence":{"A":159},"caption_picture":{"A":8,"open":8},"captioned_by":{"A":9},"described_by":{"A":3},"leaf_section":{"A":4},"possible_continuation":{"A":1}},
+        "contents_rows_by_status": {"A":4,"open":56,"B":4},
+        "withheld_heading_agreement": {"matched":817},
+        "spot_checks": {"5":{"original":"faa49c46f23d07e02a02d655f0be8c42a1cb0adc95aca68d69eba42385f14107","observation":"Two ruled contents leaves, with several bands of vertical label, leader and printed number. Each band must be read from its right edge.","status":{"line_paragraph":283,"contents_destination":4,"listed_folio":22,"paragraph_heading":16}},"63":{"original":"67450b2b3ff31c697314dcd9cfc26138e6d14d738cc47ec2315438e32a8621a2","observation":"Six photographed subjects. Two left-of-heading subjects on the right leaf relate to the right-hand entry. The three on the left follow the left-hand entry. The far-right single view precedes the local headings and its owner is left open.","status":{"matches_picture":3,"heading_parent":3,"line_paragraph":36,"text_inside_picture":2,"paragraph_heading":31,"entry_context":5,"picture_entry":5,"picture_section":6,"interior_ocr":2}},"95":{"original":"141a4c1b6d5b360e2995001a804aab5c3963ffb5152d064dd5dc5f05b72a8bfa","observation":"Eight visible subjects. The right leaf has four views and no new diamond heading. The left leaf has four views and a heading between two pairs. Only the leftmost pair follows that heading. Detector splitting can give more than eight records.","status":{"matches_picture":9,"heading_parent":1,"line_paragraph":27,"text_inside_picture":8,"paragraph_heading":12,"interior_ocr":5,"picture_section":9,"entry_context":2,"picture_entry":2}},"253":{"original":"7b236e1442da5c37ddfae7f437df09a70efcd11fc28774eeed175820ffee3a71","observation":"The end notice is on the right leaf. The framed chronology title occupies the left.","status":{"leaf_section":1,"line_paragraph":21,"paragraph_heading":2,"picture_section":1}}},
+        "forecast": "3b92e7571542c2494e5485e18a0706e65e115f346c15c9ef7e2f71444952ed12"
+      },
+      "english_reference": {
+        "scans": 376,
+        "observed_regions": 25980,
+        "selected_ocr_regions": 24589,
+        "registered_picture_passage_edges": 383,
+        "registered_edge_scans": 50,
+        "picture_records": 1083,
+        "previous_pictures_with_saved_edges": 215,
+        "entry_context": 0,
+        "interior_ocr": 8,
+        "scoped_text": 322,
+        "parent_figure_context": 343,
+        "existing_entry_passages": 0,
+        "union": 667,
+        "newly_addressed": 452,
+        "without_these_links": 416,
+        "paragraphs": 15755,
+        "source_scopes": {"saved_explicit_description":383},
+        "coverage": {"matches_picture":{"open":598,"A":98,"B":419},"line_paragraph":{"A":24518,"open":174},"paragraph_heading":{"open":38,"A":17052},"picture_section":{"open":16,"A":1067},"picture_text":{"open":761,"A":322},"panel_parent":{"A":552},"text_inside_picture":{"A":50},"interior_ocr":{"A":8},"heading_parent":{"open":23,"A":757},"contents_destination":{"A":430,"open":82,"B":22},"possible_continuation":{"A":84},"row_table":{"A":931},"described_by":{"A":300},"panel_group_described_by":{"A":300},"reference_paragraph":{"A":185},"caption_picture":{"A":98,"open":498},"captioned_by":{"A":98},"panel_group_captioned_by":{"A":119},"glossary_definition":{"A":552}},
+        "contents_rows_by_status": {"open":82,"A":212,"B":11},
+        "withheld_heading_agreement": {}
+      }
+    },
+    "units": "Distinct source picture records with one or more category-specific text relationships. Panels can share parent text. A single picture can belong to several categories.",
+    "semantic_model_calls_per_replay": 0,
+    "spot_checked_originals": 12,
+    "withheld_same_leaf": 570,
+    "withheld_across_spread": 817,
+    "withheld_denominator": 817
+  }
 }

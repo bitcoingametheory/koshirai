@@ -238,3 +238,33 @@ def test_paragraph_replay_keeps_documents_without_scored_paragraphs(tmp_path, mo
     result = comphrdoc.replay(archive, tmp_path/'replay', 'spacing')
     assert result['editions'] == result['pages'] == 1
     assert result['counts']['grouping_gains'] == result['counts']['grouping_losses'] == 0
+
+
+def test_shinto_source_links_and_open_leading_picture(tmp_path):
+    path = tmp_path / 'relationships.json'
+    with patch.object(socket.socket, 'connect', side_effect=AssertionError('network access')):
+        main(['parse', str(BENCHMARK / 'fujishiro-shinto.json.gz'), '--links',
+              '--page', '63', '--output', str(path)])
+    graph = json.loads(path.read_bytes())
+    page, = graph['pages']
+    assignments = {link['subject']: link for link in page['links'] if link['relation'] == 'picture_entry'}
+    assert len(assignments) == 6
+    actual = {}
+    for subject, link in assignments.items():
+        if link['status'] == 'A':
+            (scan, heading), = link['alternatives'][0]['targets']
+            assert scan == 63
+            actual[subject.rsplit('-', 1)[1]] = page['nodes'][heading]['text']
+    assert actual == {'0': '◇賴貞源', '1': '◇賴貞源', '4': '◇大道陸奥守', '5': '◇大道陸奥守', '6': '◇大道陸奥守'}
+    assert assignments['picture/1116191:63:shape-2']['status'] == 'open'
+    assert len(page['original']) == 64
+
+
+def test_caption_group_from_file_without_a_source_register(tmp_path):
+    path = tmp_path / 'atlas.json'
+    main(['parse', str(BENCHMARK / 'atlas-example.json'), '--links', '--output', str(path)])
+    graph = json.loads(path.read_bytes())
+    page = graph['pages'][1]
+    caption, = [link for link in page['links'] if link['relation'] == 'caption_picture']
+    assert caption['status'] == 'A'
+    assert set(tuple(t) for t in caption['alternatives'][0]['targets']) == {(2, 'detection/map')}

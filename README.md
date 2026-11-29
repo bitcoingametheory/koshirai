@@ -17,6 +17,8 @@ The parser can learn vertical register spacing on witnessed columns and compare 
 
 Across the two Fujishiro editions, a model trained on either volume found all six registered section openings in the other. Picture boundaries remain harder. On Shintō scan 63, the parser proposed six views. Two independent readers marked 10 and 7 candidates and both left the middle view on the left leaf unresolved. **0 of 3 benchmark books** have independently verified pictures and complete sets of related passages throughout. [Scan 63 and the two readings](book_layout/benchmark/RESULTS.md#shinto-scan-63) · [Original spread](https://dl.ndl.go.jp/pid/1116191/1/63)
 
+Shintō's 37 previously saved picture–passage pairs reached 28 picture records. The mechanical relationship pass now locates relevant text for 950 of the same 1,210 records. Read the relationship type to distinguish a shared entry, text enclosed by a photograph, and a caption for a particular view. The two public Fujishiro fixtures reproduce these assignments offline. [Commands and graph format](book_layout/README.md#read-source-linked-paragraphs-and-pictures) · [Coverage and original-page checks](book_layout/benchmark/RESULTS.md#working-picture-and-passage-links)
+
 ## Reading a whole edition
 
 A book-level implementation can start with the selected text and positioned regions already available for each scan. The contents, printed folios and repeated headings establish the section. Within that section, the opening of the next entry limits how far a biography or catalogue description can extend. A caption or inscription may refer to one view, several views, or the entry as a whole. Record each relationship with the original page, coordinates and text offsets.

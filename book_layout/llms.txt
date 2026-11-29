@@ -1,5 +1,8 @@
 # Koshirai book_layout
 Manual: [README.md](README.md)
+Semantic graph command: `python -m book_layout parse INPUT --links [--page SCAN] [--output FILE]`.
+Schema: `book-layout-semantic-links-v1`; index nodes by (scan, node ID), follow alternatives[].targets, inspect basis and native bbox. A = one assignment, B = two alternatives, open = missing/unbounded. Multiple targets in one alternative share the relationship. Use entry_context for shared text, interior_ocr for text position, picture_text for registered picture-specific text, panel_group_* for parent figure context. Contents and glossary links retain their source regions. The two Fujishiro fixtures include portable source registers. Whole-edition coverage survives a one-scan selection.
+
 Original goal, candidate methods and references: [RESEARCH.md](RESEARCH.md)
 Observed outcomes, token definitions and limits: [benchmark/RESULTS.md](benchmark/RESULTS.md)
 Machine-readable results, unit-level comparisons, method register and accounting: [benchmark/results.json](benchmark/results.json)
