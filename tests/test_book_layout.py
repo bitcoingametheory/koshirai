@@ -744,3 +744,31 @@ def test_reviewed_nested_title_retains_the_superseded_interval():
     assert leaf['nodes'][address[1]]['text'] == 'Which valley?'
     saved = leaf['nodes'][edge['subject']]['superseded_heading']
     assert saved == dict(targets=[list(target)], basis=prior['basis'], render_sha256=review['render_sha256'])
+
+
+def test_original_review_corrects_a_same_page_figure_label():
+    from book_layout.document import parse_edition
+
+    labels = {'article': 'Lake habitats', 'figure': 'Water depth', 'body': 'Reeds grow in shallow water.'}
+    boxes = {'article': [20,20,150,35], 'figure': [170,50,260,62], 'body': [20,74,150,90]}
+    page = dict(scan=1, source='page-image', dimensions=[300,400], regions=[
+        dict(id=k, kind='line', text=t, bbox=boxes[k]) for k,t in labels.items()])
+    nodes = {'heading/'+k: dict(kind='heading', role='heading', text=labels[k], regions=[k])
+             for k in ('article','figure')}
+    nodes['paragraph/body'] = dict(kind='paragraph', role='body', section_key='figure', regions=['body'])
+    register = dict(original='page-image', register='layout', nodes=nodes)
+    claim = dict(lines=['body'], titles=['article'])
+    review = dict(scan=1, source='page-image', dimensions=[300,400], render_sha256='e'*64,
+                  method='checked article column and neighboring figure', regions=[], paragraph_headings=[claim])
+    def result():
+        leaf = parse_edition([page], registers=[register], observed_regions=[review])[1]['pages'][0]
+        edge = next(e for e in leaf['links'] if (e['subject'],e['relation'])==('paragraph/body','paragraph_heading'))
+        return edge,leaf['nodes']['paragraph/body']
+    assert result()[0]['status']=='open'
+    claim['supersedes'] = [1,'heading/absent']
+    assert result()[0]['status']=='open'
+    claim['supersedes'] = [1,'heading/figure']
+    edge,body = result()
+    assert edge['status']=='linked' and edge['alternatives'][0]['targets']==((1,'heading/article'),)
+    assert body['superseded_heading']['targets']==[[1,'heading/figure']]
+    assert body['superseded_heading']['render_sha256']==review['render_sha256']

@@ -36,7 +36,7 @@ On original periodical pages, two marked prompts appeared in the same printed co
 | --- | --- |
 | Public Fujishiro editions | The portable graphs cover all 243 Kotō and 258 Shintō scans. All 74,425 relationship assignments, including open questions, matched the collection run. |
 | Frozen collection | Replaying the selected observations reproduced all 2,075 edition graphs across 82,048 available scans. The catalogue lists 88 additional scans. |
-| Semantic coverage | The selected collection has 5,846,020 linked and 1,749,227 open relationships. An original-page check measures whether a target has the correct scope. |
+| Semantic coverage | The selected collection has 5,846,019 linked and 1,749,228 open relationships. An original-page check measures whether a target has the correct scope. |
 | Separate test material | On 400 held scholarly documents, 3,442 of 6,030 headings had the correct parent and 5,168 of 39,027 complete paragraphs had the correct owner. On 132 patent prints, the parser recovered 1,041 complete claims out of 2,468. |
 
 The benchmark distinguishes supplied structure, inferred links and independent readings. It preserves the failures, alternative methods, token accounting and denominators. [Open questions by type](benchmark/RESULTS.md#what-the-open-questions-count) · [Experiments and results](benchmark/RESULTS.md) · [Machine-readable measurements](benchmark/results.json)

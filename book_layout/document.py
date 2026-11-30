@@ -1405,10 +1405,10 @@ def with_observed_regions(pages, observations):
                     scope.update(enclosing=outer,title_spans=[list(span) for span in spans])
                 if 'supersedes' in observation:
                     previous=observation['supersedes']
-                    if not ('enclosing' in scope and isinstance(previous,(list,tuple)) and len(previous)==2
-                            and type(previous[0]) is int and 0<previous[0]<scan
+                    if not (isinstance(previous,(list,tuple)) and len(previous)==2
+                            and type(previous[0]) is int and 0<previous[0]<=scan and (previous[0]==scan or 'enclosing' in scope)
                             and isinstance(previous[1],str) and previous[1]):
-                        raise ValueError('A reviewed replacement requires a nested title and an earlier heading address')
+                        raise ValueError('A replacement needs a heading on this scan or an earlier address for a nested title')
                     scope['supersedes']=list(previous)
                 scopes.append(scope)
             page['checked_heading_scopes']=scopes
@@ -2692,8 +2692,15 @@ def semantic_graph(tree, registers=None):
                     propose(scan,k,'paragraph_heading',[indexed[scan]],'sole indexed article covering this interior leaf')
                 for check in sorted(checked_scopes.get(tuple(n.get('regions',())),()),key=lambda c:'enclosing' in c):
                     basis=check['method']+' on source render '+check['render']
+                    current=claims[(scan,k,'paragraph_heading')]
+                    if previous:=check.get('supersedes'):
+                        prior=(tuple(previous),)
+                        inferred=current.get(prior)
+                        same_title=previous[0]==scan and nodes.get(previous[1],{}).get('regions')==check['titles']
+                        if not same_title and len(current)==1 and inferred and inferred<={'enclosing section interval','printed heading and paragraph region'}:
+                            n['superseded_heading']=dict(targets=[previous],basis=sorted(inferred),render_sha256=check['render'])
+                            del current[prior]
                     if outer:=check.get('enclosing'):
-                        current=claims[(scan,k,'paragraph_heading')]
                         parents=[]
                         for targets in current.keys() | claims.get((scan,k,'enclosing_heading'),{}).keys():
                             if len(targets)==1:
@@ -2709,12 +2716,6 @@ def semantic_graph(tree, registers=None):
                         literal=''.join(rg[rid]['text'][lo:hi] for rid,lo,hi in parts)
                         nodes[key]=dict(basic('heading','local item heading',literal,region_box(check['titles']),check['titles']),
                                         source_text_spans=parts)
-                        if previous:=check.get('supersedes'):
-                            earlier=(tuple(previous),)
-                            inferred=current.get(earlier)
-                            if len(current)==1 and inferred and inferred<={'enclosing section interval','printed heading and paragraph region'}:
-                                n['superseded_heading']=dict(targets=[previous],basis=sorted(inferred),render_sha256=check['render'])
-                                del current[earlier]
                         for old_basis in current.pop(broader,()):
                             propose(scan,k,'enclosing_heading',[parent],old_basis)
                         propose(scan,key,'heading_parent',[parent],basis)
