@@ -10,6 +10,8 @@ The semantic export also carries local writing direction, source and fitted orde
 
 A printed function and an opening can be checked separately. Among 20 positioned editorial labels examined on original leaves, all identified the printed function. Examples included a bibliography alongside a contents column, a chapter of references with a more specific subheading, and “Preface” repeated above continuing prose. A label supplies evidence about the local material while its depth and exact extent may remain open. The writing mode and order of text can also vary within a leaf. [W3C Requirements for Japanese Text Layout](https://www.w3.org/TR/jlreq/#major-differences-between-vertical-writing-mode-and-horizontal-writing-mode)
 
+A random sample of marked paragraphs exposed three distinct errors in article reconstruction. A headline can span several OCR boxes, a list can have its own entry headings, and a divider can be recorded as a paragraph. Among 24 proposed owners in one periodical family, 12 were exact. The selected parser accepts the individually verified assignments. [Article boundary and retrieval results](benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval)
+
 ## Design
 
 1. **Retain the observations.** Start from ordered scans with selected OCR and rectangles, a DjVuXML transcription, or a text-bearing PDF. Preserve the source, coordinates, reading order and available character offsets. Stored caption and entry assignments can be supplied with the edition.
@@ -34,7 +36,7 @@ On original periodical pages, two marked prompts appeared in the same printed co
 | --- | --- |
 | Public Fujishiro editions | The portable graphs cover all 243 Kotō and 258 Shintō scans. All 74,425 relationship assignments, including open questions, matched the collection run. |
 | Frozen collection | Replaying the selected observations reproduced all 2,075 edition graphs across 82,048 available scans. The catalogue lists 88 additional scans. |
-| Semantic coverage | The selected collection has 5,846,005 linked and 1,749,242 open relationships. An original-page check measures whether the selected target is correct. |
+| Semantic coverage | The selected collection has 5,846,020 linked and 1,749,227 open relationships. An original-page check measures whether a target has the correct scope. |
 | Separate test material | On 400 held scholarly documents, 3,442 of 6,030 headings had the correct parent and 5,168 of 39,027 complete paragraphs had the correct owner. On 132 patent prints, the parser recovered 1,041 complete claims out of 2,468. |
 
 The benchmark distinguishes supplied structure, inferred links and independent readings. It preserves the failures, alternative methods, token accounting and denominators. [Open questions by type](benchmark/RESULTS.md#what-the-open-questions-count) · [Experiments and results](benchmark/RESULTS.md) · [Machine-readable measurements](benchmark/results.json)
@@ -95,6 +97,8 @@ The indexed collection comprises 140 patent publications, 27 versioned repositor
 
 ### Research papers
 
+- Gutehrlé and Atanassova evaluated rules for the logical roles of OCR blocks in historical French periodicals. [Original article](https://arxiv.org/abs/2202.08125)
+- Kostelník, Beneš and Hradiš evaluated logical segments using foreground text pixels in historical Czech documents. [TextBite paper and dataset](https://arxiv.org/abs/2503.16664)
 - Fischer, Hartelt and Puppe (2023). [Line-Level Layout Recognition of Historical Documents with Background Knowledge](https://doi.org/10.3390/a16030136)
 - [Segmenting large historical notarial manuscripts into multi-page deeds](https://riunet.upv.es/server/api/core/bitstreams/8232a71a-0d0e-4b8b-b571-638370715ab8/content)
 - [HRDoc: Dataset and Baseline Method toward Hierarchical Reconstruction of Document Structures](https://arxiv.org/pdf/2303.13839)

@@ -6,6 +6,8 @@ The [pipeline diagram](../README.md#reading-a-whole-edition) and its [XML repres
 
 To follow a Fujishiro index row, open its `listed_folio` and `contents_destination` links. The first identifies the physical leaf, the second its named heading. `index_reading` and `heading_reading` point to retained OCR spans when the two optical records differ. A photograph can belong to a registered example group whose `entry_heading` supplies the smith. The source keeps its commentary windows separately identifiable. [Twenty-nine printed examples](benchmark/RESULTS.md#following-a-smith-index-to-its-printed-heading)
 
+When two titles occur on one leaf, verify the full printed headline, the local reading direction and the paragraph’s side of each divider. Check whether an image contains a reproduced inscription, or a directory contains a more specific named item. The retained graph can answer through the enclosing section while the local owner is open. [Measured paragraph retrieval](benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval)
+
 ## From OCR lines to a section
 
 A paragraph can span several printed columns. For vertical Japanese prose, the parser follows consecutive OCR lines from right to left. It joins neighboring columns when their width and top alignment agree and the first column ends mid-sentence. Indentation, a fresh opening, or a break in the retained sequence can start another paragraph. All member region IDs survive in the graph.

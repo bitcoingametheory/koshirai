@@ -6,7 +6,7 @@ In input packets, `pages[].source_order` carries retained OCR order and `pages[]
 
 ## Pipeline
 
-Use `parse INPUT --regions checks.json` for source-checked assignments. Follow `paragraph_heading` to the immediate owner and `heading_parent` outward. If a review replaces a previously inferred earlier heading, the paragraph keeps its address, basis and render checksum in `superseded_heading`. [Review input](README.md#supplemental-observations) · [Measured replay](benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay)
+Use `parse INPUT --regions checks.json` for source-checked assignments. Follow `paragraph_heading` to the immediate owner and `heading_parent` outward. If a review replaces a previously inferred earlier heading, the paragraph keeps its address, basis and render checksum in `superseded_heading`. [Review input](README.md#supplemental-observations) · [Measured replay](benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval)
 
 Read numeric depth from `level`, its evidence from `level_basis`, the parent from `heading_parent`, the printed function from `publication_role` when present, and paragraph ownership from `paragraph_heading`. Local heading nodes can have unknown depth. [Field guide](README.md#heading-depth-function-and-scope)
 
@@ -35,7 +35,7 @@ Use `outline FILE` to read `paragraph_owner_depth`, `single_owner_role` and `ran
 - A link records a `subject`, `relation`, `status` and candidate `alternatives`. Each alternative contains `targets` as scan/node pairs and a `basis`. Several targets in one alternative share a relationship. A link is `linked` when one target set resolves and none is unbound. An `open` link records its reason.
 - A lexical gap stays on the text node with its literal span. Keep two distinct, cited meanings when both are supported. Other gaps remain unresolved. These slots have their own counts.
 - For `--page SCAN`, fit the whole edition before filtering the output. `--tree` exports the intermediate forecast. Compare two saved forecasts with `verify BEFORE AFTER HELD`. Use `outline FILE` or `outline INDEX --work KEY` to inspect a saved result.
-- In `benchmark/results.json`, read `ten_hour_replay.frozen_collection.by_relation` for the final collection counts and `open_relationship_audit` for reasons. `overnight_reader_tasks.index_rows` contains the Fujishiro index checks.
+- In `benchmark/results.json`, read `article_boundary_audit` for selected counts, held-page accuracy and passage retrieval. The earlier `ten_hour_replay.frozen_collection.by_relation` and `open_relationship_audit` contain historical counts and reasons. `overnight_reader_tasks.index_rows` contains the Fujishiro index checks.
 
 [Input and commands](README.md#run-a-whole-edition) · [Code](document.py) · [Tested ownership questions](benchmark/RESULTS.md#what-the-open-questions-count) · [Bibliography](RESEARCH.md#research-source-index)
 

@@ -6,7 +6,7 @@ interpretation and historical identity. A plausible smith name is not proof of a
 
 Use the edition parser for a research PDF, a positioned OCR packet or a full volume. Its source-linked graph identifies the passage, the heading that immediately governs it and any larger section supported by the print. Read the line coordinates, transcript positions and heading depth from the same graph. [Field guide](book_layout/README.md#heading-depth-function-and-scope) · [Agent guide](llms.txt)
 
-The public package includes OCR adapters, layout and entry parsing, cited meaning selection and review tools. Operators provide storage, visual review and translation. The two Fujishiro editions are the public book examples. Other editions contribute aggregate measurements. [Benchmark and research-paper replay](book_layout/benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay)
+The public package includes OCR adapters, layout and entry parsing, cited meaning selection and review tools. Operators provide storage, visual review and translation. The two Fujishiro editions are the public book examples. Other editions contribute aggregate measurements. [Held paragraph and retrieval benchmark](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval)
 
 ## Reading a whole edition
 

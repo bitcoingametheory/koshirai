@@ -6,7 +6,7 @@ Use those owners; do not duplicate their workflow or create another parser/queue
 
 For edition parsing use `python -m book_layout parse INPUT --output edition.json`. Reuse selected OCR, offsets and positioned regions. The graph retains original references, shared target sets, open questions, reading-order slots, original transcript positions and margin exceptions. Review representative or disputed originals before adding a source-bound observation.
 
-[XML pipeline and graph contract](book_layout/llms.txt) · [Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
+[XML pipeline and graph contract](book_layout/llms.txt) · [Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Held paragraph and retrieval benchmark](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
 
 Use the edition outline to inspect paragraph owners by H1, H2, H3 and deeper ranks, including the printed evidence for each depth. A reconstructed vertical title lists its original glyph IDs in `regions`. Resolve them to page nodes to recover the full print span.
 
@@ -73,4 +73,4 @@ Use the [edition packet guide](book_layout/README.md#from-ocr-lines-to-a-section
 
 Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)
 
-Use the same edition command for research PDFs and positioned book packets. The graph keeps a reviewed immediate heading, its parent and any explicitly superseded earlier inference. [Current release measurements](book_layout/benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay) · [Review evidence fields](book_layout/README.md#supplemental-observations)
+Use the same edition command for research PDFs and positioned book packets. The graph keeps a reviewed immediate heading, its parent and any explicitly superseded earlier inference. [Current release measurements](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Review evidence fields](book_layout/README.md#supplemental-observations)

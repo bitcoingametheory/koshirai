@@ -1,5 +1,24 @@
 # Book layout experiments and token use
 
+## Article boundaries and paragraph retrieval
+
+The selected parser linked 15 previously open paragraphs to their printed headings in 15 editions. A comparison of every graph across 2,075 editions and 82,048 scans found 2,060 byte-identical editions. Every other relationship matched its previous value. The ordinary edition command reproduced all 15 targets from their source observations. Across the collection, 5,846,020 relationships are linked and 1,749,227 are open. Paragraph owners account for 1,608,421 linked and 1,323,069 open records, or 54.87% assigned.
+
+A trial used the direction and spacing of ordinary text columns and nearby titles to propose 21,457 assignments in 703 editions. Checks against printed dividers, adjacent headline fragments and short displays retained 8,397 proposals for consideration. A blinded review of 12 retained proposals found nine exact immediate owners. Two of six inspected vetoes also had the right owner. The rule remains experimental.
+
+One periodical family supplied 623,147 open paragraph records on multi-title pages. The rule proposed a link for 21,401. A separate random sample of 24 proposed links from 24 issues found 12 exact owners, four incomplete titles, six wrong items, one broader heading and one unresolved case. The 95% Wilson interval for confirmed exact ownership was 31%–69%. Of 12 sampled abstentions, ten had a visible owner, one marked a printed divider and one remained unresolved. This sample stayed outside the selected corrections.
+
+| Within-edition passage lookup | Correct at rank 1 | Correct in first 3 | Context tokens per top-three hit |
+| --- | ---: | ---: | ---: |
+| Local OCR context | 0/57 | 1/57 | 11,876 |
+| Prior graph | 28/57 | 28/57 | 407 |
+| All proposed links | 28/57 | 31/57 | 369 |
+| Selected graph | 29/57 | 36/57 | 300 |
+
+Each method had the same 57 title queries, scan and source-region identifiers and allowance of 192 SentencePiece tokens per candidate, up to three candidates. The passage and its heading were known for these lookup tasks. The 28 earlier controls still passed. The remaining 29 queries came from the page review, including cases used to correct the selected graph. These scores measure the ability to retrieve an identified passage. The separate probability sample measures transfer. In two unchanged location controls, the graph recovered 7/7 previous-leaf picture owners and 19/19 neighboring diagram links. The local geometry baselines recovered 6/7 and 12/19 respectively.
+
+The fixed-span audit found whole multi-column titles split into fragments, a directory heading assigned in place of a listed institution, and an inscription inside a photograph mistaken for a story heading. Finding a textual or visual match on the page leaves its role and scope to be checked against the print.
+
 ## Reviewed paragraph scope and research paper replay
 
 The same edition engine produced graphs for all 2,075 editions and 82,048 available scans. Compared with the preceding selection, 2,066 graphs matched byte for byte and 9 changed on reviewed originals. Two open paragraph questions gained a direct owner and 16 existing assignments moved to a more specific printed prompt. These 18 records represent 17 printed answers. The graph retains the earlier target and its evidence for ten explicitly superseded inferences. All other existing relationships matched. The replay also added 16 links to parent headings and 6 links to enclosing headings.
