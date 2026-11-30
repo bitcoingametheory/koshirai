@@ -20,13 +20,15 @@ A printed function and an opening can be checked separately. Among 20 positioned
 
 The output is a JSON graph. The project’s contribution is the combination of edition-wide inference, local ownership and replayable evidence in one parser. A reader can follow a contents row to a heading, then check the actual paragraph or illustration at its source. [XML pipeline](llms.txt) · [Implementation](document.py) · [Input and output](README.md#run-a-whole-edition)
 
+A source review can establish a nearer printed item while preserving the larger section. The latest test traces split names back to their literal slices on an original. [Observed local titles and held cases](benchmark/RESULTS.md#local-item-titles-inside-an-enclosing-heading)
+
 ## Evidence and limits
 
 | Test | Observed result |
 | --- | --- |
 | Public Fujishiro editions | The portable graphs cover all 243 Kotō and 258 Shintō scans. All 74,425 relationship assignments, including open questions, matched the collection run. |
 | Frozen collection | Replaying the selected observations reproduced all 2,075 edition graphs across 82,048 available scans. The catalogue lists 88 additional scans. |
-| Semantic coverage | The latest replay has 5,819,621 linked questions and 1,777,698 open. Most open questions ask which heading owns a paragraph. A target recorded as linked can still be wrong. |
+| Semantic coverage | The latest replay has 5,845,981 linked questions and 1,749,244 open. Most open questions ask which heading owns a paragraph. A target recorded as linked can still be wrong. |
 | Separate test material | On 400 held scholarly documents, 3,442 of 6,030 headings had the correct parent and 5,168 of 39,027 complete paragraphs had the correct owner. On 132 patent prints, the parser recovered 1,041 complete claims out of 2,468. |
 
 The benchmark distinguishes supplied structure, inferred links and independent readings. It preserves the failures, alternative methods, token accounting and denominators. [Open questions by type](benchmark/RESULTS.md#what-the-open-questions-count) · [Experiments and results](benchmark/RESULTS.md) · [Machine-readable measurements](benchmark/results.json)

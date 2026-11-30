@@ -1391,7 +1391,19 @@ def with_observed_regions(pages, observations):
                         or set(lines)&set(titles) or any(not regions.get(i,{}).get('bbox') or
                         not regions[i].get('text','').strip() for i in (*lines,*titles))):
                     raise ValueError('A heading review requires distinct positioned paragraph and title lines')
-                scopes.append(dict(lines=list(lines),titles=list(titles),render=render,method=record['method']))
+                scope=dict(lines=list(lines),titles=list(titles),render=render,method=record['method'])
+                if 'enclosing' in observation or 'title_spans' in observation:
+                    outer=observation.get('enclosing')
+                    spans=observation.get('title_spans',[])
+                    if (not isinstance(outer,str) or outer in (*lines,*titles) or not regions.get(outer,{}).get('bbox')
+                            or not regions[outer].get('text','').strip() or not isinstance(spans,(list,tuple)) or len(spans)!=len(titles)):
+                        raise ValueError('A nested heading needs a separate positioned enclosing title and one span per title line')
+                    for rid,span in zip(titles,spans):
+                        if (not isinstance(span,(tuple,list)) or len(span)!=2 or any(type(v)!=int for v in span)
+                                or not 0<=span[0]<span[1]<=len(regions[rid]['text'])):
+                            raise ValueError('Nested title span lies outside its source text')
+                    scope.update(enclosing=outer,title_spans=[list(span) for span in spans])
+                scopes.append(scope)
             page['checked_heading_scopes']=scopes
         by_scan[scan]=page
     return list(by_scan.values())
@@ -2671,7 +2683,30 @@ def semantic_graph(tree, registers=None):
                         propose(scan,k,'paragraph_heading',[label],'leading display and body share the verified transcript block and printed band')
                 if scan in indexed and not claims[(scan,k,'paragraph_heading')] and role in ('body','body_text','body_paragraph','parsed paragraph'):
                     propose(scan,k,'paragraph_heading',[indexed[scan]],'sole indexed article covering this interior leaf')
-                for check in checked_scopes.get(tuple(n.get('regions',())),()):
+                for check in sorted(checked_scopes.get(tuple(n.get('regions',())),()),key=lambda c:'enclosing' in c):
+                    basis=check['method']+' on source render '+check['render']
+                    if outer:=check.get('enclosing'):
+                        current=claims[(scan,k,'paragraph_heading')]
+                        parents=[]
+                        for targets in current.keys() | claims.get((scan,k,'enclosing_heading'),{}).keys():
+                            if len(targets)==1:
+                                owner_scan,owner_key=targets[0]
+                                if owner_scan==scan and nodes.get(owner_key,{}).get('regions')==[outer]:
+                                    parents.append(owner_key)
+                        parent=parents[0] if len(parents)==1 else 'display/'+outer
+                        if parent not in nodes:
+                            nodes[parent]=basic('heading','printed display',rg[outer]['text'],rg[outer]['bbox'],[outer])
+                        broader=((scan,parent),)
+                        parts=[[rid,*span] for rid,span in zip(check['titles'],check['title_spans'])]
+                        key='item_heading/'+sha256(json.dumps(parts,ensure_ascii=False).encode()).hexdigest()
+                        literal=''.join(rg[rid]['text'][lo:hi] for rid,lo,hi in parts)
+                        nodes[key]=dict(basic('heading','local item heading',literal,region_box(check['titles']),check['titles']),
+                                        source_text_spans=parts)
+                        for old_basis in current.pop(broader,()):
+                            propose(scan,k,'enclosing_heading',[parent],old_basis)
+                        propose(scan,key,'heading_parent',[parent],basis)
+                        propose(scan,k,'paragraph_heading',[key],basis)
+                        continue
                     targets=[]
                     for rid in check['titles']:
                         label='display/'+rid
@@ -2680,7 +2715,7 @@ def semantic_graph(tree, registers=None):
                             elif 'section/'+rid in nodes:label='section/'+rid
                             else:nodes[label]=basic('heading','printed display',rg[rid]['text'],rg[rid]['bbox'],[rid])
                         targets.append(label)
-                    propose(scan,k,'paragraph_heading',targets,check['method']+' on source render '+check['render'])
+                    propose(scan,k,'paragraph_heading',targets,basis)
                 if 'toc_entry' in role or role=='chapter_entry':
                     question(scan,k,'contents_destination')
                     for i in n.get('regions',[]):

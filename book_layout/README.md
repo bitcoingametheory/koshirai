@@ -251,6 +251,8 @@ python -m book_layout.benchmark.figure_pairs icml13_6.pdf paper-tree.json \
 
 A contents title identifies its destination. When a registered title matches the same positioned text span and has a unique parent, the graph records its witnessed depth in `level`, its original prediction in `forecast_level`, and the matching section in `rank_witness`. Following `heading_parent` gives the enclosing division. Repeated paragraph text can acquire exact offsets when every nonblank row in a separately retained reading order matches the selected transcript. Existing offsets are checked before new positions are accepted.
 
+A checked nested title uses the optional `enclosing` region ID and `title_spans` on a `paragraph_headings` observation. Each span is a half-open character interval in its corresponding title line. Supply the lines in printed order. The graph retains those slices in `source_text_spans`. Follow `paragraph_heading` to the item and `heading_parent` to its enclosing title. A previously supported broader assignment remains addressable via `enclosing_heading`.
+
 ## Inspect the evidence for a local heading
 
 For a title inside a packed contents column, follow `contents_destination` from its `contents_row`. Its `span` identifies the title in the source region. Use `paragraph_heading` on the destination page to find text under that opening. For a publisher's image URL, follow `cited_by_record` to the original byte range. For a vertical register, `entry_fields` returns one group of source lines. [Checked cases](benchmark/RESULTS.md#contents-paragraphs-and-published-assets)

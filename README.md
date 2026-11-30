@@ -19,6 +19,8 @@ The [paragraph and article benchmark](book_layout/benchmark/RESULTS.md#paragraph
 
 The edition parser exports heading depth, parentage, printed folios, paragraph owners and the reading order, transcript positions and coordinates of the contributing lines. Some standalone headings and folios have an explicit record even when their paragraph question is open. Its outline counts paragraph owners by heading depth and shows which ranks depend on type size. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
 
+Checked item names can span columns inside a larger heading. [Nested item benchmark](book_layout/benchmark/RESULTS.md#local-item-titles-inside-an-enclosing-heading)
+
 ## Reading a whole edition
 
 Koshirai works from the whole volume down to the individual passage. Repeated folios and heading styles establish where a section starts. Within it, reading order helps assign each paragraph, caption and picture to its owner. Each assignment points back to the original scan and the available region or text span.

@@ -1,5 +1,13 @@
 # Book layout experiments and token use
 
+## Local item titles inside an enclosing heading
+
+The parser can preserve two levels of ownership on a checked original. An events guide can contain several societies. Each society can have a venue or meeting paragraph. The graph links the paragraph to the named society, the society heading to the guide, and the paragraph to its previously supported enclosing heading. When a name continues across printed columns or shares a line with a telephone number, its source-text spans identify the exact characters.
+
+Of ten previously sampled paragraphs assigned only to a broader heading, eight now have a visually checked local title. Two remain partial. One passage is a dialogue turn and the other has competing display titles. Eight earlier controls and twelve further held editions also reproduced the printed item and its enclosing title. These are 28 observed assignments, checked through the default edition command. The twelve held editions include repeated publication formats. This is an item-level check; identifying a named exhibition or room within an item requires its own evidence.
+
+The full replay covered 82,048 scans in 2,075 editions. It changed 28 existing paragraph targets and added 28 heading-parent links and 28 links recording the enclosing heading. The other 2,047 edition graphs matched their previous hashes. 5,845,981 relationships are linked and 1,749,244 remain open (76.97% mechanical coverage). All existing source lines retained their identities. Exact corpus-wide semantic accuracy remains unmeasured. The new local titles were selected after inspecting originals; unreviewed mechanical proposals retain their prior assignments.
+
 ## Printed heading depth and ordered transcript blocks
 
 The same parser reopened 2,075 editions and 82,048 available scans in 649 seconds of wall time for the frozen mechanical replay. The parser made zero model calls in that replay. All 4,251,722 prior source lines retained their identities, text, coordinates and existing offsets. Exact transcript checks supplied 217,333 additional offsets across 1,240 editions. For a repeated word, the saved OCR order identifies the occurrence, and slicing the selected transcript verifies the literal. The graph also exposes 184,725 groups of ordered lines on 47,389 scans. Blank lines in the retained OCR mark their boundaries. Their source and ordinal ranges remain available for inspection.

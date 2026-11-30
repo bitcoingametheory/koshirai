@@ -40,3 +40,5 @@ Use `outline FILE` to read `paragraph_owner_depth`, `single_owner_role` and `ran
 [Input and commands](README.md#run-a-whole-edition) · [Code](document.py) · [Tested ownership questions](benchmark/RESULTS.md#what-the-open-questions-count) · [Bibliography](RESEARCH.md#research-source-index)
 
 Use source_text_blocks for inclusive source-order intervals. rank_witness identifies the matching registered section. forecast_level preserves the original inferred depth. offset_basis identifies recovered positions in the selected transcript. [Measurements](benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks)
+
+For a checked nested title, paragraph_heading selects the item, heading_parent links the item to its container, and enclosing_heading preserves a previously supported broad assignment. source_text_spans holds the exact line IDs and character intervals. [Benchmark](benchmark/RESULTS.md#local-item-titles-inside-an-enclosing-heading)

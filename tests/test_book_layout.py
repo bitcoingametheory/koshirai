@@ -677,3 +677,21 @@ def test_optically_checked_local_heading_and_conflicting_readings():
     assert joint['alternatives'][0]['targets']==((1,'display/first'),(1,'display/second'))
     assert result([observed('first'),observed('second')])['status']=='open'
     with pytest.raises(ValueError,match='distinct positioned'):result([observed('unknown')])
+
+    item=observed('second')
+    item['paragraph_headings'][0].update(enclosing='first',title_spans=[[0,5]])
+    for reviews in ([item,observed('first')],[observed('first'),item,item]):
+        _,graph=parse_edition([page],observed_regions=reviews)
+        leaf=graph['pages'][0]
+        edge={(e['subject'],e['relation']):e for e in leaf['links']}
+        direct=edge['parsed_paragraph/body','paragraph_heading']
+        assert direct['status']=='linked'
+        _,item_key=direct['alternatives'][0]['targets'][0]
+        assert leaf['nodes'][item_key]['text']=='Water'
+        assert leaf['nodes'][item_key]['source_text_spans']==[['second',0,5]]
+        assert edge[item_key,'heading_parent']['alternatives'][0]['targets']==((1,'display/first'),)
+        assert edge['parsed_paragraph/body','enclosing_heading']['alternatives'][0]['targets']==((1,'display/first'),)
+    competitor=observed('first','second')
+    assert result([observed('first'),competitor,item])['status']=='open'
+    item['paragraph_headings'][0]['title_spans']=[[0,40]]
+    with pytest.raises(ValueError,match='outside its source text'):result([item])
