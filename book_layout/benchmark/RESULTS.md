@@ -1,5 +1,26 @@
 # Book layout experiments and token use
 
+## Repeated printing and benchmark transfer
+
+On 82,048 scans across 2,075 editions, matching repeated printed panels resolved **53,115 paragraph owners across 563 editions**. Every previous assignment and all 7,595,247 question identities survived a graph comparison. All gains came from one periodical family. The four benchmark graphs reproduced byte for byte. The paragraph coverage gap between them and the remaining editions fell from 44.03 to 42.17 percentage points.
+
+| Edition group | Editions | Before | After | Open paragraph owners |
+| --- | ---: | ---: | ---: | ---: |
+| Fujishiro Kotō | 1 | 96.51% | 96.51% | 210 |
+| Fujishiro Shintō | 1 | 97.12% | 97.12% | 193 |
+| Four benchmarks | 4 | 99.35% | 99.35% | 502 |
+| Other editions | 2,071 | 55.32% | 57.18% | 1,222,347 |
+| Recurring periodical | 715 | 34.28% | 39.03% | 681,161 |
+| Other editions outside the periodical | 1,356 | 68.85% | 68.85% | 541,186 |
+
+New paragraph assignments by enclosing printed function were advertisement (46,167), catalogue listing (3,828), notice (2,744), editorial column (376).
+
+Coverage counts paragraphs with a recorded enclosing title. The rates weight each paragraph equally. Among the 2,070 other editions with paragraphs, the median edition reached 21.02% and 389 editions reached 95%. Local caption, paragraph and inscription roles inside a panel can still be open. This pass added zero image relationships.
+
+On the first 72 originals checked, 69 titles matched the displayed heading. Three copies repeated a shop name in the address. Excluding that design removed 928 proposals. Checks on a different 60 issues identified the correct printed title and enclosing panel in all 60. Separate checks confirmed 24/24 transfers between groups, 48/48 editorial passages and 36/36 catalogue listings. These checks assess the sampled cases. On another 24 originals, boxes over maps and symbols exposed unreadable OCR. The parser left all 206 such paragraph questions open. Corpus-wide accuracy remains unmeasured. Across 36 original pages, a separately tested document detector supplied one uniquely enclosed block with a title and that title was wrong.
+
+One parser reads the existing rectangles and both OCR readings. It reviews a displayed title once, then compares repeated printed artwork, local title coordinates and other literal lines across issues. Subdividing rules bound individual catalogue listings. The original-page checks used native review. Mechanical propagation made no generative-model calls. [Panel matching and graph fields](../README.md#paragraphs-inside-a-printed-panel)
+
 ## Indexed sections and source membership
 
 The same 1,323,070 open paragraph questions were checked again across 2,075 editions and 82,048 scans. Source-bound contents intervals and single-article files supplied 47,106 additional enclosing headings in 78 editions. The replay also linked 7,719 pictures to an enclosing section. Every earlier assignment and question identity survived. The collection now contains 5,900,844 linked and 1,694,403 open questions, including 1,275,964 open paragraph owners. An interior paragraph can have both a known chapter and a finer, unidentified subtitle.

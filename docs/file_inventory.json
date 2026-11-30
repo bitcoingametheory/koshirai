@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "9f13191d86f852f5a403ffbb846811f4f080fa5ecd514b0e0d08cf0fe51c4a7b"
+      "sha256": "610e7129716f473f084db8027e80fe8dd41cdbf0a8ce136048d40fd71d7f6f89"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "0d90e614b946af431d2fd346a5fdbf7b6e91caa91c3a772d9bddbe2a278fe303"
+      "sha256": "c40d47034001f24f20d911c48764a5461d7fad1fb0145809fff50673a7dc3703"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "f3ddf0b17e76c5d744cf25df790d9e5f63185156aeac50de485f104d48403dfd"
+      "sha256": "1c320d4d72f733ee63a50fb507e4dbd45a18c0e803ddc71cdee3e49cb9022a74"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "adab943319c71141678124bff96898b8661065d44880861710a4176f964d4f53"
+      "sha256": "2fad2a372737a95833516d3c5f6da1fd681cdc5273064ee80dfee5b0a282591f"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -412,14 +412,14 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "5dde0ac6396ee8f98baab6d8fc4a4aa9795b63308b089ae69c6c5e18541996c2"
+      "sha256": "4f3c1c91cee42ba7aac9686a65ab8f0df254d6089c9b59b8ffa3f4d572372460"
     },
     {
       "path": "book_layout/document.py",
       "role": "book layout",
       "reason_retained": "Infer a document tree from native lines and regions. Input IDs carry no layout meaning.",
       "runtime_required": false,
-      "sha256": "d9b9aa2c3fabbd273a78b1364138a495091d2226f2654e857ffe968e9f095ca5"
+      "sha256": "18bd7d261cae94a863b88f0ce2fe7edba53f03b101e6593d5e69fbe558d094d8"
     },
     {
       "path": "book_layout/forecast.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "a14b105a754b7391b8b423f3c3ca5d570a15ff3916aef53edf6d56dd4f1b350e"
+      "sha256": "163b1e3cc9b9b755ec5dc19be88cb5cce40134ac3fb1a9fe4b6d6e93193123fa"
     },
     {
       "path": "book_layout/local_review.py",
@@ -475,7 +475,7 @@
       "role": "book layout",
       "reason_retained": "Find printed plates, paper boundaries and uncovered print in original book images.",
       "runtime_required": false,
-      "sha256": "40ce433fba047f4f8751c55dea57b8233e42ef7ed4825d05e093fc3d7912025e"
+      "sha256": "4c685f380526f6db1adae061a4be448ff4a748ece5e3c1bb04f1ca869c8a5ba0"
     },
     {
       "path": "book_layout/review.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "1f37dbf04b3162f17faf12f293087464ee2293e0a17da9e293e955e1cb3a6d32"
+      "sha256": "e583e99922c46b6cefb964625fe67b6c32a63b0520edc7fd2ed8d0256caf10e7"
     },
     {
       "path": "pyproject.toml",
@@ -972,7 +972,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "9b3d16d1e8ce06fad35e859e777f6bef42ba2165ce0395f56c9191ee1d857f47"
+      "sha256": "b1ce5694b4249e1fae61464768b17567d03f96ac9f6d44535b6da92442b85c37"
     },
     {
       "path": "tests/test_dictionary_sources.py",

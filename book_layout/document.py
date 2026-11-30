@@ -1362,6 +1362,11 @@ def compare_books(before,after,evidence):
     return dict(edition=edition,counts=dict(counts),questions=rows)
 
 
+def _contains_box(outer, inner):
+    return (inner is not None and len(inner)==4 and outer[0]<=inner[0]<inner[2]<=outer[2]
+            and outer[1]<=inner[1]<inner[3]<=outer[3])
+
+
 def with_observed_regions(pages, observations):
     """Add checked optical evidence in the coordinates of the selected frame, preserving earlier regions."""
     by_scan={p['scan']:p for p in pages}
@@ -1383,6 +1388,18 @@ def with_observed_regions(pages, observations):
             if r['id'] in regions and regions[r['id']]!=item:raise ValueError('Observed region would overwrite different evidence')
             regions[r['id']]=item
         page=dict(page,regions=list(regions.values()))
+        if record.get('printed_panels'):
+            panels=list(page.get('checked_printed_panels',()))
+            width,height=page['dimensions']
+            for panel in record['printed_panels']:
+                box=panel['bbox'];title=panel['title'];exemplar=panel['exemplar_sha256']
+                if (not _contains_box((0,0,width,height),box) or not re.fullmatch('[a-f0-9]{64}',exemplar)
+                        or not regions.get(title,{}).get('text','').strip()
+                        or not _contains_box(box,regions[title].get('bbox'))):
+                    raise ValueError('A printed panel needs a bounded local title and a checked exemplar')
+                panels.append(dict(bbox=box,titles=[title],render=render,method=record['method'],exemplar=exemplar,
+                                   function=panel.get('function','printed panel')))
+            page['checked_printed_panels']=panels
         if record.get('paragraph_headings'):
             scopes=list(page.get('checked_heading_scopes',()))
             for observation in record['paragraph_headings']:
@@ -2705,8 +2722,17 @@ def semantic_graph(tree, registers=None):
                         propose(scan,k,'paragraph_heading',[label],'leading display and body share the verified transcript block and printed band')
                 if scan in indexed and not claims[(scan,k,'paragraph_heading')] and role in ('body','body_text','body_paragraph','parsed paragraph'):
                     propose(scan,k,'paragraph_heading',[indexed[scan]],indexed_basis(scan))
-                for check in sorted(checked_scopes.get(tuple(n.get('regions',())),()),key=lambda c:'enclosing' in c):
+                members=tuple(n.get('regions',()))
+                checks=checked_scopes.get(members,())
+                if (p.get('checked_printed_panels') and members and not checks and not claims[(scan,k,'paragraph_heading')]
+                        and role in ('body','body_text','body_paragraph','parsed paragraph')
+                        and all(_key(rg.get(r,{}).get('text','')) for r in members)):
+                    checks=[c for c in p['checked_printed_panels'] if c['titles'][0] not in members
+                            and _contains_box(c['bbox'],n.get('bbox'))
+                            and all(_contains_box(c['bbox'],rg.get(r,{}).get('bbox')) for r in members)]
+                for check in sorted(checks,key=lambda c:'enclosing' in c):
                     basis=check['method']+' on source render '+check['render']
+                    if 'exemplar' in check:basis+=' from printed panel '+check['exemplar']
                     current=claims[(scan,k,'paragraph_heading')]
                     if previous:=check.get('supersedes'):
                         prior=(tuple(previous),)
@@ -2915,6 +2941,9 @@ def semantic_graph(tree, registers=None):
             if item['kind']=='paragraph_continuation_candidate':
                 previous=item['previous'];key='line/'+item['passage'][1]
                 propose(scan,key,'possible_continuation',[[previous[0],'line/'+previous[1]]],'adjacent paragraphs, open sentence and matching section')
+        if p.get('checked_printed_panels'):
+            pg['printed_panels']=[dict(bbox=c['bbox'],title=c['titles'][0],function=c['function'],
+                                       render_sha256=c['render'],exemplar_sha256=c['exemplar']) for c in p['checked_printed_panels']]
         pg['source_holds']=p.get('holds',[])
     if pending_definition:
         s,k,lines=pending_definition.pop();propose(s,k,'glossary_definition',lines,'last printed glossary leaf')

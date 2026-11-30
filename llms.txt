@@ -76,3 +76,5 @@ Use the [edition packet guide](book_layout/README.md#from-ocr-lines-to-a-section
 Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)
 
 Use the same edition command for research PDFs and positioned book packets. The graph keeps a reviewed immediate heading, its parent and any explicitly superseded earlier inference. [Current release measurements](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Review evidence fields](book_layout/README.md#supplemental-observations)
+
+- [Printed scopes](book_layout/README.md#paragraphs-inside-a-printed-panel) links paragraphs to the displayed title of a notice, listing or editorial column. [Transfer measurements](book_layout/benchmark/RESULTS.md#repeated-printing-and-benchmark-transfer)

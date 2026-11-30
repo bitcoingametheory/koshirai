@@ -689,6 +689,47 @@ def test_continued_registered_heading_stops_at_missing_leaf():
         else:assert edge['status']=='open'
 
 
+def test_printed_panel_bounds_require_a_local_heading_and_all_source_lines():
+    from book_layout.document import parse_edition
+    import pytest
+
+    page=dict(scan=1,source='sheet',dimensions=[250,250],regions=[
+        dict(id=k,kind='line',text=t,bbox=b) for k,t,b in [
+            ('title','Woodland', [10,10,58,24]),('second','Wetland',[70,10,122,24]),
+            ('inside','Trees grow.',[15,75,75,87]),('unread','□□',[83,38,92,47]),('edge','Reeds grow.',[115,90,190,102])]])
+    def panel(title):
+        return dict(bbox=[5,5,145,130],title=title,exemplar_sha256='b'*64)
+    def answers(*panels):
+        obs=dict(scan=1,source='sheet',dimensions=[250,250],regions=[],method='printed frame and title',
+                 render_sha256='a'*64,printed_panels=list(panels))
+        _,doc=parse_edition([page],observed_regions=[obs])
+        return {e['subject']:e for e in doc['pages'][0]['links'] if e['relation']=='paragraph_heading'}
+    single=answers(panel('title'))
+    assert single['parsed_paragraph/inside']['status']=='linked'
+    assert 'b'*64 in single['parsed_paragraph/inside']['alternatives'][0]['basis'][0]
+    assert single['parsed_paragraph/edge']['status']=='open'
+    assert single['parsed_paragraph/unread']['status']=='open'
+    assert answers(panel('title'),panel('second'))['parsed_paragraph/inside']['status']=='open'
+    with pytest.raises(ValueError,match='bounded local title'):
+        answers(dict(panel('title'),bbox=[65,5,145,130]))
+
+
+def test_panel_match_requires_a_visible_title_and_independent_text():
+    from book_layout.print_geometry import match_printed_panel
+    np=pytest.importorskip('numpy')
+    pytest.importorskip('cv2')
+    pixels=np.random.default_rng(23).integers(0,256,size=(96,96),dtype=np.uint8)
+    title=dict(text='Woodland',bbox=[.1,.1,.45,.25])
+    lines=dict(title=title,year=dict(text='Annual issue',bbox=[.1,.3,.5,.4]),
+               item=dict(text='Bark and roots',bbox=[.1,.5,.7,.6]))
+    def compare(image, local):
+        return match_printed_panel(pixels,image,lines,local,'title','Woodland')
+    assert compare(pixels,lines)['title']=='title'
+    assert compare(pixels,dict(lines,title=dict(title,bbox=[.7,.8,.95,.9]))) is None
+    assert compare(pixels,dict(title=title,item=lines['item'])) is None
+    assert compare(255-pixels,lines) is None
+
+
 def test_optically_checked_local_heading_and_conflicting_readings():
     from book_layout.document import parse_edition
 

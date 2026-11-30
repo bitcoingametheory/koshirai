@@ -712,3 +712,74 @@ def read_contents_renders(pages, manifest_path, read=None):
         if items:result.append(dict(**{k:rec[k] for k in ('scan','source','dimensions','frame','render_sha256')},
                                     method=method,regions=items))
     return result
+
+
+def printed_panel_boxes(gray):
+    """Return closed, nearly rectangular print frames in an 8-bit grayscale page."""
+    import cv2
+    import numpy as np
+    height,width=gray.shape
+    boxes=[]
+    ink=cv2.threshold(gray,0,255,cv2.THRESH_BINARY_INV+cv2.THRESH_OTSU)[1]
+    for gap in (2,7):
+        walls=np.zeros_like(ink)
+        for vertical,fraction in ((False,.065),(True,.055)):
+            plane=ink.T.copy() if vertical else ink
+            runs=cv2.morphologyEx(plane,cv2.MORPH_CLOSE,np.ones((1,gap),np.uint8))
+            length=max(20,round(plane.shape[1]*fraction))
+            runs=cv2.morphologyEx(runs,cv2.MORPH_OPEN,np.ones((1,length),np.uint8))
+            runs=cv2.dilate(runs,np.ones((2,1+gap*2),np.uint8))
+            walls|=runs.T if vertical else runs
+        contours=cv2.findContours(walls,cv2.RETR_LIST,cv2.CHAIN_APPROX_SIMPLE)[0]
+        for contour in contours:
+            x,y,w,h=cv2.boundingRect(contour)
+            area=w*h
+            if (w<width*.065 or h<height*.04 or not .006*width*height<area<.66*width*height
+                    or cv2.contourArea(contour)<.92*area):
+                continue
+            box=(x,y,x+w,y+h)
+            if all(max(abs(a-b) for a,b in zip(box,old))>=8 for old in boxes):boxes.append(box)
+    return sorted(boxes)
+
+
+def printed_panel_similarity(first,second):
+    """Compare the whole print and four quadrants. Both inputs are matching grayscale crops."""
+    import cv2
+    def prepared(image):
+        resized=cv2.resize(image,(96,96),interpolation=cv2.INTER_AREA)
+        return cv2.GaussianBlur(resized,(5,5),1.3)
+    def correlation(a,b):
+        if a.std()<=2 or b.std()<=2:return 0.0
+        return float(cv2.matchTemplate(a,b,cv2.TM_CCOEFF_NORMED)[0,0])
+    a,b=prepared(first),prepared(second)
+    quadrants=sorted(correlation(a[y:y+48,x:x+48],b[y:y+48,x:x+48]) for y in (0,48) for x in (0,48))
+    return correlation(a,b),quadrants[1]
+
+
+def match_printed_panel(exemplar, candidate, exemplar_lines, candidate_lines, title_id, reading):
+    """Verify one copy of a reviewed print. Supply line boxes as fractions of their panel."""
+    import unicodedata
+    def normalized(text):
+        return ''.join(c for c in unicodedata.normalize('NFKC',text).casefold() if c.isalnum())
+    def words(lines,omit):
+        return {t for key,line in lines.items() if key!=omit and len(t:=normalized(line['text']))>=4}
+    literal=normalized(reading)
+    if not literal or title_id not in exemplar_lines:return None
+    source=exemplar_lines[title_id]
+    if literal not in normalized(source['text']):return None
+    options=[]
+    for key,line in candidate_lines.items():
+        text=normalized(line['text'])
+        box=line['bbox']
+        if (literal in text and len(text)<=len(literal)+max(4,len(literal)//2)
+                and len(box)==4 and all(abs(x-y)<=.07 for x,y in zip(source['bbox'],box))):
+            options.append((text!=literal,-(box[2]-box[0])*(box[3]-box[1]),key))
+    if not options:return None
+    options.sort()
+    if len(options)>1 and options[0][0]==options[1][0] and -options[1][1]>-.75*options[0][1]:return None
+    key=options[0][2]
+    shared=words(exemplar_lines,title_id)&words(candidate_lines,key)
+    if len(shared)<2 or max(map(len,shared))<6:return None
+    whole,quadrant=printed_panel_similarity(exemplar,candidate)
+    if whole<.79 or quadrant<.66:return None
+    return dict(title=key,shared_lines=len(shared),whole_similarity=whole,quadrant_similarity=quadrant)

@@ -10,6 +10,8 @@ The public package includes OCR adapters, layout and entry parsing, cited meanin
 
 The two Fujishiro example packets include National Diet Library contents openings and a reproducible graph for each volume. Each graph keeps the enclosing section, the page originals and any more specific local assignments. [Edition inputs and replay](book_layout/README.md#download-the-two-completed-fujishiro-graphs)
 
+Shared page geometry can resolve a paragraph inside a recurring notice, a single catalogue listing or an editorial column. Each resulting graph carries the enclosing title and its bounds on that original. [How panel matching works](book_layout/README.md#paragraphs-inside-a-printed-panel) · [Benchmark transfer](book_layout/benchmark/RESULTS.md#repeated-printing-and-benchmark-transfer)
+
 ## Reading a whole edition
 
 Koshirai works from the whole volume down to the individual passage. Repeated folios and heading styles establish where a section starts. Within it, reading order helps assign each paragraph, caption and picture to its owner. Each assignment points back to the original scan and the available region or text span.
