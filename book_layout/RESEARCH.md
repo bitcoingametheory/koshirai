@@ -35,6 +35,8 @@ Held original pages expose a recurring error in font-based hierarchy. Values in 
 
 A vertical page can contain over a thousand single-character native text objects. Treating each enlarged character as a heading distorts both the heading count and every inherited scope. The edition benchmark measures how grouping contiguous glyphs changes those counts on the same originals.
 
+The corpus replay tests two separate inferences. An independently registered parent can establish heading depth at an identical printed opening. A retained OCR block can carry a local heading across aligned body columns. Held original scans measure the second relationship. The experiment also verifies which duplicate strings receive exact source offsets. [Results and limitations](benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks)
+
 ## Research source index
 
 The indexed collection comprises 140 patent publications, 27 versioned repositories and 18 papers. Applications and grants have separate publication numbers. Of the patent publications, 132 had print copies in the measured replay. Additional references and source materials follow the index. [Source register](benchmark/results.json) · [Licenses and rights](../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)

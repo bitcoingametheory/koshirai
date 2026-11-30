@@ -536,6 +536,66 @@ def test_pdf_outline_requires_printed_destination_and_parent(tmp_path):
     assert tree['pages'][1]['paragraphs'][-1]['section'] == [2, headings['Reeds'][1].split('/', 1)[1]]
 
 
+@pytest.mark.parametrize('offsets,has_ranked_child,expected', [([0, 14], False, 2), ([1, 15], False, 1), ([0, 14], True, 1)])
+def test_contents_opening_rank_has_same_printed_span_and_registered_parent(offsets, has_ranked_child, expected):
+    from book_layout.document import parse_edition
+
+    pages = load_pages(BENCHMARK / 'atlas-example.json')
+    pages[0]['section_openings'] = [dict(id='volume', title='Atlas', level=1, end_scan=4, receipt='contents')]
+    pages[1]['section_openings'] = [dict(id='wetlands', title='Wetland plants', level=2, end_scan=3,
+                                         receipt='contents', witness=dict(opening_offsets=offsets))]
+    for page in pages:
+        if not has_ranked_child:
+            page['regions'] = [r for r in page['regions'] if r['id'] not in ('toc-sec', 'heading')]
+        for region in page['regions']:
+            if region['id'] == 'toc-ch':
+                region['text'] = 'Wetland plants .... 10'
+            if region['id'] == 'chapter':
+                region.update(text='Wetland plants', offsets=[0, 14])
+    tree, graph = parse_edition(pages)
+    assert tree['sections'][0]['level'] == 1
+    page = graph['pages'][1]
+    node = page['nodes']['section/chapter']
+    assert node['level'] == expected
+    if expected == 2:
+        assert node['forecast_level'] == 1 and node['rank_witness'] == [2, 'section/wetlands']
+        parent, = (e for e in page['links'] if e['subject'] == 'section/chapter' and e['relation'] == 'heading_parent')
+        assert parent['alternatives'][0]['targets'] == ((1, 'section/volume'),)
+    else:
+        assert 'rank_witness' not in node
+
+
+def test_ordered_transcript_requires_every_literal_and_separator():
+    from book_layout.document import parse_edition
+
+    pages = load_pages(BENCHMARK / 'atlas-example.json')
+    page = pages[1]
+    page['source_order'] = ['chapter', 'heading', None, 'body']
+    text = {r['id']: r.get('text', '') for r in page['regions']}
+    page['ordered_transcript'] = '\n'.join(text.get(rid, '') for rid in page['source_order'])
+    _, graph = parse_edition(pages)
+    assert graph['pages'][1]['source_text_blocks'] == [[1, 2], [4, 4]]
+    page['ordered_transcript'] = page['ordered_transcript'].replace('Valleys', 'Valley')
+    _, graph = parse_edition(pages)
+    assert 'source_text_blocks' not in graph['pages'][1]
+
+
+def test_repeated_lines_keep_distinct_offsets_with_a_complete_order_witness():
+    from book_layout.document import parse_edition
+
+    page = dict(source='original', scan=1, dimensions=[300, 400],
+                regions=[dict(id=k, kind='line', text='山川', bbox=[x, 10, x+12, 55])
+                         for k, x in [('a', 200), ('b', 160)]],
+                source_order=['a', None, 'b'], ordered_transcript='山川\n\n山川', selected_ocr='山川\n山川')
+    _, graph = parse_edition([page])
+    nodes = graph['pages'][0]['nodes']
+    assert [nodes['line/'+k]['offsets'] for k in ('a', 'b')] == [[0, 2], [3, 5]]
+    page['regions'][0]['offsets'] = [3, 5]
+    _, graph = parse_edition([page])
+    nodes = graph['pages'][0]['nodes']
+    assert nodes['line/a']['offsets'] == [3, 5] and 'offsets' not in nodes['line/b']
+
+
 def test_registered_level_skip_and_printed_folios():
     from book_layout.document import parse_edition
 

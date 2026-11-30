@@ -4,6 +4,8 @@ Koshirai turns Japanese sword pages into traceable text, terms, names and cited
 meanings. It keeps the original lettering separate from lookup variants, English
 interpretation and historical identity. A plausible smith name is not proof of a reading.
 
+The graph can recover the correct occurrence of a repeated word and reconcile a heading’s depth with its registered parent. [Current measurements](book_layout/benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks)
+
 For a compact guide to OCR inputs, book structure and source verification, read
 the [agent guide (llms.txt)](llms.txt).
 

@@ -79,3 +79,5 @@ Use the [edition packet guide](book_layout/README.md#from-ocr-lines-to-a-section
 ## Edition benchmarks
 
 Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)
+
+[Verified heading ranks, transcript blocks and source offsets](book_layout/benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks) gives the latest corpus comparison and cost.

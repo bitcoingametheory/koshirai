@@ -38,3 +38,5 @@ Use `outline FILE` to read `paragraph_owner_depth`, `single_owner_role` and `ran
 - In `benchmark/results.json`, read `ten_hour_replay.frozen_collection.by_relation` for the final collection counts and `open_relationship_audit` for reasons. `overnight_reader_tasks.index_rows` contains the Fujishiro index checks.
 
 [Input and commands](README.md#run-a-whole-edition) · [Code](document.py) · [Tested ownership questions](benchmark/RESULTS.md#what-the-open-questions-count) · [Bibliography](RESEARCH.md#research-source-index)
+
+Use source_text_blocks for inclusive source-order intervals. rank_witness identifies the matching registered section. forecast_level preserves the original inferred depth. offset_basis identifies recovered positions in the selected transcript. [Measurements](benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks)

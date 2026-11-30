@@ -17,6 +17,7 @@ Edition packets accept two optional page fields.
 | Field | Representation | Evidence retained |
 |---|---|---|
 | `source_order` | Region IDs in the retained OCR sequence, with JSON `null` for a separator | The original region IDs, rectangles and literal text |
+| `ordered_transcript` | Text with the blank lines from the retained OCR reading order | If all rows and separators match, the graph records inclusive, one-based ordinal ranges in `source_text_blocks` and the transcript SHA-256. |
 | `article_openings` | An array of records with `id`, `title`, `end_scan`, `source` and `receipt` on the first scan | Original file identity, inclusive end scan and the cited index record |
 
 The article range stops at a missing scan or a change of original file. Opening, closing and overlapping leaves need finer evidence. [Measured results](benchmark/RESULTS.md#paragraphs-and-article-boundaries)
@@ -247,6 +248,8 @@ python -m book_layout.benchmark.figure_pairs icml13_6.pdf paper-tree.json \
 ```
 
 [Upstream build instructions](https://github.com/allenai/pdffigures2/tree/3d7ad46753d4a315cccd1c2bcab398380e88c534) · [The matching annotation file](https://github.com/allenai/pdffigures2/blob/3d7ad46753d4a315cccd1c2bcab398380e88c534/evaluation/datasets/conference/annotations.json)
+
+A contents title identifies its destination. When a registered title matches the same positioned text span and has a unique parent, the graph records its witnessed depth in `level`, its original prediction in `forecast_level`, and the matching section in `rank_witness`. Following `heading_parent` gives the enclosing division. Repeated paragraph text can acquire exact offsets when every nonblank row in a separately retained reading order matches the selected transcript. Existing offsets are checked before new positions are accepted.
 
 ## Inspect the evidence for a local heading
 

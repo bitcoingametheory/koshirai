@@ -2437,6 +2437,20 @@ def semantic_graph(tree, registers=None):
             if box:node['bbox']=box
             if regions:node['regions']=regions
             return node
+        # Keep blank lines only when the saved transcript reproduces the complete
+        # ordered sequence, including every positioned literal and every separator.
+        blocks=[];sequence=p.get('source_order') or [];ordered=p.get('ordered_transcript')
+        if ordered and sequence:
+            rows=ordered.split('\n')
+            if len(rows)==len(sequence) and all(
+                    (rg.get(rid,{}).get('text','').strip()==row.strip() and bool(row.strip())) if rid is not None
+                    else not row.strip() for rid,row in zip(sequence,rows)):
+                for ordinal,rid in enumerate(sequence,1):
+                    if rid is None:continue
+                    if blocks and blocks[-1][1]==ordinal-1:blocks[-1][1]=ordinal
+                    else:blocks.append([ordinal,ordinal])
+                pg['source_text_blocks']=blocks
+                pg['ordered_transcript_sha256']=sha256(ordered.encode()).hexdigest()
         for item in p.get('display_contents',()):
             ids=[*item['lines'],item['reference']]
             key='contents/'+item['reference']
@@ -2453,6 +2467,24 @@ def semantic_graph(tree, registers=None):
                 offset+=len(line)
             pg['selected_text_lines']=len(text_lines)
             if p['writing_mode']=='unobserved':pg['reading_order_basis']='unpositioned selected text'
+        # Repeated literals become addressable when the selected transcript and
+        # the separately retained line sequence agree on every nonblank row.
+        aligned={}
+        if blocks and selected:
+            ordered_ids=[rid for rid in sequence if rid is not None]
+            nonblank=[(lo,selected[lo:hi]) for lo,hi in text_lines if selected[lo:hi].strip()]
+            if len(ordered_ids)==len(nonblank) and len(set(ordered_ids))==len(ordered_ids):
+                for rid,(lo,row) in zip(ordered_ids,nonblank):
+                    literal=rg[rid]['text']
+                    at=row.find(literal)
+                    if row.strip()!=literal.strip() or at<0:break
+                    offsets=[lo+at,lo+at+len(literal)]
+                    if rg[rid].get('offsets') and list(rg[rid]['offsets'])!=offsets:break
+                    if not rg[rid].get('offsets') and rg[rid].get('bbox') and any(c.isalnum() for c in literal):
+                        aligned[rid]=offsets
+                else:
+                    ordered_ids=None
+                if ordered_ids is not None:aligned.clear()
         for rid,r in rg.items():
             if not r.get('text'):continue
             key='line/'+rid
@@ -2462,9 +2494,9 @@ def semantic_graph(tree, registers=None):
             for field in ('mode','font','size','bold','outside_expected_margin'):
                 if field in r:nodes[key][field]=r[field]
             if slots:=_lexical_slots(r,witness_pages):nodes[key]['lexical_slots']=slots
-            if r.get('offsets'):
-                nodes[key]['offsets']=r['offsets']
-                span=r['offsets']
+            if span:=r.get('offsets') or aligned.get(rid):
+                nodes[key]['offsets']=span
+                if rid in aligned:nodes[key]['offset_basis']='complete ordered transcript and original line identity'
                 if len(span)==2 and all(type(i) is int for i in span) and tuple(span) in text_lines and selected[span[0]:span[1]]==r['text']:
                     nodes[key]['selected_text_line']=text_lines[tuple(span)]
             if r.get('observed_on'):
@@ -2584,6 +2616,22 @@ def semantic_graph(tree, registers=None):
                 s,k,lines=pending_definition.pop();propose(s,k,'glossary_definition',lines,'end of source-styled glossary')
             if glossary:_glossary_columns(p,nodes,propose)
         display, span = display_spans(p)
+        block_owner={}
+        for first,last in blocks:
+            if last-first<3:continue
+            leader=sequence[first-1]
+            if leader not in display or span.get(sequence[first])!=leader:continue
+            h=rg[leader]['bbox']
+            if h[3]-h[1]<=1.6*(h[2]-h[0]):continue
+            for rid in sequence[first:last]:
+                line=rg[rid]
+                if rid in display or line.get('role')!='body':break
+                box=line.get('bbox')
+                if not box:continue
+                height=box[3]-box[1]
+                if (box[2]<=h[2] and height>=3*(box[2]-box[0]) and
+                        min(h[3],box[3])-max(h[1],box[1])>=.7*height):
+                    block_owner[rid]=leader
         checked_scopes=defaultdict(list)
         for check in p.get('checked_heading_scopes',()):
             checked_scopes[tuple(check['lines'])].append(check)
@@ -2615,6 +2663,12 @@ def semantic_graph(tree, registers=None):
                         rid=owners.pop(); label='display/'+rid
                         nodes[label]=basic('heading','article display',display[rid],rg[rid]['bbox'],[rid])
                         propose(scan,k,'paragraph_heading',[label],'larger printed display preceding body in the retained OCR order on this scan')
+                if block_owner and not claims[(scan,k,'paragraph_heading')] and role in ('body','body_text','body_paragraph','parsed paragraph') and re.search('[ぁ-ゖ]',n.get('text','')):
+                    owners={block_owner.get(rid) for rid in n.get('regions',())}
+                    if len(owners)==1 and None not in owners:
+                        rid=owners.pop();label='display/'+rid
+                        nodes[label]=basic('heading','article display',display[rid],rg[rid]['bbox'],[rid])
+                        propose(scan,k,'paragraph_heading',[label],'leading display and body share the verified transcript block and printed band')
                 if scan in indexed and not claims[(scan,k,'paragraph_heading')] and role in ('body','body_text','body_paragraph','parsed paragraph'):
                     propose(scan,k,'paragraph_heading',[indexed[scan]],'sole indexed article covering this interior leaf')
                 for check in checked_scopes.get(tuple(n.get('regions',())),()):
@@ -2810,8 +2864,10 @@ def semantic_graph(tree, registers=None):
     # Some lines are fully represented by a printed title or numeral. Keep the
     # original paragraph question addressable and identify that other record.
     other_records=defaultdict(set)
+    ranked_parents={parent_ref(s['parent']) for s in tree['sections'] if s.get('parent')}
     for scan,page in pages.items():
         nodes=page['nodes']
+        by_title=defaultdict(list)
         for target,n in nodes.items():
             if n['kind']=='folio' and n.get('role')=='printed':
                 for group in claims.get((scan,target,'folio_evidence'),{}):
@@ -2820,6 +2876,9 @@ def semantic_graph(tree, registers=None):
                         if line.get('role')=='folio' and line.get('bbox') and line.get('text','').strip()==str(n['number']):
                             other_records[scan,key].add(target)
             if n['kind'] not in ('heading','section') or not n.get('text'):continue
+            if n['kind']=='section':
+                title=' '.join(unicodedata.normalize('NFKC',n['text']).casefold().split())
+                by_title[title].append((target,n))
             if function:=_SECTION_FUNCTION.get(_key(n['text'])):n['publication_role']=function
             ids=['line/'+r for r in n.get('regions',())]
             lines=[nodes.get(key,{}) for key in ids]
@@ -2829,6 +2888,31 @@ def semantic_graph(tree, registers=None):
                 if (' '.join(title.split()).casefold()==' '.join(n['text'].split()).casefold()
                         or joined==n['text'] and all(line.get('mode')=='vertical' for line in lines)):
                     for key in ids:other_records[scan,key].add(target)
+        # A contents row supplies a destination. Its matching printed opening can
+        # inherit depth when the registered occurrence also has a source parent.
+        for title,pair in by_title.items():
+            if len(pair)!=2:continue
+            origins={node.get('origin'):(key,node) for key,node in pair}
+            if origins.keys()!={'registered','inferred'}:continue
+            key,node=origins['inferred'];registered,witness=origins['registered']
+            if node['level']==witness['level'] or node['level_basis']!='printed contents and folio':continue
+            if (scan,key) in ranked_parents or node.get('bookmark') or node.get('division') or claims.get((scan,key,'heading_parent')):continue
+            regions=node.get('regions',())
+            line=nodes.get('line/'+regions[0],{}) if len(regions)==1 else {}
+            offsets=witness.get('offsets')
+            if not offsets or offsets!=line.get('offsets') or not line.get('bbox') or line['bbox']!=node.get('bbox'):continue
+            if ' '.join(unicodedata.normalize('NFKC',line['text']).casefold().split())!=title:continue
+            parents=claims.get((scan,registered,'heading_parent'),{})
+            if len(parents)!=1:continue
+            parents,=parents
+            if len(parents)!=1:continue
+            s,k=parents[0]
+            ancestor=pages.get(s,{}).get('nodes',{}).get(k,{})
+            if ancestor.get('origin')!='registered' or not 0<ancestor.get('level',0)<witness['level']:continue
+            if node['role'] in ('section','subsection'):node['role']=witness['role']
+            node.update(forecast_level=node['level'],level=witness['level'],rank_witness=[scan,registered],
+                        level_basis='registered parent and identical printed opening offsets')
+            propose(scan,key,'heading_parent',parents,node['level_basis'])
     counts=defaultdict(Counter)
     for key in sorted(wanted):
         scan,subject,rel=key
