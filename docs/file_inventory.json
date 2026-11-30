@@ -307,7 +307,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "6550bcfcecf57708b5de8acff65dc4b64aeb39ed05c48100b5b837eec5c3add8"
+      "sha256": "f3ddf0b17e76c5d744cf25df790d9e5f63185156aeac50de485f104d48403dfd"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "c94e5ff683ec097f31366efc14d1c5e091beff9adc2ee7fbf95d7b6824b0c886"
+      "sha256": "adab943319c71141678124bff96898b8661065d44880861710a4176f964d4f53"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -412,7 +412,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "9279506578c09ff67e67853fc7b3a5db89fff8c71951a9616f7ff9db52115fd4"
+      "sha256": "5dde0ac6396ee8f98baab6d8fc4a4aa9795b63308b089ae69c6c5e18541996c2"
     },
     {
       "path": "book_layout/document.py",
