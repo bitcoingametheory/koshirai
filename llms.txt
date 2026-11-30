@@ -10,14 +10,7 @@ For edition parsing use `python -m book_layout parse INPUT --output edition.json
 
 Use the edition outline to inspect paragraph owners by H1, H2, H3 and deeper ranks, including the printed evidence for each depth. A reconstructed vertical title lists its original glyph IDs in `regions`. Resolve them to page nodes to recover the full print span.
 
-One application lives in kanji_translator/. document_parser.py routes inputs;
-image_regions.py and document_layout.py own structure; readers/ocr owns explicit
-English, printed Japanese and historical Japanese adapters. comparison_engine
-compares Honkoku/Koten/printed NDL on identical lines using external pinned models.
-It preserves raw markup and candidates without selecting L1. Source inspection chooses
-regions/scripts; do not claim automatic mixed-page dispatch or full-book translation.
-Saved source-bound OCR comes first. Preserve engine/model/configuration hashes,
-native coordinates, reading order and named original/corrected/normalized layers.
+The page adapter in `kanji_translator/document_parser.py` supplies scan-level text and regions. `image_regions.py` and `document_layout.py` describe page geometry. The edition engine in `book_layout/document.py` fits the volume and assigns paragraph and picture owners. The OCR adapters can compare Honkoku, Koten and printed NDL on the same line. Keep each engine and model hash, raw reading, coordinates and source order. Source inspection determines the script and reader.
 
 entry_structure.py owns explicit headings and era/province fields;
 japanese_clauses.py owns source-span relationship proposals with polarity/modality;
@@ -80,6 +73,4 @@ Use the [edition packet guide](book_layout/README.md#from-ocr-lines-to-a-section
 
 Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)
 
-[Verified heading ranks, transcript blocks and source offsets](book_layout/benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks) gives the latest corpus comparison and cost.
-
-[Nested item titles and source spans](book_layout/benchmark/RESULTS.md#local-item-titles-inside-an-enclosing-heading) records the observed change and remaining uncertainty.
+Use the same edition command for research PDFs and positioned book packets. The graph keeps a reviewed immediate heading, its parent and any explicitly superseded earlier inference. [Current release measurements](book_layout/benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay) · [Review evidence fields](book_layout/README.md#supplemental-observations)

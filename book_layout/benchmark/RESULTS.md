@@ -1,5 +1,21 @@
 # Book layout experiments and token use
 
+## Reviewed paragraph scope and research paper replay
+
+The same edition engine produced graphs for all 2,075 editions and 82,048 available scans. Compared with the preceding selection, 2,066 graphs matched byte for byte and 9 changed on reviewed originals. Two open paragraph questions gained a direct owner and 16 existing assignments moved to a more specific printed prompt. These 18 records represent 17 printed answers. The graph retains the earlier target and its evidence for ten explicitly superseded inferences. All other existing relationships matched. The replay also added 16 links to parent headings and 6 links to enclosing headings.
+
+| Selected relationships | Count |
+| --- | ---: |
+| Linked | 5,846,005 |
+| Open | 1,749,242 |
+| Open paragraph to heading | 1,323,084 |
+| Open line to paragraph | 243,419 |
+| Open picture to section | 174,827 |
+
+A test on the first five positive periodical pages found two false owners when a distance rule skipped a nearby printed prompt. Checking the first intervening column identified six correct prompt–answer pairs on three further issues. The revised test abstained on a category listing and a book advertisement. An earlier quiz had a list of answers that the short-answer rule missed. This tests one periodical convention. On six separately annotated research papers, neighboring paragraph owners agreed on the right answer in 130 of 179 masked cases. Their agreement alone did not qualify an owner.
+
+The research archive contains 50 original PDFs and graphs covering 741 pages. All 44 earlier research graphs reproduced their recorded checksums. The release check also replays all 50 originals and compares their graph checksums. Three publisher XML files supplied an independent check with PDF bookmarks withheld. The parser recovered 54 of 56 section titles at the correct depth and parent and 156 of 230 complete paragraphs with their exact text and immediate owner. Numbered-reference isolation and the Czech logical-segment scores are research comparisons. [Research methods and sources](../RESEARCH.md#what-a-paragraph-belongs-to)
+
 ## Local item titles inside an enclosing heading
 
 The parser can preserve two levels of ownership on a checked original. An events guide can contain several societies. Each society can have a venue or meeting paragraph. The graph links the paragraph to the named society, the society heading to the guide, and the paragraph to its previously supported enclosing heading. When a name continues across printed columns or shares a line with a telephone number, its source-text spans identify the exact characters.

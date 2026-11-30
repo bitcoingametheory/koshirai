@@ -6,7 +6,7 @@ In input packets, `pages[].source_order` carries retained OCR order and `pages[]
 
 ## Pipeline
 
-Use `parse INPUT --regions checks.json` to replay checked paragraph-to-title assignments on the same source and coordinate frame.
+Use `parse INPUT --regions checks.json` for source-checked assignments. Follow `paragraph_heading` to the immediate owner and `heading_parent` outward. If a review replaces a previously inferred earlier heading, the paragraph keeps its address, basis and render checksum in `superseded_heading`. [Review input](README.md#supplemental-observations) · [Measured replay](benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay)
 
 Read numeric depth from `level`, its evidence from `level_basis`, the parent from `heading_parent`, the printed function from `publication_role` when present, and paragraph ownership from `paragraph_heading`. Local heading nodes can have unknown depth. [Field guide](README.md#heading-depth-function-and-scope)
 

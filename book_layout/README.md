@@ -24,6 +24,8 @@ The article range stops at a missing scan or a change of original file. Opening,
 
 ## Run a whole edition
 
+The same `book_layout.document.parse_edition` function fits file inputs and editions supplied by a collection adapter. On a POSIX worker, set `BOOK_LAYOUT_RUN_LOCK` to the same writable lock-file path for each managed command to serialize runs. A waiting command acquires the lock after the current process exits. Archive each original PDF before parsing and index its SHA-256, source URL, parser revision and graph checksum. A page filter selects output after the edition fit.
+
 From the Koshirai checkout with Python 3.12 or later, these commands use only the standard library. Each reads the entire edition before returning the requested spread. Omit `--page` to write the whole graph.
 
 ```sh
@@ -268,6 +270,8 @@ python -m book_layout counterparts japanese.json.gz english.json.gz kanji_transl
 A proposal gives both source nodes and originals, the literal title terms, the repeated title patterns and the nearby terms that support the comparison. The page filter selects the output after the comparison has learned the patterns across both editions. In a vertical illustrated book, a continuing photograph may also have a `picture_heading` and `heading_evidence` on the preceding-entry route. The glossary reader uses original bold spans when available and otherwise checks indentation. [Measured examples](benchmark/RESULTS.md#reading-through-a-page-turn)
 
 ## Supplemental observations
+
+Read the previously exported paragraph before reviewing the original. A nested title observation gives its body line IDs, title line IDs, character spans and a separate enclosing title. When the original disproves one earlier inferred direct owner, add `"supersedes": [earlier_scan, "section/id"]` to that observation using the exact address from the graph. The parser retains that target, its rationale and the review render checksum in `superseded_heading`. Only a sole earlier target inferred from a section interval or heading region qualifies. Other evidence remains in competition. [Tested outcomes](benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay)
 
 Run `python -m book_layout parse edition.json --regions observed.json --output graph.json`. Each record in the JSON array supplies the selected page’s `source`, `scan`, `dimensions` and `frame`, the `render_sha256`, an observation `method` and a `regions` array. Regions carry `id`, `kind` and `bbox`. Text and captions also carry `text`. Keep the earlier literal in `optical_reading` when recording a correction. Coordinates use the selected frame. An existing region ID can be replayed with identical evidence.
 

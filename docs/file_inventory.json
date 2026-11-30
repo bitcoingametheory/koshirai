@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "a08df67484dc69ef9158b0cb07b427f1ea04c713319acb777ead5b92a6c1075a"
+      "sha256": "32047d704dbec47af6df52461ac9fb3f4965e3c077bd5f3544e8e04ab23ebc10"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,21 +300,21 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "1b8d99bf7eeeeaec238cd5c0483d942e25ecc6d56b54d36bb91f2181c4b7e358"
+      "sha256": "e809c5e2a613452928c12c54fcc662885b112b2f2888847692a30bff2e5d48c5"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "7dd26716028ec508ece995e67fe9ab040e6a1afc01fe55ba141c9df732d51484"
+      "sha256": "c4a788c93d37f2d1321be0517f72e3c1c56f5864f07fe6b146937e9eb81e3234"
     },
     {
       "path": "book_layout/__main__.py",
       "role": "book layout",
       "reason_retained": "Parse complete editions from retained text, geometry and source-bound observations.",
       "runtime_required": false,
-      "sha256": "3a71436bb6d44bff605ddb1f294e32cfcebe52a4f5297fb1a2ddd86368448b65"
+      "sha256": "d58794a6e39b1293ea8e7f639ddc237a2fe2c997ea23adb56851c664060556dc"
     },
     {
       "path": "book_layout/agreement.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "39d4d292b2ea57cffb16710c2779cec4c5b41260b9dd6817da13013ccdb6c752"
+      "sha256": "a094dcd1aa376ded0030602290cdf3e1f1c35dd3eaaf0d3850aa3f05b6809d8b"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -412,14 +412,14 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "2dd16dbe08b48900a8619031cfe001cdc7c3a8d4ef91bcf79bf20088d02f1c8f"
+      "sha256": "3664f15c6f92c1069d2ff16acf0af66308b5fc56ecc4866df429872da19e9259"
     },
     {
       "path": "book_layout/document.py",
       "role": "book layout",
       "reason_retained": "Infer a document tree from native lines and regions. Input IDs carry no layout meaning.",
       "runtime_required": false,
-      "sha256": "a91d868ef93a116a2fbb8901c70a84e7dc36d056b9ba32efd9b34fa870e74365"
+      "sha256": "950be03511003dce2a3d69be382ac163e9c2c217d9161f6894189569989be6ee"
     },
     {
       "path": "book_layout/forecast.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "1dfadadd87c145093fefc5a2125f928a5afe0e9739a8e06e7ab56d0efc8b8b82"
+      "sha256": "60de4e786d725e01e4593e1ccc70884393b89c085a185e038e4882864130b095"
     },
     {
       "path": "book_layout/local_review.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "513a1f778f6d0c28362ccb65040d861a0258621d61d7419c116eef4f8fdb2f98"
+      "sha256": "a5d40bc752b556e9e4f3b3b7bcbc1776d6a77d25f9cc55e452e357ed13deb61d"
     },
     {
       "path": "pyproject.toml",
@@ -972,7 +972,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "b3ae37ca1888069a2f70b12c8543005b8e5288444317ca2c5956658e54198a99"
+      "sha256": "c736264df9e694d23d2ca2c02384484ddfd1e0a1734282c9ad27ddb3fcb58205"
     },
     {
       "path": "tests/test_dictionary_sources.py",

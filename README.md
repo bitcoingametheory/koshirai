@@ -4,22 +4,9 @@ Koshirai turns Japanese sword pages into traceable text, terms, names and cited
 meanings. It keeps the original lettering separate from lookup variants, English
 interpretation and historical identity. A plausible smith name is not proof of a reading.
 
-The graph can recover the correct occurrence of a repeated word and reconcile a heading’s depth with its registered parent. [Current measurements](book_layout/benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks)
+Use the edition parser for a research PDF, a positioned OCR packet or a full volume. Its source-linked graph identifies the passage, the heading that immediately governs it and any larger section supported by the print. Read the line coordinates, transcript positions and heading depth from the same graph. [Field guide](book_layout/README.md#heading-depth-function-and-scope) · [Agent guide](llms.txt)
 
-For a compact guide to OCR inputs, book structure and source verification, read
-the [agent guide (llms.txt)](llms.txt).
-
-The public package provides OCR adapters, layout and entry parsing, cited meaning
-selection, and review/import contracts. Full-book visual review, complete English
-translation and PostgreSQL storage are deployment responsibilities; the `scan`
-command does not automatically perform them. Private books, scans and passages
-stay outside public releases. Public examples retain their rights and attribution.
-
-The [paragraph and article benchmark](book_layout/benchmark/RESULTS.md#paragraphs-and-article-boundaries) follows each earlier OCR region into the current graph and measures how often a printed title governs the reconstructed passage.
-
-The edition parser exports heading depth, parentage, printed folios, paragraph owners and the reading order, transcript positions and coordinates of the contributing lines. Some standalone headings and folios have an explicit record even when their paragraph question is open. Its outline counts paragraph owners by heading depth and shows which ranks depend on type size. [Read the graph fields and examples](book_layout/README.md#heading-depth-function-and-scope)
-
-Checked item names can span columns inside a larger heading. [Nested item benchmark](book_layout/benchmark/RESULTS.md#local-item-titles-inside-an-enclosing-heading)
+The public package includes OCR adapters, layout and entry parsing, cited meaning selection and review tools. Operators provide storage, visual review and translation. The two Fujishiro editions are the public book examples. Other editions contribute aggregate measurements. [Benchmark and research-paper replay](book_layout/benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay)
 
 ## Reading a whole edition
 
@@ -27,18 +14,14 @@ Koshirai works from the whole volume down to the individual passage. Repeated fo
 
 ```mermaid
 flowchart TD
-    source["Ordered scans, OCR and rectangles"]
-    edition["Fit margins, folios and heading styles"]
-    sections["Locate chapters, entries and reading order"]
-    links["Group paragraphs and link captions and pictures"]
-    result["Export source-linked JSON and open questions"]
-    review["Inspect selected originals and record evidence"]
-    source --> edition
-    edition --> sections
-    sections --> links
-    links --> result
-    result -->|sample or dispute| review
-    review -->|replay with evidence| edition
+    raw["L0 · Original file, edition and page"] --> input["Read native text or saved OCR and rectangles"]
+    raw -->|missing or disputed reading| pixels["Inspect the script and read the original crop"]
+    pixels --> input
+    input --> fit["Fit folios, margins, reading order and heading levels"]
+    fit --> graph["Link paragraphs, entries, captions and pictures to their owners"]
+    graph --> review["Check proposed owners against marked original regions"]
+    review -->|source-bound correction| fit
+    graph --> query["Retrieve the L1 passage and source coordinates for cited L2 meanings"]
 ```
 
 On a traditional Japanese spread, read down each vertical column, starting on the right leaf and moving left. English prose usually runs left to right and down. Keep marginal text and mixed layouts visible. When two pictures share a caption, keep them together in one assignment. When two different assignments remain plausible, preserve both. [XML diagram and graph contract](book_layout/llms.txt) · [Research and bibliography](book_layout/RESEARCH.md)
@@ -55,21 +38,7 @@ Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō
 
 ## One end-to-end process
 
-```mermaid
-flowchart TD
-    A["L0: original file, source identity and edition"] --> B["Reuse valid saved OCR or native text"]
-    B -->|OCR needed| C["Inspect regions, language and visible script"]
-    C --> D["Native-resolution crops and suitable reader"]
-    D --> E["Compare literal candidates against original pixels"]
-    B -->|usable text| E
-    E -->|unresolved reading or layout| C
-    E --> F["L1: selected literal text, geometry and separate alternatives"]
-    F --> G["L2: cited terms, names, meanings and proposed relationships"]
-    G --> H["Search and fetch the exact source, page and region"]
-    H -->|pixels prove a missed passage| C
-```
-
-**L0 is the evidence; L1 says what is written; L2 says what that writing supports.**
+**L0 preserves the original. L1 records what is written. L2 records the meanings supported by that evidence.**
 Keep the work's composition, surviving copy, reprint and visible script separate.
 A modern book can contain a historical facsimile next to a modern caption. Route
 those regions separately. A publication year or provider name cannot choose OCR.
@@ -203,4 +172,4 @@ cover separate software and data terms. External models keep their own licenses.
 
 ## Public benchmarks
 
-Replay both public-domain Fujishiro editions from their saved observations. The frozen collection replay reproduced 2,075 graphs across 82,048 available scans. The latest comparison records 1,777,698 open relationships. Of these, 1,343,902 ask which heading owns a paragraph. Private editions contribute aggregate measurements. [Downloadable public graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Question counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay)
+Download the source packets and full graphs for Fujishiro Kotō and Shintō. The collection benchmark reports the selected edition and scan counts, the open questions, and checks of paragraph ownership on original pages. The research archive used the same parser on 50 PDFs covering 741 pages. [Downloadable public graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Current measurements](book_layout/benchmark/RESULTS.md#reviewed-paragraph-scope-and-research-paper-replay)

@@ -1403,6 +1403,13 @@ def with_observed_regions(pages, observations):
                                 or not 0<=span[0]<span[1]<=len(regions[rid]['text'])):
                             raise ValueError('Nested title span lies outside its source text')
                     scope.update(enclosing=outer,title_spans=[list(span) for span in spans])
+                if 'supersedes' in observation:
+                    previous=observation['supersedes']
+                    if not ('enclosing' in scope and isinstance(previous,(list,tuple)) and len(previous)==2
+                            and type(previous[0]) is int and 0<previous[0]<scan
+                            and isinstance(previous[1],str) and previous[1]):
+                        raise ValueError('A reviewed replacement requires a nested title and an earlier heading address')
+                    scope['supersedes']=list(previous)
                 scopes.append(scope)
             page['checked_heading_scopes']=scopes
         by_scan[scan]=page
@@ -2702,6 +2709,12 @@ def semantic_graph(tree, registers=None):
                         literal=''.join(rg[rid]['text'][lo:hi] for rid,lo,hi in parts)
                         nodes[key]=dict(basic('heading','local item heading',literal,region_box(check['titles']),check['titles']),
                                         source_text_spans=parts)
+                        if previous:=check.get('supersedes'):
+                            earlier=(tuple(previous),)
+                            inferred=current.get(earlier)
+                            if len(current)==1 and inferred and inferred<={'enclosing section interval','printed heading and paragraph region'}:
+                                n['superseded_heading']=dict(targets=[previous],basis=sorted(inferred),render_sha256=check['render'])
+                                del current[earlier]
                         for old_basis in current.pop(broader,()):
                             propose(scan,k,'enclosing_heading',[parent],old_basis)
                         propose(scan,key,'heading_parent',[parent],basis)

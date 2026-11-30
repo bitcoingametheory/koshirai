@@ -15,6 +15,22 @@ from book_layout.document import infer_book, load_pages
 BENCHMARK = Path(__file__).resolve().parents[1] / 'book_layout' / 'benchmark'
 
 
+def test_configured_edition_lock_covers_parse(tmp_path, monkeypatch):
+    fcntl = pytest.importorskip('fcntl')
+    from book_layout import document
+    lock = tmp_path / 'edition.lock'
+    monkeypatch.setenv('BOOK_LAYOUT_RUN_LOCK', str(lock))
+    parse = document.parse_edition
+    def check_slot(*args, **kwargs):
+        with lock.open('a') as other, pytest.raises(BlockingIOError):
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return parse(*args, **kwargs)
+    monkeypatch.setattr(document, 'parse_edition', check_slot)
+    main(['parse', str(BENCHMARK / 'atlas-example.json'), '--output', str(tmp_path / 'graph.json')])
+    with lock.open('a') as released:
+        fcntl.flock(released, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
 def test_contents_to_image_and_marginal_note(tmp_path):
     output = tmp_path / 'tree.json'
     with patch.object(socket.socket, 'connect', side_effect=AssertionError('network access')):
@@ -695,3 +711,36 @@ def test_optically_checked_local_heading_and_conflicting_readings():
     assert result([observed('first'),competitor,item])['status']=='open'
     item['paragraph_headings'][0]['title_spans']=[[0,40]]
     with pytest.raises(ValueError,match='outside its source text'):result([item])
+
+
+def test_reviewed_nested_title_retains_the_superseded_interval():
+    from book_layout.document import parse_edition
+
+    pages = load_pages(BENCHMARK / 'atlas-example.json')[:2]
+    scan = 3
+    page = dict(scan=scan, source=pages[-1]['source'], dimensions=[600,800], regions=[
+        dict(id=k, kind='line', text=t, bbox=[80,y,240,y+12]) for k,t,y in
+        [('outer','Readers’ questions',80),('prompt','Which valley?',130),('answer','The northern valley.',160)]])
+    pages.append(page)
+    item = dict(lines=['answer'], titles=['prompt'], title_spans=[[0,13]], enclosing='outer')
+    review = dict(scan=scan, source=page['source'], dimensions=page['dimensions'], regions=[],
+                  render_sha256='d'*64, method='checked printed answer', paragraph_headings=[item])
+    def parse(reviews):
+        leaf = parse_edition(pages, observed_regions=reviews)[1]['pages'][-1]
+        edge = next(e for e in leaf['links'] if (e['relation'],e['subject']) ==
+                    ('paragraph_heading','parsed_paragraph/answer'))
+        return leaf,edge
+    _,base = parse([])
+    prior, = base['alternatives']
+    target, = prior['targets']
+    assert target[0] < scan
+    assert parse([review])[1]['status'] == 'open'
+    item['supersedes'] = [target[0],'section/other']
+    assert parse([review])[1]['status'] == 'open'
+    item['supersedes'] = list(target)
+    leaf,edge = parse([review])
+    assert edge['status'] == 'linked'
+    address, = edge['alternatives'][0]['targets']
+    assert leaf['nodes'][address[1]]['text'] == 'Which valley?'
+    saved = leaf['nodes'][edge['subject']]['superseded_heading']
+    assert saved == dict(targets=[list(target)], basis=prior['basis'], render_sha256=review['render_sha256'])

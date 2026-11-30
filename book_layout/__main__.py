@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import sys
 
 
@@ -69,6 +70,16 @@ def main(argv=None):
     prepare.add_argument('--limit', type=int, default=12)
     prepare.add_argument('--seconds', type=float, default=30)
     options = parser.parse_args(args)
+    lock_path = os.environ.get('BOOK_LAYOUT_RUN_LOCK')
+    if lock_path and options.command == 'parse':
+        import fcntl
+        with open(lock_path, 'a') as slot:
+            fcntl.flock(slot, fcntl.LOCK_EX)
+            return dispatch(options, parser)
+    return dispatch(options, parser)
+
+
+def dispatch(options, parser):
     if options.command=='counterparts':
         import gzip
         from pathlib import Path
