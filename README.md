@@ -8,6 +8,8 @@ Use the edition parser for a research PDF, a positioned OCR packet or a full vol
 
 The public package includes OCR adapters, layout and entry parsing, cited meaning selection and review tools. Operators provide storage, visual review and translation. The two Fujishiro editions are the public book examples. Other editions contribute aggregate measurements. [Held paragraph and retrieval benchmark](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval)
 
+The two Fujishiro example packets include National Diet Library contents openings and a reproducible graph for each volume. Each graph keeps the enclosing section, the page originals and any more specific local assignments. [Edition inputs and replay](book_layout/README.md#download-the-two-completed-fujishiro-graphs)
+
 ## Reading a whole edition
 
 Koshirai works from the whole volume down to the individual passage. Repeated folios and heading styles establish where a section starts. Within it, reading order helps assign each paragraph, caption and picture to its owner. Each assignment points back to the original scan and the available region or text span.

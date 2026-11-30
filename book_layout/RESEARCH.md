@@ -47,6 +47,8 @@ A vertical page can contain over a thousand single-character native text objects
 
 The corpus replay tests two separate inferences. An independently registered parent can establish heading depth at an identical printed opening. A retained OCR block can carry a local heading across aligned body columns. Held original scans measure the second relationship. The experiment also verifies which duplicate strings receive exact source offsets. [Results and limitations](benchmark/RESULTS.md#printed-heading-depth-and-ordered-transcript-blocks)
 
+A contents range can name only the first canvas of a chapter. Consecutive, ordered openings delimit interior leaves when every intervening canvas matches the original. The published Fujishiro packets include these source identities so another reader can repeat the comparison. The statement the evidence supports is membership in an enclosing section. A closer entry or subtitle needs additional evidence. [National Diet Library IIIF interface](https://dl.ndl.go.jp/static/files/IIIF_interface_En.pdf)
+
 ## Research source index
 
 The indexed collection comprises 140 patent publications, 27 versioned repositories and 18 papers. Applications and grants have separate publication numbers. Of the patent publications, 132 had print copies in the measured replay. Additional references and source materials follow the index. [Source register](benchmark/results.json) · [Licenses and rights](../docs/notices/third_party_data.md#whole-edition-fixtures-and-research-citations)

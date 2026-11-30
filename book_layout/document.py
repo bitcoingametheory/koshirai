@@ -2278,23 +2278,35 @@ def _join_wrapped_columns(page, lines):
 
 
 def indexed_article_interiors(tree, pages):
-    """Only exclusive interior leaves have an article owner from page ranges alone."""
+    """Bind exclusive interior leaves to a catalogue range and its source originals."""
     ranges = defaultdict(list)
     last_scan = max(pages,default=0)
     for p in tree['pages']:
         scan = p['scan']
         for row in p.get('article_openings', ()):
             end, title, receipt = row['end_scan'], row['title'], row['receipt']
+            section = row.get('index_kind') == 'section'
+            opening = pages[scan]['original'] if section else p['source']
             if (type(end) is not int or end < scan or not title.strip() or not receipt
-                    or row['source'] != p['source']):
+                    or row['source'] != opening):
                 raise ValueError('Invalid source-bound article interval')
-            key = 'article/' + row['id']
+            key = ('section-index/' if section else 'article/') + row['id']
             if key in pages[scan]['nodes']:
-                raise ValueError('Duplicate contents identity at one article opening')
-            pages[scan]['nodes'][key] = dict(kind='section', role='indexed article', text=title,
-                                              receipt=receipt, end_scan=end, origin='contents index')
+                raise ValueError('Duplicate contents identity at one opening')
+            node = dict(kind='section', role='indexed section' if section else 'indexed article',
+                        text=title, receipt=receipt, end_scan=end, origin='contents index')
+            if section:
+                # A digitized volume can have a different immutable original on every leaf.
+                members = row.get('member_sources')
+                if (not row.get('range_id') or not row.get('next_range') or not isinstance(members,list)
+                        or row['range_id'] == row['next_range'] or end > last_scan or len(members) != end-scan+1
+                        or any(n not in pages or pages[n]['original'] != source
+                               for n,source in enumerate(members,scan))):
+                    raise ValueError('Indexed section differs from its ordered source canvases')
+                node.update(range_id=row['range_id'],next_range=row['next_range'])
+            pages[scan]['nodes'][key] = node
             for n in range(scan, min(end, last_scan)+1):
-                if n not in pages or pages[n]['source'] != row['source']:
+                if n not in pages or (not section and pages[n]['source'] != row['source']):
                     break
                 ranges[n].append((scan, end, key))
     return {n: (start, key) for n, candidates in ranges.items() if len(candidates) == 1
@@ -2432,6 +2444,9 @@ def semantic_graph(tree, registers=None):
                 if prior is not witness and prior['regions']!=witness['regions']:
                     raise ValueError('Different lexical witness readings at the same source and scan')
     indexed=indexed_article_interiors(tree,pages)
+    def indexed_basis(scan):
+        return ('between consecutive source-bound contents openings' if indexed[scan][1].startswith('section-index/')
+                else 'sole indexed article covering this interior leaf')
     pending_definition=[]
     glossary_ranges=[]
     for section in (*tree['registered_sections'],*tree['sections']):
@@ -2689,7 +2704,7 @@ def semantic_graph(tree, registers=None):
                         nodes[label]=basic('heading','article display',display[rid],rg[rid]['bbox'],[rid])
                         propose(scan,k,'paragraph_heading',[label],'leading display and body share the verified transcript block and printed band')
                 if scan in indexed and not claims[(scan,k,'paragraph_heading')] and role in ('body','body_text','body_paragraph','parsed paragraph'):
-                    propose(scan,k,'paragraph_heading',[indexed[scan]],'sole indexed article covering this interior leaf')
+                    propose(scan,k,'paragraph_heading',[indexed[scan]],indexed_basis(scan))
                 for check in sorted(checked_scopes.get(tuple(n.get('regions',())),()),key=lambda c:'enclosing' in c):
                     basis=check['method']+' on source render '+check['render']
                     current=claims[(scan,k,'paragraph_heading')]
@@ -2909,7 +2924,7 @@ def semantic_graph(tree, registers=None):
     _continued_entries(pages,claims,propose)
     for scan, key, rel in list(wanted):
         if rel=='picture_section' and scan in indexed and not claims[(scan,key,rel)]:
-            propose(scan,key,rel,[indexed[scan]],'sole indexed article covering this interior leaf')
+            propose(scan,key,rel,[indexed[scan]],indexed_basis(scan))
     # Some lines are fully represented by a printed title or numeral. Keep the
     # original paragraph question addressable and identify that other record.
     other_records=defaultdict(set)

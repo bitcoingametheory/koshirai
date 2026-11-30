@@ -522,6 +522,20 @@ def test_contents_ranges_leave_shared_boundaries_and_gaps_open():
     with pytest.raises(ValueError,match='article interval'):
         parse_edition(pages)
 
+    # A contents service identifies individual canvases even when the scanned originals differ.
+    pages=[dict(scan(n),source=f'canvas/{n}',original_sha256=f'{n:064x}') for n in range(1,5)]
+    section=dict(entry('chapter',4),source=pages[0]['original_sha256'],index_kind='section',range_id='r1',
+                 next_range='r2',member_sources=[p['original_sha256'] for p in pages])
+    pages[0]['article_openings']=[section]
+    _,graph=parse_edition(pages)
+    owners=[next(e for e in p['links'] if e['relation']=='paragraph_heading') for p in graph['pages']]
+    assert [e['status'] for e in owners]==['open','linked','linked','open']
+    assert owners[1]['alternatives'][0]['targets']==((1,'section-index/chapter'),)
+    assert graph['pages'][0]['nodes']['section-index/chapter']['range_id']=='r1'
+    section['member_sources'][1]='wrong-leaf'
+    with pytest.raises(ValueError,match='ordered source canvases'):
+        parse_edition(pages)
+
 
 def test_pdf_outline_requires_printed_destination_and_parent(tmp_path):
     pdf = pytest.importorskip('pymupdf')

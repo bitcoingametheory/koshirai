@@ -1,5 +1,7 @@
 # Koshirai edition parser
 
+A relationship question is keyed by edition, scan, subject node and relation type. One linked assignment may name several shared owners. The field `basis` records why it linked. For indexed sections, inspect the catalogue range IDs, receipt and ordered source originals. [Relationship counts](benchmark/RESULTS.md#what-the-open-questions-count)
+
 Run `python -m book_layout parse INPUT --output edition.json`. INPUT accepts an edition JSON packet, DjVuXML or a PDF with native text. JSON and XML may be gzip-compressed. The PDF adapter needs the layout extra. The default result is JSON. The XML below describes the workflow.
 
 In input packets, `pages[].source_order` carries retained OCR order and `pages[].article_openings` carries cited article ranges. In graph output, read each line’s `reading_index`, `source_reading_index` when supplied, `mode`, optional `font`, `size`, `bold` and `outside_expected_margin`. Resolve coordinates using the page dimensions and unit. Source order may contain gaps. A complete line matched to the original transcript has a one-based `selected_text_line`. Use its offsets with `selected_text_sha256`. For an open `line_paragraph`, follow `structural_record` when present to find the printed heading or folio. Follow `line_paragraph` to the reconstructed passage, then `paragraph_heading` to its printed display or enclosing section. A node with role `indexed article` records the broader contents scope. Each paragraph retains its input region IDs. [Packet fields](README.md#from-ocr-lines-to-a-section)
