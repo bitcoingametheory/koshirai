@@ -1,5 +1,7 @@
 # Koshirai
 
+Across 2,075 editions, median relationship coverage rose from 49.50% using OCR and rectangles to 70.13% with retained evidence. [Measured comparison](book_layout/benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
+
 A verified title can continue into a second line or a second vertical column. Searches return the complete title and both sets of source coordinates. [Heading observations](book_layout/README.md#heading-depth-function-and-scope)
 
 A search can use a printed page number (`--folio`) or another printed phrase (`--near`). On 110 earlier reviewed labels, a folio identified 109 joint passage-and-picture hits in the first three, up from 81 using just the label. Off-target linked sets fell from 183 to 18. The remaining case had no registered folio. On 16 previously unsampled leaves, the folio located 10 text targets, up from six; both searches returned three of the 14 intended illustrations. [Original-only scaling measurements](book_layout/benchmark/RESULTS.md#repeated-occurrences-and-original-only-readers)

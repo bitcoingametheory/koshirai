@@ -1,5 +1,7 @@
 # Koshirai researcher agent guide
 
+Use the semantic cold-start comparison for the corpus coverage denominator. The Fujishiro leaf test scores source position and every pictured view separately. [Measured comparison](book_layout/benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
+
 A wrapped display title uses `paragraph_headings[].join_title_with` and ordered source line IDs. Inspect the returned heading’s `regions` when citing it. [Contract](book_layout/README.md#heading-depth-function-and-scope)
 
 Use `book_layout find GRAPH TERM --folio NUMBER` or `--near PRINTED_PHRASE` for repeated text. Inspect each location and its source witness. [Contract](book_layout/README.md#find-a-repeated-label)

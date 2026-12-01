@@ -1,5 +1,26 @@
 # Book layout experiments and token use
 
+## Semantic cold start and illustrated leaves
+
+The edition parser reprocessed 2,075 editions and 82,048 scans with selected OCR and positioned rectangles. The cold input withheld previous heading roles, section assignments and relationship registers. The retained input used the selected evidence accumulated for each edition. Both used the same parser. One edition had no measurable relationship denominator.
+
+| Input | Median edition coverage | Editions at the lower Fujishiro coverage (90.88%) | Editions at 95% coverage |
+| --- | ---: | ---: | ---: |
+| OCR and rectangles | 49.50% | 349 | 242 |
+| Retained evidence | 70.13% | 451 | 294 |
+
+Coverage counts supported assignments among the questions generated for an edition. The cold and retained runs can generate different questions. A separate original-page test asked which inscription went with a marked picture in Fujishiro Kotō and Shintō.
+
+| Reader and input on the same 14 targets | Correct printed label | Correct label and position | Correct label, position and every pictured view |
+| --- | ---: | ---: | ---: |
+| Local Qwen3-VL 8B, whole spread | 0 | 0 | Unasked |
+| Terra, low effort, whole spread | 5 | 1 | Unasked |
+| Terra, high effort, whole spread | 6 | 0 | Unasked |
+| Local Qwen3-VL 8B, enlarged leaf and candidate OCR | 4 | 3 | 3 |
+| Terra, medium effort, enlarged leaf and candidate OCR | 9 | 3 | 3 |
+
+The leaf readers saw an enlarged page and nearby OCR candidates in neutral order. The comparison changes both magnification and available text. An independently marked original supplies the label position and the set of illustrated views. These 14 observations measure optical identification. Passage-and-image retrieval has a separate benchmark below. The full-corpus measures cover structure and leave optical accuracy open for individual editions. [Machine-readable results](results.json)
+
 ## Replaying a wrapped title
 
 A synthetic page supplies two positioned title lines and a body paragraph. With a source observation that joins the lines, the parser returns one title containing both lines in the supplied order. With a shared-owner observation it returns two targets on one assignment. The regression checks the exact literal, its constituent regions, and rejection of an unsupported join separator. Run `python -m pytest -q tests/test_book_layout.py -k optically_checked_local_heading`.

@@ -1,5 +1,7 @@
 # Universal book layout parser
 
+Enlarging a single Fujishiro leaf and supplying nearby OCR raised Terra’s correct printed labels from 5 of 14 whole-spread targets at low effort to 9 of 14. Three enlarged-leaf answers also placed the label and identified every pictured view. [Measured comparison](benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
+
 A paragraph can have one title printed over several columns. Preserving those ordered regions lets the retrieval graph return a single complete heading. The parser also represents several distinct owners on the same passage. [Observation and replay](benchmark/RESULTS.md#replaying-a-wrapped-title)
 
 A matched three-model experiment measures original-only optical reconstruction at three effort settings, alongside full cold mechanical parses and the existing reviewed edition graphs. Report costs, independent structural checks and the corpus coverage distribution separately. [Method, dose results and transfer limits](benchmark/RESULTS.md#repeated-occurrences-and-original-only-readers)
