@@ -1,5 +1,7 @@
 # Koshirai
 
+The public retrieval benchmark runs each question twice. One run searches the specified scan and the other searches the whole edition. [Compare passage and picture recovery](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 Search the two public Fujishiro graphs by printed spelling. Each result can return a short excerpt, the original scan, its coordinates and the recorded caption or inscription link. A replay asks whether the returned picture includes the intended subject and excludes its neighbor. [Run a search](book_layout/README.md#retrieve-a-passage-and-its-picture) · [Measured results](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 Koshirai turns Japanese sword pages into traceable text, terms, names and cited

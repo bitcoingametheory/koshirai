@@ -1,5 +1,7 @@
 # Universal book layout parser
 
+In the same retrieval challenge, withholding the scan reduced source-passage recovery from 15/20 to 11/20. Both settings recovered four of the sixteen marked illustrations. [Edition-level comparison](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 An original-first retrieval test separates three questions. Can a reader find the printed spelling, locate the intended passage and select the pictured subject among neighboring figures? A saved graph can answer the first two while its caption or inscription relation remains open. A useful image benchmark includes missed pictures and wrong neighboring targets as well as successful boxes. The public replay fixes the original hash and pixel coordinates before comparing the returned targets. [Fujishiro retrieval and figure checks](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 How much of a book’s structure can we recover from its surviving pages? Koshirai reconstructs one edition at a time. It combines repeated printing conventions across the volume, the local order of text and illustrations, and source-addressed evidence for each relationship. A table of contents can locate a chapter. The paragraph and picture on that page still need their own evidence of ownership. [Parser code and worked example](README.md#from-contents-to-a-picture-and-the-paragraph-that-describes-it)

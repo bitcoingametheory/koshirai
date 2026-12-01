@@ -1,5 +1,7 @@
 # Koshirai edition parser
 
+Use `--scan` only when the query supplies the leaf. Whole-edition retrieval ranks the same phrase against passages on all scans. [Both evaluation settings](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 Read a saved graph with `find GRAPH TERM [ALIAS ...] --brief --limit 3`. Use `--scan N` to restrict the source and `--offset N` to continue. Each frame identifies the edition scan and original. Omit `--brief` for match offsets, target addresses and boxes. Use `--images` to rank printed image relationships first. For cited spelling expansion, pass `--lexicon FILE`. Keep each cited spelling distinct from claims about the pictured object. A section heading establishes context. Promotion to a checked image association requires an original-page check of the subject and its neighboring alternatives. [Held evaluation](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 A relationship question is keyed by edition, scan, subject node and relation type. One linked assignment may name several shared owners. The field `basis` records why it linked. For indexed sections, inspect the catalogue range IDs, receipt and ordered source originals. [Relationship counts](benchmark/RESULTS.md#what-the-open-questions-count)

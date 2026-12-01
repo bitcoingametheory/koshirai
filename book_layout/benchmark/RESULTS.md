@@ -4,6 +4,8 @@
 
 On 20 held leaves, ten per Fujishiro edition, the supplied spelling or its stated variant returned a match on 17. Within the first three results, the text box reached the marked passage on 15. For 16 questions that also asked for a particular illustration, four returned a linked box covering the marked subject and excluding the marked neighbor. Five offered an image. Kotō scan 152 ties 正廣 to the marked subject. Shintō scan 183 does the same for 會津住政長. The remaining cases are in the machine-readable answers.
 
+With the edition supplied and the scan withheld, the first three hits located 11 of the 20 intended passages and four of the 16 requested pictures. The same 20 original-page labels score both settings.
+
 A native vision reviewer read the original leaves before inspecting the graph predictions. The text check allows 1.2% of each frame dimension around a box for glyph placement. The illustration check tests two marked points. It does not certify every edge of a crop. These are within-scan questions and the sample is small.
 
 For the 15 questions that recovered the intended passage, the top-three brief responses used 6,537 tokens in total with the o200k_base tokenizer. Full responses including relationships used 13,269. The complete corresponding graph pages used 297,268. Their OCR lines alone used 6,273. The short search response supplies source addresses and image-link status at a cost similar to reading those short OCR pages. No generative inference is required to search a saved graph.
