@@ -1,5 +1,7 @@
 # Reverse-engineering the layout of a book
 
+A nearby title can govern an article that contains a photograph caption or a price list. Verify the subject’s role, retain each complete title span, and test retrieval through the normal search. [Overnight results](benchmark/RESULTS.md#overnight-verification-on-december-1)
+
 The same parser accepts OCR and rectangles alone or an edition’s retained evidence. Compare the two on the same inventory and check optical correctness on original pages. [Measured comparison](benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
 
 ## Find a repeated label

@@ -1,5 +1,29 @@
 # Book layout experiments and token use
 
+## Overnight verification on December 1
+
+At 08:00 Mountain the mechanical runs had checked all 2,075 editions and 82,048 scans. Original-page optical review covered 1,916 distinct marked subjects in 1,409 editions. Of 4,312 prepared subjects, 4,303 produced a usable original rendering. Nine remained held. All model comparisons used the same edition parser for the resulting graphs.
+
+Three signals agreed on 30 candidate paragraph owners: a mechanical owner, a full-page Terra reading and an independent local transcription of the heading crop. An original-page audit of ten proposals confirmed five immediate headings. The other subjects were two captions, two priced advertisement items and a roster. A disjoint second draw had six body regions in ten pages. One proposal gave the complete printed title and four gave a component. Three of those four titles could be reconstructed using their ordered source rectangles.
+
+The normal search retrieved all 14 independently checked paragraph corrections in versioned shadow graphs, including corrections from earlier in the run. Ten further assignments remain model-corroborated proposals. Production gained zero assignments during the read-only audit.
+
+| Reader and subject-role method | Exact on 10 development pages | Exact on 10 independent pages |
+| --- | ---: | ---: |
+| Local Qwen3-VL 8B, whole page | 0 | Retired |
+| Local Qwen3-VL 8B, whole page plus enlarged region | 9 | 6 |
+| Terra, whole page | 10 | 9 |
+
+The marked region can be a list item or a caption even when all readers agree on an article title. On the independent pages Terra called one non-body region body text. The enlarged local reader missed three of six body regions. These small samples concern the original marked items. Edition coverage uses a different denominator.
+
+| Recorded usage through 08:00 | Completed calls | Native input plus output |
+| --- | ---: | ---: |
+| Local optical reader | 2,405 | 4,485,088 |
+| Hosted Terra optical reader | 175 | 4,050,131 |
+| Whole work window, including coordination and cached input | | 34,968,106 of 40,000,000 |
+
+The two readers used 8,535,219 measured tokens. Two interrupted calls lack native counters. Their combined reserved ceiling is 69,872. The mechanical census and graph replays used local code without a model call per page. The scores include unsuccessful reads. The production selection and the complete finite set of benchmark questions are held fixed for their respective comparisons. [Aggregate results](results.json)
+
 ## Semantic cold start and illustrated leaves
 
 The edition parser reprocessed 2,075 editions and 82,048 scans with selected OCR and positioned rectangles. The cold input withheld previous heading roles, section assignments and relationship registers. The retained input used the selected evidence accumulated for each edition. Both used the same parser. One edition had no measurable relationship denominator.

@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "5fda9ec0f1cb5216ef430e2cb3dc8e5da75ccdf1e9835b16ac0279183721576b"
+      "sha256": "6ddc8923e3493f13a6a9441a53ecd1be2367128dd41fdadbebcd6c1438e95536"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "5d4e4c0a5c2222ec6853943f2ebb31369374c8c6cf54f7bc964a761500eb675f"
+      "sha256": "db986f51ae763f713a77706578fcfb4f7dd614fccfc3816a13c0466680589096"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "8fe8adc86e3a7ee30f00e52873f87c2694f8fc68224aa8cde12ce34728cbd93f"
+      "sha256": "2b684b634e82010ffc0ba57b40fd689718e1ad1c01287d27865b2ea81d9dcba2"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "4f966c6240fc2dd338d3d41b22023c31d737829137dd528da272a38feae931c2"
+      "sha256": "5c6bd25e991e9f7a6ebf881b847895dc556d559c63a9c33dcab45f1f86af1229"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -412,7 +412,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "31ae0d40ddcbc4d00aed2cf18146ac01d3a9c8a64b6fca7eee94add60baf9094"
+      "sha256": "f04e83b5d13effd98a87054f1c76aca0bed1fc70bfc48d0c1db17ab66dea36c3"
     },
     {
       "path": "book_layout/document.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "7f0f8a1d19e5f47682bb04e4545cf68ad9629df8c7d74eb5e9858a7af7f3a145"
+      "sha256": "8adb3877cbe930d5a2f5e6f5af516419f86afcca0c00e7a8e83cd9aa64167514"
     },
     {
       "path": "book_layout/local_review.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "860cf705993f03486cf32ebd2e21818abf85b93fec3a4253a26656c4f18df3bc"
+      "sha256": "b2bda163cd3dcfaf82defa506c0b1e414324d241875bb7670a14e0489e89f441"
     },
     {
       "path": "pyproject.toml",

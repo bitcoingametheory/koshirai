@@ -1,5 +1,7 @@
 # Koshirai researcher agent guide
 
+Check the marked subject’s role before assigning an immediate heading. The December 1 receipt records source-checked corrections, provisional owners and full-window token use. [Overnight results](book_layout/benchmark/RESULTS.md#overnight-verification-on-december-1)
+
 Use the semantic cold-start comparison for the corpus coverage denominator. The Fujishiro leaf test scores source position and every pictured view separately. [Measured comparison](book_layout/benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
 
 A wrapped display title uses `paragraph_headings[].join_title_with` and ordered source line IDs. Inspect the returned heading’s `regions` when citing it. [Contract](book_layout/README.md#heading-depth-function-and-scope)

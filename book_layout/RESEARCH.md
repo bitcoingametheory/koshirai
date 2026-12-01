@@ -1,5 +1,7 @@
 # Universal book layout parser
 
+Agreement on a printed heading left subject-role errors in a ten-page audit. Cropping the title confirmed its spelling. A separate reading of the marked subject distinguished prose, captions and list items. [Overnight results](benchmark/RESULTS.md#overnight-verification-on-december-1)
+
 Enlarging a single Fujishiro leaf and supplying nearby OCR raised Terra’s correct printed labels from 5 of 14 whole-spread targets at low effort to 9 of 14. Three enlarged-leaf answers also placed the label and identified every pictured view. [Measured comparison](benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
 
 A paragraph can have one title printed over several columns. Preserving those ordered regions lets the retrieval graph return a single complete heading. The parser also represents several distinct owners on the same passage. [Observation and replay](benchmark/RESULTS.md#replaying-a-wrapped-title)

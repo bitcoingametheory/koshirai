@@ -1,5 +1,7 @@
 # Koshirai
 
+The overnight audit checked all 82,048 scans mechanically. On ten independent original pages, Terra identified the marked region’s role on nine and the enlarged local reader on six. [Overnight results](book_layout/benchmark/RESULTS.md#overnight-verification-on-december-1)
+
 Across 2,075 editions, median relationship coverage rose from 49.50% using OCR and rectangles to 70.13% with retained evidence. [Measured comparison](book_layout/benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
 
 A verified title can continue into a second line or a second vertical column. Searches return the complete title and both sets of source coordinates. [Heading observations](book_layout/README.md#heading-depth-function-and-scope)
