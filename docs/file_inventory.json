@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "6c14dc9ade0ae91e36ddb91bed8be47fde14197b0c13a983e94192b1fe42a503"
+      "sha256": "261f42e9442a16c608143eeec0a7622e91e826f38bb9530c23ba4556b60f720d"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "3d1d0fc939bb234a29e6479447f0a23539602a02056185c73b5451250ac5d55f"
+      "sha256": "9b9cd141b054897b4443460036d9b0765b934d1415923e7a70665e1dae0e2b5e"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "6e266a16ee65dbcda93afd6734efa8f46705bf5eda4517f830670773b7cea266"
+      "sha256": "48b980f49321acbc1f5c1ed3be60911269b3fc32307872c8180a3fce1c31f85b"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "59628297a6449f0632c51130b6472a282960635301a13f9a6fa0cf89c4d78245"
+      "sha256": "415f673fcea7925a8d56c60164bc7b9d83b0d8f4a203ab2d21f276c94ff6c551"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -349,7 +349,7 @@
       "role": "book layout",
       "reason_retained": "Compare figure subjects and captions from two frozen forecasts on the same PDF.",
       "runtime_required": false,
-      "sha256": "73df6cc0a92a4b51555efd7ffcd83da7c79186fcfde4ba6bc3594c22c7eef0d8"
+      "sha256": "ddac5df24abc05ec1413f826e40e8540c676749bd212f1bad51570dba561533d"
     },
     {
       "path": "book_layout/benchmark/folio_templates.py",
@@ -363,28 +363,28 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "a5805b1466089348799f5115edb3a6b5b5c567468a88ff9abb322366cdd9d9b2"
+      "sha256": "9985b9add54933b4f16af155ebfb4fccf4b16a0d68a0bc51d43ab5ab4f28904d"
     },
     {
       "path": "book_layout/benchmark/fujishiro-koto.json.gz",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "fd70e1cdbd896322183719ff64f702091c88a71dd099dc2bc9e409c9f9fc37af"
+      "sha256": "d0d53f8d77ca0e540f6be0e87fd3de03393b9d607afc73799fc250303aef5a51"
     },
     {
       "path": "book_layout/benchmark/fujishiro-shinto-graph.json.gz",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "41dba5bba931f97a3ac81b4ad88adcb8fa046b7ae5ab0773fb8ed2c3283a9156"
+      "sha256": "33330c8792312bbe4534a04bc28fe6a9861842fe4086565695fea137ebe6fd9a"
     },
     {
       "path": "book_layout/benchmark/fujishiro-shinto.json.gz",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "946c464163afa753b68f4e5f7e171ddf3805368a2afd6c7255d6eac05d81c482"
+      "sha256": "909a4dc8260d17c20360f45e46d896a5aab7f1e7b6a2901361d4f14e9f807d61"
     },
     {
       "path": "book_layout/benchmark/fujishiro_clusters.py",
@@ -412,7 +412,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "e7a923be9cf51b5d55ac8f978271473f3e8e8a28c7e33473d7245843ba6d1181"
+      "sha256": "6ce6a7210158d7d88b90764cd72be8cfcaafa71e8ad442e3e5fd7839dea98693"
     },
     {
       "path": "book_layout/document.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "3d6bfcd5304f4a3f96bdac355954df54ffcdf28ec0961170279fa79e623dbc12"
+      "sha256": "d338cd88603354095d75ba1e955e04e15905265212517a8435d29156a6679bb6"
     },
     {
       "path": "book_layout/local_review.py",
@@ -699,7 +699,7 @@
       "role": "application",
       "reason_retained": "Bounded native-pixel layout/crops; derived data only, no source-owner writes.",
       "runtime_required": true,
-      "sha256": "79e864fe1c08e4f6f7642fb2ace8ca20d601beae4e940d348f357a191cf11983"
+      "sha256": "2c33132197becbf673baf5bddf5c2bd74c3eb9eb37c046a9dbd124ab586e904f"
     },
     {
       "path": "kanji_translator/install_bert.py",
@@ -909,7 +909,7 @@
       "role": "application",
       "reason_retained": "Read-only reviewed evidence reuse. Explicit human reviews remain separate from model proposals.",
       "runtime_required": true,
-      "sha256": "38e671c0481b36e75e214aa2e9f04b587893b87b6884cc447cb372fc331a5078"
+      "sha256": "306f32ffdcd46e27aa19cf66ad0e1b38c8c6d48836f50703a87cb7fe596827e5"
     },
     {
       "path": "kanji_translator/sword_library.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "ee4f1b7815da0ec77585a2eda5bbb835246eb2776134b92574b78412a647e44a"
+      "sha256": "657cfe7e461fc6e1340c1570ce99d8cd9ecd57e92e68155fd66eace05fee399a"
     },
     {
       "path": "pyproject.toml",
@@ -1000,7 +1000,7 @@
       "role": "verification",
       "reason_retained": "Verifies image regions behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "5f4f930d01624e3e12f46d856d59e88e0931bdf1a67155eff5209172c20f2d11"
+      "sha256": "6c33d36183db243cb6a6e3f7ef618535d38c131f737e1e19e9dcef5e24246ff5"
     },
     {
       "path": "tests/test_install_ocr.py",

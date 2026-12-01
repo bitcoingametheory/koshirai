@@ -204,13 +204,19 @@ def evaluate_edition_queries(folder, cases, *, known_scan=True):
 def edition_benchmark(folder):
     frozen=json.loads((folder/'results.json').read_bytes())['source_retrieval_and_images']
     measures={}
-    for name in ('reviewed','fresh'):
-        sample=frozen if name=='reviewed' else frozen['fresh']
+    for name in ('reviewed','fresh','prospective'):
+        sample=frozen if name=='reviewed' else frozen[name]
         for mode in ('known_scan','whole_edition'):
             rows=evaluate_edition_queries(folder,sample['cases'],known_scan=mode=='known_scan')
             if rows!=sample[mode]:
                 raise SystemExit(f'{name} {mode} differs from the published source checks')
             measures[name+'_'+mode]=rows
+    audit = frozen['plate_review_comparison']
+    checked = evaluate_edition_queries(folder, audit['checked_cases'], known_scan=True)
+    if checked != audit['checked_known_scan']:
+        raise SystemExit('Reviewed pairs differ from the published scan-specific retrieval')
+    if evaluate_edition_queries(folder, audit['checked_cases'], known_scan=False) != audit['checked_whole_edition']:
+        raise SystemExit('Reviewed pairs differ from the published whole-edition retrieval')
     print(json.dumps(measures, ensure_ascii=False))
 
 

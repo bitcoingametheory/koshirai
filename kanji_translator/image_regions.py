@@ -169,3 +169,193 @@ def regions_from_image(raw,request,*,pdf=False):
         result.append({'region_id':rid,'text':page_predictions[i]['text'] if page_predictions else '','page_ocr':page_predictions[i] if page_predictions else None,'crop':str(target),'geometry':box,'orientation':line.get('orientation',orientation),'native_block':line.get('native_block'),'native_order':line.get('native_order',i),'role':line.get('role','unresolved_ink' if not line else 'text_line'),'style':config.get('style','unknown'),'origin':'raw_image','identity':{'source_sha256':source_sha,'crop_sha256':crop_sha,'layout_sha256':layout_sha,'page':request.get('page',0),'source_dimensions':[w,h],'coordinate_space':'rendered_pixels' if pdf else 'native_pixels'}})
     return result,{'route':'rendered_pdf' if pdf else 'raw_image','layout_version':LAYOUT_VERSION,'layout_sha256':layout_sha,'dimensions':[w,h],'coordinate_transform':transforms,'orientation':orientation,'native_layout':native_layout,'regions_detected':len(result),'unlocated_ocr_regions':unlocated,'unlocated_ocr_region_count':len(unlocated),'region_inventory_state':'requires_review' if unlocated else 'within_region_bound','blank':not bool(cv2.countNonZero(clean)),'accuracy_qualified':False,'page_ocr_metrics':page_metrics,'engine_pin':page_pin,'coverage_disposition':coverage_disposition,'original_page_OCR_lines':raw_page_lines,'header_crop_retries':header_retries}
 
+
+
+def plate_witnesses(page, image):
+    """Match positioned text to single plate views using the original's tone and paper gutters."""
+    import re
+    import numpy as np
+    from PIL import Image
+
+    w,h=page['dimensions']
+    if image.size!=(w,h) or page.get('unit') not in ('px','native_px'):
+        raise ValueError('Plate evidence needs the original pixel dimensions')
+    thumb=image.convert('L')
+    thumb.thumbnail((1000,1000),Image.Resampling.BILINEAR)
+    gray=np.asarray(thumb,dtype=np.int16)
+    sx,sy=thumb.width/w,thumb.height/h
+    nodes=page['nodes']
+    def bounds(box):
+        return [round(v*(sx if i%2==0 else sy)) for i,v in enumerate(box)]
+    # Reject broad scene crops and double views as final endpoints. They can still locate a drawing.
+    views=[]
+    for key,node in nodes.items():
+        box=node.get('bbox')
+        if not box or node['kind'] not in ('detection','picture') or node.get('context_window'):
+            continue
+        x,t,r,b=box
+        if 0<=x<r<=w and 0<=t<b<=h and 0<r-x<=.20*w and b-t>=max(.13*h,1.65*(r-x)) and b-t<=.84*h:
+            views.append((key,box))
+    output=[]
+    for key,node in nodes.items():
+        if node['kind']!='line' or node.get('mode')!='vertical' or not node.get('bbox'):
+            continue
+        text=node.get('text','').strip()
+        if not re.fullmatch(r'[㐀-鿿々〓ぁ-ヿー〇]{2,24}',text):continue
+        x,y,r,b=node['bbox']
+        if not 0<=x<r<=w or not 0<=y<b<=h:continue
+        cx=(x+r)/2
+        near=[(k,v) for k,v in views if v[0]-.012*w<=cx<=v[2]+.012*w]
+        if not near:continue
+        inside=[(k,v) for k,v in near if v[0]<=cx<=v[2] and v[1]<=y and b<=v[3] and r-x<.90*(v[2]-v[0])]
+        above=[(k,v) for k,v in near if -.012*h<=y-v[3]<=.04*h and b-y<=.1*h]
+        # A label at the base of a photograph takes precedence over a larger detector enclosing both.
+        pool=above or inside
+        if not pool:continue
+        role='caption' if above else 'inscription'
+        if role=='caption' and any(n['kind']=='line' and (a:=n.get('bbox')) and a!=node['bbox']
+                and 0<abs((a[0]+a[2])/2-cx)<2.15*(r-x) and min(b,a[3])-max(y,a[1])>.4*(b-y)
+                for n in nodes.values()):continue
+        _,guide=min(pool,key=lambda v:(abs((v[1][0]+v[1][2])/2-cx)/(v[1][2]-v[1][0]),-(v[1][3]-v[1][1])))
+        left,top,right,bottom=bounds(guide)
+        if role=='caption':bottom=min(bottom,round(y*sy))
+        if bottom-top<.12*thumb.height:continue
+        pad=round(thumb.width*.10);mid=round(cx*sx)
+        lo=max(0,mid-pad);hi=min(thumb.width,mid+pad)
+        a=top+round(.12*(bottom-top));z=bottom-round(.10*(bottom-top))
+        band=gray[a:z,lo:hi]
+        if band.size==0:continue
+        paper=np.percentile(band,88,axis=1)[:,None]
+        dark=paper-band
+        # The same strip must show a stable extent at two foreground contrasts.
+        intervals=[]
+        for threshold in (17,28):
+            density=(dark>threshold).mean(axis=0)
+            occupied=np.convolve(density,np.ones(3)/3,mode='same')>.31
+            stops=np.flatnonzero(np.diff(np.r_[False,occupied,False])).reshape(-1,2)
+            hits=[(l+lo,u+lo) for l,u in stops if l>1 and u<len(occupied)-1 and
+                  0.012*thumb.width<=u-l<=.12*thumb.width and l+lo-.006*thumb.width<=mid<=u+lo+.006*thumb.width]
+            if len(hits)!=1:break
+            intervals.append(hits[0])
+        if len(intervals)!=2:continue
+        l,u=intervals[0];l2,u2=intervals[1]
+        if min(u,u2)-max(l,l2)<.70*max(u-l,u2-l2):continue
+        if not l<=mid<=u:continue
+        if role=='inscription':
+            tx,ty,tr,tb=bounds(node['bbox'])
+            if tr<=tx or tb<=ty:continue
+            field=gray[ty:tb,tx:tr]
+            if field.size==0 or np.mean(field<np.median(paper)-35)<.48:continue
+        # Use a stored subject bound only when both sides agree with the original's observed strip.
+        fits=[]
+        for ident,v in pool:
+            L,T,U,B=bounds(v);overlap=min(U,u)-max(L,l)
+            if overlap>=.65*max(U-L,u-l) and min(B,bottom)-max(T,top)>.64*(bottom-top):
+                fits.append((ident,v))
+        if not fits:continue
+        ident,v=max(fits,key=lambda kv:(nodes[kv[0]]['kind']=='picture',kv[1][3]-kv[1][1]))
+        if role=='inscription' and not (v[0]<=cx<=v[2] and v[1]<=y and b<=v[3]):continue
+        if role=='caption' and not (-.012*h<=y-v[3]<=.04*h):continue
+        output.append(dict(line=key,picture=ident,role=role,text=text,line_bbox=node['bbox'],picture_bbox=v,
+                           ink_interval=[round(l/sx),round(u/sx)],source=page['original'],scan=page['scan']))
+    return output
+
+def record_plate_review(register, page, candidate, original_path):
+    """Record a caller-inspected OCR line and view in the edition's existing source register."""
+    import hashlib
+    import json
+    from PIL import Image
+
+    original = page['original']
+    if register['original'] != original or candidate['source'] != original or candidate['scan'] != page['scan']:
+        raise ValueError('Review refers to another frame')
+    if candidate['role'] not in ('caption', 'inscription') or page.get('unit') not in ('px', 'native_px'):
+        raise ValueError('Review needs a positioned caption or inscription')
+    line, picture = candidate['line'], candidate['picture']
+    text, view = page['nodes'][line], page['nodes'][picture]
+    if text['kind'] != 'line' or view['kind'] not in ('picture','detection') or not candidate['text'].strip():
+        raise ValueError('Unexpected review endpoints')
+    if (text['text'], text['bbox'], view['bbox']) != (candidate['text'], candidate['line_bbox'], candidate['picture_bbox']):
+        raise ValueError('Review differs from the selected OCR or bounds')
+    with open(original_path, 'rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != original:
+            raise ValueError('Original image hash differs')
+        stream.seek(0)
+        with Image.open(stream) as image:
+            if list(image.size) != page['dimensions']:
+                raise ValueError('Review dimensions differ')
+            def crop_hash(box):
+                x,y,r,b = map(round,box)
+                if not (0 <= x < r <= image.width and 0 <= y < b <= image.height):
+                    raise ValueError('Review exceeds original frame')
+                return hashlib.sha256(image.crop((x,y,r,b)).convert('RGB').tobytes()).hexdigest()
+            basis = 'Reviewed original plate; text RGB ' + crop_hash(text['bbox']) + ', view RGB ' + crop_hash(view['bbox'])
+    fact = [line, candidate['role'] + '_picture', [picture], basis]
+    if fact not in register['facts']:
+        payload = json.dumps([register['register'], fact], separators=(',', ':'), ensure_ascii=False).encode()
+        register['register'] = hashlib.sha256(payload).hexdigest()
+        register['facts'].append(fact)
+    return fact
+
+
+def review_plate_page():
+    """Propose plate pairs or attach inspected pairs to a new edition packet."""
+    import argparse
+    import gzip
+    import hashlib
+    import json
+    from PIL import Image
+
+    parser = argparse.ArgumentParser(description=review_plate_page.__doc__)
+    parser.add_argument('graph', type=Path)
+    parser.add_argument('scan', type=int)
+    parser.add_argument('original', type=Path)
+    parser.add_argument('--accepted', type=Path, help='JSON array containing just the inspected proposal rows')
+    parser.add_argument('--packet', type=Path, help='Edition packet used to build this graph')
+    parser.add_argument('--output', type=Path, help='Write the amended packet as a new JSON or JSON.gz file')
+    args = parser.parse_args()
+    if any((args.accepted, args.packet, args.output)) and not all((args.accepted, args.packet, args.output)):
+        parser.error('Use --accepted, --packet and --output together')
+
+    def read(path):
+        opener = gzip.open if path.suffix == '.gz' else open
+        with opener(path, 'rt', encoding='utf-8') as stream:
+            return json.load(stream)
+
+    graph = read(args.graph)
+    pages = [p for p in graph['pages'] if p['scan'] == args.scan]
+    if len(pages) != 1:
+        parser.error('Scan must identify one frame')
+    page, = pages
+    with args.original.open('rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != page['original']:
+            parser.error('The supplied original differs from the graph')
+        stream.seek(0)
+        with Image.open(stream) as image:
+            proposals = plate_witnesses(page, image)
+    if not args.accepted:
+        print(json.dumps(proposals, ensure_ascii=False))
+        return
+    packet = read(args.packet)
+    registers = [r for p, r in zip(packet['pages'], packet['source_structure'], strict=True)
+                 if p['scan'] == args.scan and p['original_sha256'] == r['original'] == page['original']]
+    if len(registers) != 1 or registers[0]['register'] != page['register']:
+        parser.error('Rebuild the graph from the current packet before applying this review')
+    approved = read(args.accepted)
+    if not isinstance(approved,list) or any(row not in proposals for row in approved):
+        parser.error('Accepted rows must match complete proposals for this original')
+    for row in sorted(approved, key=lambda r: (r['line'],r['picture'])):
+        record_plate_review(registers[0],page,row,args.original)
+    payload = canonical(packet)
+    if args.output.suffix == '.gz':
+        payload = gzip.compress(payload, mtime=0)
+    import os
+    from tempfile import NamedTemporaryFile
+    with NamedTemporaryFile(dir=args.output.parent) as stream:
+        stream.write(payload)
+        stream.flush()
+        os.link(stream.name, args.output)
+
+
+if __name__ == '__main__':
+    review_plate_page()

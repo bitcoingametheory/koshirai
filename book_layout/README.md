@@ -1,5 +1,22 @@
 # Reverse-engineering the layout of a book
 
+## Review labels on vertical plates
+
+Install the image dependencies with `pip install '.[images]'`. Use the public graph, its matching packet and the original image bytes for one scan. This command returns candidate pairs as JSON.
+
+```sh
+python -m kanji_translator.image_regions graph.json.gz 44 original.jpg > proposals.json
+```
+
+Inspect the original at both boxes. Keep complete rows for legible text and a bounded subject in an array named `accepted.json`. The text must refer to the view in that row. A nearby body column, a clipped caption or a second possible subject leaves a pair open. Apply the reviewed rows and rerun the regular parser.
+
+```sh
+python -m kanji_translator.image_regions graph.json.gz 44 original.jpg --accepted accepted.json --packet edition.json.gz --output reviewed.json.gz
+python -m book_layout parse reviewed.json.gz --output reviewed-graph.json
+```
+
+The register stores a typed assignment and separate crop hashes. The selected line and view retain their original coordinates. For signed examples, the search follows the pictured inscription to its assigned entry and heading when the literal opens that heading. The returned witness identifies all three nodes. Other views sharing the entry remain available as context. [Edition and retrieval measurements](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 ## Retrieve a passage and its picture
 
 A full image result distinguishes a linked caption or inscription, a proposed subject box and the illustrations sharing the passage’s entry. `entry_image_count` counts source nodes with a recorded membership and `entry_image_examples` returns at most three. A source can have more than one detector or crop for one physical object. A numbered reference points back to its caption. The figure rectangle inherited from that caption can still cut off part of an image or include its neighbor.

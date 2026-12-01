@@ -24,3 +24,23 @@ class Images(unittest.TestCase):
   self.assertEqual(exact['candidates'][0]['candidate'],'國光')
   self.assertIsNone(exact['proposed_reading']);self.assertFalse(exact['identity_accepted'])
 
+
+
+def test_plate_review_binds_original_boxes_and_replays_once(tmp_path):
+ from kanji_translator.image_regions import record_plate_review
+ import pytest
+ path=tmp_path/'original.png'
+ Image.new('L',(40,60),color=100).save(path)
+ sha=digest(path.read_bytes())
+ line=dict(kind='line',text='初銘',bbox=[10,45,18,57])
+ view=dict(kind='picture',bbox=[6,3,22,43])
+ page=dict(scan=1,original=sha,dimensions=[40,60],unit='native_px',nodes={'t':line,'v':view})
+ register=dict(original=sha,register='old',facts=[])
+ row=dict(scan=1,source=sha,role='caption',line='t',picture='v',line_bbox=line['bbox'],picture_bbox=view['bbox'],text=line['text'])
+ fact=record_plate_review(register,page,row,path)
+ pin=register['register']
+ assert fact[:3]==['t','caption_picture',['v']] and pin!='old'
+ assert record_plate_review(register,page,row,path)==fact and register['register']==pin and register['facts']==[fact]
+ with pytest.raises(ValueError):record_plate_review(register,page,dict(row,text='晩年'),path)
+ Image.new('L',(40,60),color=99).save(path)
+ with pytest.raises(ValueError):record_plate_review(register,page,row,path)

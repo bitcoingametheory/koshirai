@@ -1,6 +1,6 @@
 # Koshirai
 
-The public benchmark asks for the printed passage and its particular illustration on 36 Fujishiro scans. Seven source inspections repaired seven earlier misses. On 16 fresh questions, a whole-edition search found one marked picture in its first three hits. [Compare passage and picture recovery](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+Replaying 77 Fujishiro scans recovered the marked passage and illustration for 110 of 110 newly registered pairs, up from one. In a separate set of 24 scans chosen before this review, whole-edition search found both for 7 of 21 illustrated questions, up from six. Three questions checked entries with no illustration on the marked leaf. [Results and replay](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 Search the two public Fujishiro graphs by printed spelling. Each result can return a short excerpt, the original scan, its coordinates and the recorded caption or inscription link. A replay asks whether the returned picture includes the intended subject and excludes its neighbor. [Run a search](book_layout/README.md#retrieve-a-passage-and-its-picture) · [Measured results](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 

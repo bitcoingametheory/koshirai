@@ -2,6 +2,20 @@
 
 ## Searching for a passage and its picture
 
+The most recent comparison covers both complete NDL editions. The machine checked 501 original frames against their hashes. A reviewer inspected every newly proposed exterior caption (171) and a distinct-page sample of 48 interior inscriptions. In 121 of 219 pairs the printed literal and intended view were sufficiently clear. Eleven already had a similar bounded assignment or duplicated another reviewed pair. The remaining 110 added 105 captions and five inscription links across 77 scans. Kotō gained 48 and Shintō gained 62. Each assignment retains both native pixel boxes and the RGB digest of each crop.
+
+| Whole-edition search, first three results | Previous joint hits | Current joint hits | Previous / current off-target linked sets |
+| --- | ---: | ---: | ---: |
+| Earlier 16 illustrated questions | 11 | 11 | 8 / 11 |
+| Second 16 illustrated questions | 0 | 2 | 27 / 30 |
+| New 21 illustrated questions on previously unsampled scans | 6 | 7 | 36 / 39 |
+
+The new panel also includes three entries with no illustration on the marked leaf. With the scan supplied, all three returned the marked text without a picture. Searching the entire edition did this for two. The third returned a pictured occurrence elsewhere. Off-target sets count offered sets across the top three, including other occurrences of common printed labels. They can outnumber the questions.
+
+On the 110 accepted additions, using the literal and scan recovered both marked points for one pair before the change and all 110 afterward. With the scan withheld, the joint score rose from 1/110 to 81/110. Off-target linked sets also rose from 43 to 183 across these questions, as repeated labels acquired links on more pages. This measures the effect of applying reviewed corrections. The independently drawn questions above measure transfer. Following a matching inscription through its own entry to its heading accounted for one of the two new joint hits on the second panel. These tests measure positional retrieval. Whole-crop completeness and object identity across editions require separate evidence. [Per-question ranks, revisions and frozen coordinates](results.json)
+
+### Earlier releases
+
 Two evaluations distinguish repairs to known pages from transfer to new pages. Each query was marked on the National Diet Library scan before checking the predictions. A hit must be among the first three results. An exact image covers the intended point or shared points and excludes the marked neighbor. A joint hit also contains the intended text on the same result.
 
 | Original-page questions | Passage, scan given | Picture, scan given | Passage, whole edition | Picture, whole edition | Joint, whole edition |

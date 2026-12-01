@@ -231,6 +231,43 @@ def plate_labels(page):
             yield edge
 
 
+def signed_entry_examples(page):
+    """Follow a pictured inscription to its own named entry on this frame."""
+    import re
+    from collections import defaultdict
+
+    owners = defaultdict(set)
+    for edge in page['links']:
+        relation = edge['relation']
+        if relation in ('entry_heading', 'paragraph_entry', 'inscription_picture') and edge['status'] == 'linked':
+            for group in edge['alternatives']:
+                owners[edge['subject'], relation].update(key for scan,key in group['targets'] if scan == page['scan'])
+    examples = defaultdict(list)
+    for key, inscription in page['nodes'].items():
+        literal = inscription.get('text', '').strip()
+        if inscription.get('role') != 'image_mei' or not re.fullmatch(r'[㐀-鿿]{2,8}', literal):
+            continue
+        entries = owners.get((key,'paragraph_entry'), set())
+        subjects = owners.get((key,'inscription_picture'), set())
+        if len(entries) != 1 or len(subjects) != 1:
+            continue
+        entry, = entries
+        headings = owners.get((entry,'entry_heading'), set())
+        if len(headings) != 1:
+            continue
+        heading, = headings
+        title = page['nodes'][heading]
+        if title.get('role') != 'dictionary_entry_heading' or not title.get('text','').lstrip(' ◇◆').startswith(literal):
+            continue
+        picture, = subjects
+        examples[heading].append((picture,key,entry))
+    for heading,rows in examples.items():
+        yield dict(subject=heading,relation='signed_entry_example',status='linked',alternatives=[
+            dict(targets=[[page['scan'],p] for p in sorted({r[0] for r in rows})],
+                 basis=['Printed inscription, its assigned entry and the name opening that entry heading'],
+                 witnesses=[[page['scan'],inscription,entry,picture] for picture,inscription,entry in rows])])
+
+
 def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=False, brief=False):
     """Read a saved graph. A printed association carries its source claim, never a visual approval."""
     import re
@@ -251,7 +288,7 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
     # Only a printed text-to-picture relation qualifies. A shared chapter supplies context separately.
     visual={'caption_picture','captioned_by','picture_text','inscription_picture','inscribed_by','described_by',
             'describes_picture','text_inside_picture','interior_ocr','referenced_picture','cited_by_record',
-            'panel_group_captioned_by','panel_group_described_by'}
+            'panel_group_captioned_by','panel_group_described_by','signed_entry_example'}
     projected={'aligned_plate_label','interior_plate_label','cites_numbered_figure'}
     image_kinds={'picture','detection','diagram_cell','drawing','panel_group'}
     local=defaultdict(list);incoming=defaultdict(list);entry_images=defaultdict(list)
@@ -267,6 +304,8 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
                     for t in a['targets']:incoming[tuple(t)].append((k,e))
     for s,p in pages.items():
         if prefer_images and (scan is None or scan==s):
+            for edge in signed_entry_examples(p):
+                local[(s,edge['subject'])].append(edge)
             for edge in numbered_references(p):
                 local[(s,edge['subject'])].append(edge)
             for edge in plate_labels(p):
@@ -289,7 +328,8 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
                     if images:
                         groups.append(dict(images=[dict(scan=s,id=k,bbox=node((s,k)).get('bbox'),original=pages[s]['original'],
                                                    dimensions=pages[s]['dimensions'],source=pages[s].get('source'))
-                                                   for s,k in images],targets=alt['targets'],basis=alt['basis']))
+                                                   for s,k in images],targets=alt['targets'],basis=alt['basis'],
+                                                   **({'witnesses':alt['witnesses']} if 'witnesses' in alt else {})))
                 if groups or e['status']=='open':
                     result[key]=dict(subject=src,relation=e['relation'],status=e['status'],alternatives=groups)
                     if e.get('captions'):
