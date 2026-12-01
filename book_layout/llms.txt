@@ -1,5 +1,7 @@
 # Koshirai edition parser
 
+For repeated text use `find GRAPH TERM --folio NUMBER --images` or `--near PRINTED_PHRASE`. Report location count, printed or interpolated folio and whether a context word shares an assigned heading, leaf or frame. [Lookup](README.md#find-a-repeated-label)
+
 For a scan with vertical plate labels, run `python -m kanji_translator.image_regions GRAPH SCAN ORIGINAL`. This returns source-bound proposals. The review command adds accepted line-to-view assignments to the edition packet. Rebuild its graph with `book_layout parse`. A `signed_entry_example` supplies the inscription, entry and pictured subject as witnesses. [Commands and input contract](README.md#review-labels-on-vertical-plates)
 
 For an image query, use `find GRAPH TERM --images --limit 3`. A numbered reference returns its character span and caption addresses. Inspect the caption and original rectangle before accepting a specific subject. A geometric proposal has status `proposed`. A shared entry has `entry_image_count` and at most three `entry_image_examples`. Retrieve the full row to see image coordinates and sources. A materials lexicon may supply cited English labels in `materials` alongside printed readings. [Lookup examples](README.md#retrieve-a-passage-and-its-picture)

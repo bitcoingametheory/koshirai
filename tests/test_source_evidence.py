@@ -53,3 +53,23 @@ def test_signed_examples_skip_null_transcripts():
     page = dict(scan=1, links=[], nodes={'image':dict(kind='picture',text=None),
                                         'unread':dict(kind='paragraph',role='image_mei',text=None)})
     assert list(signed_entry_examples(page)) == []
+
+
+def test_printed_folio_and_context_exclude_the_opposite_leaf():
+    from kanji_translator.source_evidence import find_passages
+    nodes={'left':dict(kind='leaf',side='left',bbox=[5,4,47,98]),
+           'right':dict(kind='leaf',side='right',bbox=[54,4,97,98]),
+           'f':dict(kind='folio',side='right',number=40,role='printed'),
+           'footer':dict(kind='line',text='40',bbox=[90,96,93,99]),
+           'a':dict(kind='line',text='Late signature',bbox=[10,70,40,80]),
+           'b':dict(kind='line',text='Late signature',bbox=[61,70,91,80]),
+           'h':dict(kind='heading',text='Osaka',bbox=[60,8,89,14])}
+    p=dict(scan=7,original='frame',dimensions=[100,100],nodes=nodes,links=[
+        dict(subject='f',relation='folio_evidence',status='linked',alternatives=[dict(targets=[[7,'footer']],basis=['printed'])])])
+    g=dict(schema='book-layout-semantic-links-v2',pages=[p])
+    assert find_passages(g,['signature'])['matched_locations']==2
+    for kw in [dict(folio=40),dict(near='Osaka'),dict(folio=40,near='Osaka')]:
+        rows=find_passages(g,['signature'],**kw)['rows']
+        assert [r['id'] for r in rows]==['b'] and rows[0]['location']['leaf']=='right'
+    assert find_passages(g,['signature'],folio=7)['rows']==[]
+    assert find_passages(g,['signature'],near='unprinted')['rows']==[]

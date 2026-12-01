@@ -1,5 +1,41 @@
 # Book layout experiments and token use
 
+## Repeated occurrences and original-only readers
+
+A search can use a printed page number (`--folio`) or another printed phrase (`--near`). On 110 earlier reviewed labels, a folio identified 109 joint passage-and-picture hits in the first three, up from 81 using just the label. Off-target linked sets fell from 183 to 18. The remaining case had no registered folio. On 16 previously unsampled leaves, the folio located 10 text targets, up from six; both searches returned three of the 14 intended illustrations.
+
+The parser checks the leaf containing the matched text. It uses the registered folio or three consecutive printed single-page footers. The middle gap between registered leaves on other spreads can locate material outside the expected type margins. A related phrase must be positioned on that leaf, or on the same frame in an undivided page graph. Each scoped hit supplies its source witness. Several labels on the same leaf can still match. On ten independently marked queries in a conference paper, the text scores were 2/10 for the bare term, 7/10 with a neighboring phrase and 8/10 with a folio. Two of three illustrated targets were returned in all three conditions.
+
+Across 51 original research PDFs, 29 supplied 554 named outline destinations backed by the PDF's local name table. We compared the same parser with the outline withheld and supplied. The count of destinations matching a unique printed heading on the correct page rose from 319 to 381. Correct hierarchy depth rose from 208 to 323. Of 382 child headings, 84 versus 172 matched both the parent and the depth. This measures agreement with the publisher's own navigation structure. The named destination must resolve within this PDF and agree with the reported physical page. After matching the printed title, the existing decoder checks its parent. These operations use no language-model calls.
+
+### Scaling experiment
+
+Three readers used the same original images and transcription contract at low, medium and high reasoning effort. Each Japanese condition processed four sheets of four leaves, eight leaves per NDL edition. The English conditions processed all ten original pages of one research paper in three sheets. Each reader returned headings, folios, literal positions and the subjects belonging to each illustrated item. The table gives independent condition costs. Cached input is included once. The optical runs used 1,354,155 native input and output tokens in total. The models had no previous OCR, rectangles, retrieval results or gold labels.
+
+| Reader | Effort | Japanese tokens | Folios | Located literals | Joint images | English tokens | Located headings | Figures and tables |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| gpt-6-luna | low | 77,083 | 1/16 | 2/16 | 0/14 | 58,600 | 2/9 | 1/3 |
+| gpt-6-luna | medium | 79,628 | 0/16 | 3/16 | 1/14 | 60,343 | 4/9 | 2/3 |
+| gpt-6-luna | high | 86,219 | 1/16 | 1/16 | 1/14 | 63,254 | 3/9 | 2/3 |
+| gpt-6.1-terra | low | 80,483 | 1/16 | 7/16 | 4/14 | 61,003 | 9/9 | 3/3 |
+| gpt-6.1-terra | medium | 81,341 | 4/16 | 8/16 | 6/14 | 61,215 | 9/9 | 3/3 |
+| gpt-6.1-terra | high | 85,046 | 0/16 | 10/16 | 7/14 | 61,759 | 9/9 | 3/3 |
+| gpt-6.2-sol | low | 89,197 | 7/16 | 10/16 | 7/14 | 66,157 | 9/9 | 3/3 |
+| gpt-6.2-sol | medium | 99,477 | 8/16 | 12/16 | 9/14 | 67,559 | 9/9 | 3/3 |
+| gpt-6.2-sol | high | 107,449 | 7/16 | 13/16 | 9/14 | 68,342 | 9/9 | 3/3 |
+
+Japanese grading requires the literal near the independent text mark and points inside every intended view with no additional view. Two questions concern unillustrated entries. The English evaluation marks nine headings and three captions including a table. The ten English pages form one publication. The Japanese leaves were sampled from two volumes. The four-leaf contact sheets reduce input cost and can obscure small print. Each effort level is one run per sheet. These observations cannot establish a universal token-to-accuracy curve or the cost of bringing every edition to the same quality.
+
+We also replayed cumulative spending. After each independent reading, the parser kept a literal only if its position intersected one matching OCR line and every predicted subject intersected exactly one detector box. Each effort voted once per line. A tied target set stayed open. Previously assigned captions were preserved. No answer key took part in selection. The following figures count joint text-and-image retrievals among the 14 illustrated targets when the scan was supplied.
+
+| Reader | Through low | Through medium | Through high | Additional supported assignments after all three |
+| --- | ---: | ---: | ---: | ---: |
+| gpt-6-luna | 0/14 (77,083 tokens) | 0/14 (156,711 tokens) | 0/14 (242,930 tokens) | 0 |
+| gpt-6.1-terra | 0/14 (80,483 tokens) | 1/14 (161,824 tokens) | 1/14 (246,870 tokens) | 13 |
+| gpt-6.2-sol | 1/14 (89,197 tokens) | 1/14 (188,674 tokens) | 1/14 (296,123 tokens) | 2 |
+
+The regular parser also rebuilt both full Japanese volumes from fresh NDLOCR-Lite observations (501 scans) and rebuilt 51 research PDFs directly from their original bytes (770 pages). On the 16 Japanese leaves, the cold graphs returned 6 marked passages and 0 joint images given the scan. The graphs carrying the existing reviewed evidence returned 12 and 3. The source score table records how many reader-proposed assignments survived exact OCR and unique detector containment in each experimental graph. A registered link needs separate correctness evidence. Of 2,075 current edition graphs, 451 meet the lower public-reference linked-relationship share of 90.88%. The other 1,624 include one edition with no relationship denominator. For the 2,074 editions with a denominator, median edition coverage is 70.13%. With the existing denominator held fixed, at least 1,111,348 further open relations would have to acquire a correct assignment for each measurable edition to reach the lower reference share. Differences in missing or spurious nodes and incorrect existing links require separate original-source tests. The cumulative table above counts retrieved answers on the experimental graph. [Machine-readable results and frozen predictions](results.json)
+
 ## Searching for a passage and its picture
 
 The most recent comparison covers both complete NDL editions. The machine checked 501 original frames against their hashes. A reviewer inspected every newly proposed exterior caption (171) and a distinct-page sample of 48 interior inscriptions. In 121 of 219 pairs the printed literal and intended view were sufficiently clear. Eleven already had a similar bounded assignment or duplicated another reviewed pair. The remaining 110 added 105 captions and five inscription links across 77 scans. Kotō gained 48 and Shintō gained 62. Each assignment retains both native pixel boxes and the RGB digest of each crop.

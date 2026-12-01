@@ -1,5 +1,14 @@
 # Reverse-engineering the layout of a book
 
+## Find a repeated label
+
+```sh
+python -m book_layout find graph.json.gz 初期銘 --folio 214 --images --limit 3
+python -m book_layout find graph.json.gz 初期銘 --near 忠吉 --images --limit 3
+```
+
+Use the printed spelling in the source for both the label and the context phrase. On a spread, the search distinguishes the two leaves. Read `location.folio_basis` for a printed or sequence-supported number and `location.near.scope` for the relationship to the context. An empty result means this graph lacks a supported match. A bare query returns the count of matched locations. [Evaluation](benchmark/RESULTS.md#repeated-occurrences-and-original-only-readers)
+
 ## Review labels on vertical plates
 
 Install the image dependencies with `pip install '.[images]'`. Use the public graph, its matching packet and the original image bytes for one scan. This command returns candidate pairs as JSON.

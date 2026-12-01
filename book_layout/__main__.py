@@ -29,6 +29,8 @@ def main(argv=None):
     find.add_argument('file')
     find.add_argument('query',nargs='+',help='Literal spelling and any source-supported aliases')
     find.add_argument('--lexicon', help='JSON or gzip lexicon with printed readings and cited headwords')
+    find.add_argument('--folio', type=int, help='Restrict a query to a witnessed printed page number')
+    find.add_argument('--near', help='Require these printed words on the same leaf or undivided frame')
     find.add_argument('--scan',type=int)
     find.add_argument('--brief', action='store_true', help='Return compact passages and image-link counts for first-pass retrieval')
     find.add_argument('--offset',type=int,default=0)
@@ -101,7 +103,8 @@ def dispatch(options, parser):
         witnesses = printed_spellings(terms[0], read(options.lexicon)) if options.lexicon else []
         forms = list(dict.fromkeys([*terms, *(f for row in witnesses for f in row['forms'])]))
         report = find_passages(read(options.file), forms, scan=options.scan, limit=options.limit,
-                               offset=options.offset, prefer_images=options.images, brief=options.brief)
+                               offset=options.offset, prefer_images=options.images, brief=options.brief,
+                               folio=options.folio, near=options.near)
         if options.lexicon:
             report['printed_spellings'] = witnesses
         print(json.dumps(report, ensure_ascii=False, separators=(',', ':')))
@@ -136,6 +139,9 @@ def dispatch(options, parser):
         fixture = Path(__file__).parent / 'benchmark' / 'printer-heading-check-37e2bfe566.json'
         evidence = json.loads(fixture.read_text())
         pages = pdf_pages(options.pdf)
+        # This frozen visual forecast predates ingestion of the publisher's PDF outline.
+        for page in pages:
+            page.pop('pdf_outline',None)
         before = infer_book(pages)
         after = infer_book(pages, evidence['training'])
         counts = compare_books(before, after, evidence['held'])['counts']

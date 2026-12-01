@@ -163,7 +163,8 @@ def evaluate_edition_queries(folder, cases, *, known_scan=True):
         if page['source']!=case['original'] or page['original']!=case['original_sha256'] or page['dimensions']!=case['dimensions']:
             raise ValueError('Print witness belongs to a different frame')
         terms=[case['query'],*case['aliases']]
-        found=find_passages(graphs[vol],terms,scan=scan if known_scan else None,prefer_images=bool(case['inside_subject']),limit=3)
+        found=find_passages(graphs[vol],terms,scan=scan if known_scan else None,prefer_images=bool(case['inside_subject']),limit=3,
+                            **case.get('scope_query',{}))
         point=case['text_point'];w,h=page['dimensions'];inside=case['inside_subject'];outside=case['outside_subject']
         text=[];picture=[];offers=[];candidates=[];wrong_proposals=0;wrong_linked=0;context=[]
         for pos,row in enumerate(found['rows'],1):
@@ -201,6 +202,31 @@ def evaluate_edition_queries(folder, cases, *, known_scan=True):
     return results
 
 
+def optical_scores(cases, pages):
+    """Grade an original-only model transcription against independently marked literal and subject positions."""
+    by_id = {p['id']:p for p in pages}
+    totals = dict(folios=0, literals=0, joint=0, unillustrated=0)
+    for c in cases:
+        p = by_id.get(c['id'], {})
+        x,y,r,b = c['crop']
+        width,height = c['display']
+        a,t = c['text_point']
+        tx = (10+(a-x)*width/(r-x))/710
+        ty = (27+(t-y)*height/(b-y))/825
+        boxes = c['marked_views']
+        totals['folios'] += p.get('folio') == c['folio']
+        eligible = [i for i in p.get('items',[]) if c['query'] in i.get('literal','') and len(i.get('text_point',[]))==2
+                    and abs(i['text_point'][0]/1000-tx)<=.045 and abs(i['text_point'][1]/1000-ty)<=.10]
+        totals['literals'] += bool(eligible)
+        def contains(point, box):
+            return len(point)==2 and box[0]<=.710*point[0]<=box[2] and box[1]<=.825*point[1]<=box[3]
+        totals['joint'] += bool(boxes) and any(
+            all(any(contains(pt,box) for pt in item['pictures']) for box in boxes)
+            and all(any(contains(pt,box) for box in boxes) for pt in item['pictures']) for item in eligible)
+        totals['unillustrated'] += not boxes and any(not i['pictures'] for i in eligible)
+    return totals
+
+
 def edition_benchmark(folder):
     frozen=json.loads((folder/'results.json').read_bytes())['source_retrieval_and_images']
     measures={}
@@ -217,6 +243,15 @@ def edition_benchmark(folder):
         raise SystemExit('Reviewed pairs differ from the published scan-specific retrieval')
     if evaluate_edition_queries(folder, audit['checked_cases'], known_scan=False) != audit['checked_whole_edition']:
         raise SystemExit('Reviewed pairs differ from the published whole-edition retrieval')
+    study = frozen.get('occurrence_context')
+    if study:
+        repaired = frozen['plate_review_comparison']['checked_cases']
+        cases = [dict(c,scope_query={'folio':n}) for c,n in zip(repaired,study['printed_folios'],strict=True)]
+        if evaluate_edition_queries(folder,cases,known_scan=False) != study['scores']['rep_folio']:
+            raise SystemExit('Printed-folio retrieval differs from the release')
+        for trial in study['optical_trials']:
+            if optical_scores(study['fresh_cases'],trial['pages']) != trial['score']:
+                raise SystemExit('Original-only reader scores differ from the release')
     print(json.dumps(measures, ensure_ascii=False))
 
 

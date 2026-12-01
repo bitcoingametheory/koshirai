@@ -230,11 +230,18 @@ def pdf_outline(doc):
     import pymupdf
     by_page=defaultdict(list)
     stack=[]
+    names=None
     for index,(level,title,physical,action) in enumerate(doc.get_toc(simple=False),1):
         stack=stack[:level-1]
         parent=stack[-1] if stack and len(stack)==level-1 else None
         stack.append(index)
-        if action.get('kind')==pymupdf.LINK_GOTO and 1<=physical<=len(doc) and title.strip():
+        local=action.get('kind')==pymupdf.LINK_GOTO
+        if action.get('kind')==pymupdf.LINK_NAMED and action.get('nameddest'):
+            if names is None:
+                names=doc.resolve_names()
+            destination=names.get(action['nameddest'], {})
+            local=destination.get('page')==physical-1 and action.get('page')==physical-1
+        if local and 1<=physical<=len(doc) and title.strip():
             by_page[physical].append(dict(index=index,parent=parent,level=level,title=title,physical=physical))
     return by_page
 
@@ -995,7 +1002,12 @@ def _infer_book(observations,calibration):
             for region in lines:
                 if region.get('bbox') and not region.get('_continued_heading') and region['kind'] in (
                         'line','heading','title','section_heading','chapter_heading','page_heading','main_heading'):
-                    printed[_key(region.get('_heading_text',region['text']))].append(region['id'])
+                    label=region.get('_heading_text',region['text'])
+                    full=_key(label)
+                    printed[full].append(region['id'])
+                    short=_key(re.sub(r'^\s*[1-9]\d?(?:\.\d+)*\.?\s+', '', label))
+                    if short!=full:
+                        printed[short].append(region['id'])
             listed=Counter(_key(mark['title']) for mark in p['pdf_outline'])
             for mark in p['pdf_outline']:
                 title=_key(mark['title'])

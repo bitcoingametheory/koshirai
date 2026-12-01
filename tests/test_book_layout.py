@@ -537,6 +537,24 @@ def test_contents_ranges_leave_shared_boundaries_and_gaps_open():
         parse_edition(pages)
 
 
+def test_only_locally_resolved_named_pdf_destinations_are_admitted():
+    pdf = pytest.importorskip('pymupdf')
+    from book_layout.document import pdf_outline
+
+    class NamedDestinations:
+        def __len__(self):
+            return 3
+
+        def resolve_names(self):
+            return {'chapter': {'page': 1}, 'elsewhere': {'page': 0}}
+
+        def get_toc(self, simple=False):
+            return [[1, name, 2, {'kind': pdf.LINK_NAMED, 'nameddest': name, 'page': 1}]
+                    for name in ('chapter', 'elsewhere', 'missing')]
+
+    assert [r['title'] for r in pdf_outline(NamedDestinations())[2]] == ['chapter']
+
+
 def test_pdf_outline_requires_printed_destination_and_parent(tmp_path):
     pdf = pytest.importorskip('pymupdf')
     from book_layout.document import pdf_pages, parse_edition

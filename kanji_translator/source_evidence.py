@@ -270,7 +270,64 @@ def signed_entry_examples(page):
                  witnesses=[[page['scan'],inscription,entry,picture] for picture,inscription,entry in rows])])
 
 
-def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=False, brief=False):
+def _numbered_footers(pages):
+    """Look up printed folios in older single-page graphs with an unclassified numeral."""
+    candidates = {}
+    for scan,page in pages.items():
+        w,h = page['dimensions']
+        if w>=h or any(n['kind'] in ('leaf','folio') for n in page['nodes'].values()):
+            continue
+        rows = [(k,text) for k,n in page['nodes'].items() if n['kind']=='line'
+                and (b:=n.get('bbox')) and b[1]>.90*h and .35*w < (b[0]+b[2])/2 < .65*w
+                and (text:=(n.get('text') or '').strip()) and text.isascii()
+                and text.isdigit() and len(text)<=7]
+        if len(rows)==1:
+            key,value = rows[0]
+            candidates[scan] = (int(value),key)
+    found = {}
+    for scan,(number,key) in candidates.items():
+        for start in range(scan-2,scan+1):
+            run = range(start,start+3)
+            if all(i in candidates and candidates[i][0]-i==number-scan for i in run):
+                found[scan] = dict(number=number,node=key,role='printed footer sequence',
+                                   evidence=[dict(targets=[[i,candidates[i][1]] for i in run])])
+                break
+    return found
+
+
+def _printed_locations(page, gutter):
+    """Map a positioned occurrence to its leaf and to the page number evidence retained by the parser."""
+    leaves = {n['side']: n['bbox'] for n in page['nodes'].values()
+              if n['kind'] == 'leaf' and n.get('side') in ('left', 'right') and n.get('bbox')}
+    folios = {}
+    for edge in page['links']:
+        if edge['relation'] != 'folio_evidence' or edge['status'] != 'linked':
+            continue
+        n = page['nodes'][edge['subject']]
+        if n['kind'] == 'folio' and n.get('number') is not None:
+            folios[n.get('side','page')] = dict(number=n['number'],role=n['role'],node=edge['subject'],
+                                                 evidence=edge['alternatives'])
+    spread = bool(leaves.keys() & {'left','right'} or folios.keys() & {'left','right'})
+    def side(box):
+        if not spread:
+            return 'page'
+        if not box:
+            return None
+        # Use the actual bounded leaves. A crop spanning the gutter has no single owner.
+        hit = [k for k,v in leaves.items() if min(v[2],box[2])-max(v[0],box[0]) > .5*(box[2]-box[0])]
+        if len(hit)==1:
+            return hit[0]
+        if not hit and gutter:
+            width = page['dimensions'][0]
+            if box[2] < gutter[0]*width:
+                return 'left'
+            if box[0] > gutter[1]*width:
+                return 'right'
+        return None
+    return side, folios
+
+
+def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=False, brief=False, folio=None, near=None):
     """Read a saved graph. A printed association carries its source claim, never a visual approval."""
     import re
     from collections import defaultdict
@@ -279,6 +336,11 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
         raise ValueError('Supply a saved semantic graph from book_layout parse')
     if not 1 <= limit <= 50 or offset < 0 or not terms or len(terms)>32 or any(not t.strip() or len(t)>200 for t in terms):
         raise ValueError('Supply 1–32 spellings, a nonnegative offset and a result limit of 1–50')
+    if folio is not None and (type(folio) is not int or folio < 0):
+        raise ValueError('Supply a nonnegative printed page number')
+    if near is not None and (not isinstance(near,str) or not near.strip() or len(near)>200):
+        raise ValueError('Supply one printed context phrase of 1–200 characters')
+    near_pattern = re.compile(re.escape(near.strip()), re.IGNORECASE) if near is not None else None
     patterns=[]
     for term in dict.fromkeys(t.strip() for t in terms):
         literal=re.escape(term)
@@ -337,21 +399,76 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
                     if e.get('captions'):
                         result[key].update(reference_span=e['reference_span'],captions=e['captions'])
         return list(result.values())
+    # Learn a conservative gutter interval from other spreads in the same edition.
+    # Outside-margin text can still be on a known leaf even if its leaf box is absent.
+    from statistics import median
+    intervals = []
+    for p in pages.values():
+        pair = {n.get('side'):n['bbox'] for n in p['nodes'].values() if n['kind']=='leaf' and n.get('bbox')}
+        if 'left' in pair and 'right' in pair and pair['left'][2] < pair['right'][0]:
+            width = p['dimensions'][0]
+            intervals.append((pair['left'][2]/width,pair['right'][0]/width))
+    gutter = None
+    if len(intervals)>=3:
+        gutter = (median(a for a,_ in intervals),median(b for _,b in intervals))
+    footer_numbers = _numbered_footers(pages)
+    located = {}
+    choices = set()
     found=[]
     for s,p in pages.items():
         if scan is not None and s!=scan:continue
+        side, numbers = _printed_locations(p,gutter)
+        if s in footer_numbers:
+            numbers.setdefault('page',footer_numbers[s])
+        context_lines = defaultdict(list)
+        if near_pattern:
+            for key,witness in p['nodes'].items():
+                box = witness.get('bbox')
+                if box and witness['kind'] in ('line','heading','caption','reading') and near_pattern.search(witness.get('text') or ''):
+                    location = side(box)
+                    if location is not None:
+                        context_lines[location].append((key,box))
+            if not context_lines:
+                continue
         for k,n in p['nodes'].items():
             txt=n.get('text','')
             if not txt or n['kind'] not in ('line','paragraph','reading','caption','reference','heading','entry','glossary_term'):continue
             hits=[(t,m) for t,pattern in patterns if (m:=pattern.search(txt))]
             if not hits:continue
+            box = n.get('bbox')
+            leaf = side(box)
+            number = numbers.get(leaf)
+            if folio is not None and (not number or number['number'] != folio):
+                continue
+            witnesses = context_lines.get(leaf, ())
+            if near_pattern and (not witnesses or not box):
+                continue
             addr=(s,k);pars=links(addr,'line_paragraph');addresses=[addr,*pars]
             sources=n.get('regions',[]);pictures=any(e['status']=='linked' for _,e in incoming[addr]) or any(e['relation'] in visual and e['status']=='linked' for e in local[addr])
             exact=any(txt.strip().casefold()==t.casefold() for t,_ in hits)
             candidate = any(e['relation'] in projected for e in local[addr])
             score=(prefer_images and (pictures or candidate),exact,n['kind'] in ('caption','heading','reading'),pictures,bool(sources))
+            location = dict(leaf=leaf, folio=number['number'] if number else None)
+            if number:
+                location['folio_basis'] = number['role']
+                location['folio_node'] = number['node']
+                if folio is not None:
+                    location['folio_witnesses'] = [addr for group in number['evidence'] for addr in group['targets']]
+            if witnesses:
+                w,h = p['dimensions']
+                def distance(item):
+                    a,b,c,d = item[1]
+                    return ((a+c-box[0]-box[2])/(2*w))**2 + ((b+d-box[1]-box[3])/(2*h))**2
+                owners = {o for a in addresses for o in links(a,'paragraph_heading')}
+                match = min(witnesses,key=lambda item: ((s,item[0]) not in owners,distance(item),item[0]))
+                location['near'] = dict(node=match[0],bbox=match[1],scope='assigned heading' if (s,match[0]) in owners
+                                        else 'same frame' if leaf=='page' else 'same leaf')
+                # Compare exact, witnessed occurrences first; use distance only inside these evidence tiers.
+                score = (*score, (s,match[0]) in owners, -distance(match))
+            located[addr] = location
+            choices.add((s,leaf))
             found.append((score,s,k,hits,addresses))
-    found.sort(key=lambda r:(tuple(-int(v) for v in r[0]),r[1],r[2]))
+    found.sort(key=lambda r:(tuple(-v for v in r[0]),r[1],r[2]))
     rows=[]
     for _,s,k,hits,addresses in found[offset:offset+limit]:
         n=node((s,k));p=pages[s];t,m=hits[0];txt=n['text'];start=max(0,m.start()-54);end=min(len(txt),m.end()+70)
@@ -367,6 +484,7 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
                             original=pages[target[0]]['original'],source=pages[target[0]].get('source'),
                             relation=rel,owner=list(owner))
         counts=dict(entry_image_count=len(context)) if prefer_images else {}
+        counts['location'] = located[s,k]
         if brief:
             rows.append(dict(**counts,scan=s, id=k, excerpt=txt[start:end], bbox=n.get('bbox'),
                              headings=[node(owner).get('text', '') for owner in headings],
@@ -383,5 +501,5 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
                          image_links=images))
     frames = {str(row['scan']): dict(original=pages[row['scan']]['original'], source=pages[row['scan']].get('source'))
               for row in rows} if brief else {}
-    return dict(**({'frames':frames} if brief else {}),edition=graph.get('edition'),matched_nodes=len(found),matched_scans=len({r[1] for r in found}),rows=rows,
+    return dict(**({'frames':frames} if brief else {}),edition=graph.get('edition'),matched_locations=len(choices),matched_nodes=len(found),matched_scans=len({r[1] for r in found}),rows=rows,
                 next_offset=offset+limit if offset+limit<len(found) else None)

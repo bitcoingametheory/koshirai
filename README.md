@@ -1,5 +1,7 @@
 # Koshirai
 
+A search can use a printed page number (`--folio`) or another printed phrase (`--near`). On 110 earlier reviewed labels, a folio identified 109 joint passage-and-picture hits in the first three, up from 81 using just the label. Off-target linked sets fell from 183 to 18. The remaining case had no registered folio. On 16 previously unsampled leaves, the folio located 10 text targets, up from six; both searches returned three of the 14 intended illustrations. [Original-only scaling measurements](book_layout/benchmark/RESULTS.md#repeated-occurrences-and-original-only-readers)
+
 Replaying 77 Fujishiro scans recovered the marked passage and illustration for 110 of 110 newly registered pairs, up from one. In a separate set of 24 scans chosen before this review, whole-edition search found both for 7 of 21 illustrated questions, up from six. Three questions checked entries with no illustration on the marked leaf. [Results and replay](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 Search the two public Fujishiro graphs by printed spelling. Each result can return a short excerpt, the original scan, its coordinates and the recorded caption or inscription link. A replay asks whether the returned picture includes the intended subject and excludes its neighbor. [Run a search](book_layout/README.md#retrieve-a-passage-and-its-picture) · [Measured results](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
