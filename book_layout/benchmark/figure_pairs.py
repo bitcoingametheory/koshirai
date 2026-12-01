@@ -165,38 +165,53 @@ def evaluate_edition_queries(folder, cases, *, known_scan=True):
         terms=[case['query'],*case['aliases']]
         found=find_passages(graphs[vol],terms,scan=scan if known_scan else None,prefer_images=bool(case['inside_subject']),limit=3)
         point=case['text_point'];w,h=page['dimensions'];inside=case['inside_subject'];outside=case['outside_subject']
-        text=[];picture=[];offers=[]
+        text=[];picture=[];offers=[];candidates=[];wrong_proposals=0;wrong_linked=0;context=[]
         for pos,row in enumerate(found['rows'],1):
             b=row['bbox']
             # One glyph of tolerance for the point placed by the reviewer on the original.
             if row['original']==case['original_sha256'] and b and contains([b[0]-.012*w,b[1]-.012*h,b[2]+.012*w,b[3]+.012*h],point):
                 text.append(pos)
+            if any(im['original']==case['original_sha256'] and contains(im['bbox'],inside)
+                   and not contains(im['bbox'],outside) for im in row.get('entry_image_examples',[])):
+                context.append(pos)
             offered=False;exact=False
             for link in row['image_links']:
-                if link['status']!='linked':continue
+                if link['status'] not in ('linked','proposed'):continue
                 for a in link['alternatives']:
                     boxes=[im['bbox'] for im in a['images']]
                     if not boxes:continue
-                    offered=True
-                    if inside and all(im['original']==case['original_sha256'] and contains(im['bbox'],inside) and not contains(im['bbox'],outside) for im in a['images']):
-                        exact=True
+                    offered |= link['status']=='linked'
+                    points=case.get('subject_points') or [inside]
+                    if (inside and all(im['original']==case['original_sha256'] and not contains(im['bbox'],outside)
+                                       and any(contains(im['bbox'],p) for p in points) for im in a['images'])
+                            and all(any(contains(b,p) for b in boxes) for p in points)):
+                        if link['status']=='linked':exact=True
+                        else:candidates.append(pos)
+                    elif link['status']=='proposed':
+                        wrong_proposals+=1
+                    elif inside:
+                        wrong_linked+=1
             if offered:offers.append(pos)
             if exact:picture.append(pos)
         results.append(dict(id=case['id'],matched=found['matched_nodes'],text_rank=min(text,default=None),
-                            image_rank=min(picture,default=None),image_offered=bool(offers),image_asked=bool(inside)))
+                            image_rank=min(picture,default=None),image_offered=bool(offers),image_asked=bool(inside),
+                            candidate_rank=min(candidates,default=None),wrong_proposals=wrong_proposals,
+                            wrong_linked=wrong_linked,joint_rank=min(set(text)&set(picture),default=None),
+                            entry_example_rank=min(context,default=None)))
     return results
 
 
 def edition_benchmark(folder):
     frozen=json.loads((folder/'results.json').read_bytes())['source_retrieval_and_images']
-    observed=evaluate_edition_queries(folder,frozen['cases'])
-    if observed!=frozen['answers']:
-        raise SystemExit('Edition results differ from the published source checks')
-    whole = evaluate_edition_queries(folder, frozen['cases'], known_scan=False)
-    ranks = [dict(id=r['id'], text_rank=r['text_rank'], image_rank=r['image_rank']) for r in whole]
-    if ranks != frozen['whole_edition']:
-        raise SystemExit('Whole-edition ranks differ from the original-page questions')
-    print(json.dumps(dict(known_scan=observed, whole_edition=ranks), ensure_ascii=False))
+    measures={}
+    for name in ('reviewed','fresh'):
+        sample=frozen if name=='reviewed' else frozen['fresh']
+        for mode in ('known_scan','whole_edition'):
+            rows=evaluate_edition_queries(folder,sample['cases'],known_scan=mode=='known_scan')
+            if rows!=sample[mode]:
+                raise SystemExit(f'{name} {mode} differs from the published source checks')
+            measures[name+'_'+mode]=rows
+    print(json.dumps(measures, ensure_ascii=False))
 
 
 if __name__ == "__main__":

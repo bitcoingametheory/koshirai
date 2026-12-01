@@ -84,10 +84,17 @@ def printed_spellings(query, library):
             return re.sub(r'[\s‐‑–—-]+', '', text)
         return None
 
+    from .glossary_bridge import material_key
+    label = material_key(query)
+    witnesses = []
+    for row in library.get('materials',{}).get(label,[]):
+        if (material_key(row['english'])==label and row.get('literal') and row.get('locator')
+                and re.fullmatch('[0-9a-f]{64}',row.get('source_sha256',''))):
+            witnesses.append(dict(english=row['english'],literal=row['literal'],forms=[row['literal']],
+                                  citations=[dict(source_sha256=row['source_sha256'],locator=row['locator'])]))
     key = reading(query)
     if not key:
-        return []
-    witnesses = []
+        return witnesses
     for row in [*library.get('terms', []), *library.get('forms', [])]:
         roman = row.get('printed_romaji') or ''
         literal = row.get('literal') or ''
@@ -103,6 +110,125 @@ def printed_spellings(query, library):
         witnesses.append(dict(literal=literal, reading=roman, forms=list(dict.fromkeys([roman, literal, *parts])),
                               citations=citations))
     return witnesses
+
+
+def numbered_references(page):
+    """Follow an explicit figure reference to one already-linked numbered caption on this scan."""
+    from book_layout.document import _figure_refs
+    from collections import defaultdict
+    nodes = page['nodes']
+    anchors, captions = defaultdict(set), set()
+    for edge in page['links']:
+        if edge['status']!='linked' or edge['relation']!='caption_picture':
+            continue
+        caption=edge['subject']
+        if caption not in nodes:
+            continue
+        text=nodes[caption].get('text','').lstrip()
+        refs=list(_figure_refs(text))
+        if len(refs)!=1 or refs[0][1][0]!=0:
+            continue
+        for group in edge['alternatives']:
+            targets=tuple(sorted(tuple(t) for t in group['targets']))
+            if targets and all(s==page['scan'] and nodes.get(k,{}).get('bbox') for s,k in targets):
+                anchors[refs[0][0]].add((caption,targets))
+                captions.add(caption)
+    if not anchors:
+        return
+    for key,node in nodes.items():
+        if key in captions or node['kind']!='line':
+            continue
+        text=node.get('text','')
+        refs=list(_figure_refs(text))
+        if not refs or refs[0][1][0]==0:
+            continue
+        for ref,span in refs:
+            if ref[0]=='table' or (text[span[1]:span[1]+1].isascii() and text[span[1]:span[1]+1].isalnum()):
+                continue
+            observations=anchors.get(ref,())
+            choices={targets for _,targets in observations}
+            if len(choices)!=1:
+                continue
+            yield dict(subject=key,relation='cites_numbered_figure',status='proposed',reference_span=span,
+                       captions=[[page['scan'],k] for k,_ in sorted(observations)],alternatives=[
+                dict(targets=list(next(iter(choices))),basis=['explicit printed reference '+text[slice(*span)],
+                     'same-scan caption '+', '.join(sorted(k for k,_ in observations))])])
+
+
+def plate_labels(page):
+    """Locate short labels immediately below, or wholly inside, one narrow view of a plate."""
+    import re
+    width, height = page['dimensions']
+    if width <= 0 or height <= 0:
+        return
+    views = []
+    for key, node in page['nodes'].items():
+        box = node.get('bbox')
+        if node['kind'] not in ('picture', 'detection') or not box:
+            continue
+        left, top, right, bottom = box
+        if 0 < right-left < .12*width and bottom-top >= max(.16*height, 2.5*(right-left)):
+            views.append((key, box, node['kind']))
+    if not views:
+        return
+    lines = [n['bbox'] for n in page['nodes'].values() if n['kind']=='line' and n.get('bbox') and n.get('mode')=='vertical']
+    labels = []
+    for key, node in page['nodes'].items():
+        box = node.get('bbox')
+        if node['kind'] != 'line' or node.get('mode') != 'vertical' or not box:
+            continue
+        text = node.get('text','').strip()
+        if not re.fullmatch(r'[㐀-鿿々ぁ-ヿー〇]{2,16}',text):
+            continue
+        left, top, right, bottom = box
+        center = (left+right)/2
+        candidates = []
+        for target, (x,y,r,b), kind in views:
+            if not (x <= center <= r and right-left <= r-x):
+                continue
+            centered = abs(center-(x+r)/2)/(r-x)
+            if centered > .39:
+                continue
+            if -.012*height <= top-b <= .035*height and bottom-top <= .10*height:
+                role = 'aligned_plate_label'
+            elif x <= left and right <= r and y <= top and bottom <= b and bottom-top >= .12*height:
+                role = 'interior_plate_label'
+            else:
+                continue
+            candidates.append((target, (x,y,r,b), kind, role, centered))
+        for role in ('aligned_plate_label','interior_plate_label'):
+            matches = [m for m in candidates if m[3]==role]
+            if not matches:
+                continue
+            # Source and detector proposals can overlap one physical view. Refuse lateral rivals.
+            target, bounds, kind, _, _ = min(matches, key=lambda m:(m[2]!='picture', m[4], m[0]))
+            x,y,r,b = bounds
+            if any(min(r,c[1][2])-max(x,c[1][0]) < .65*max(r-x,c[1][2]-c[1][0]) for c in matches):
+                continue
+            # At least one distinct view shares the row, or two observations bound this view.
+            same_row = any((u<=x or l>=r) and min(b,v)-max(y,t) >= .6*(b-y)
+                           and max(l-r,x-u) < .15*width for _,(l,t,u,v),_ in views)
+            corroborated = any(k!=target and min(r,u)-max(x,l)>=.75*max(r-x,u-l)
+                               and min(b,v)-max(y,t)>=.65*max(b-y,v-t)
+                               for k,(l,t,u,v),other in views if other!=kind)
+            if (role=='interior_plate_label' and not corroborated) or not (same_row or corroborated):
+                continue
+            if role=='aligned_plate_label':
+                # Body columns continue together under newspaper photographs.
+                # An isolated printed label leaves a wider strip of white beside the glyphs.
+                if any(0 < abs((a+c)/2-center) < 2.7*(right-left)
+                       and min(bottom,v)-max(top,t) > .4*(bottom-top) for a,t,c,v in lines):
+                    continue
+            labels.append((box, bounds, dict(subject=key, relation=role, status='proposed', alternatives=[
+                dict(targets=[[page['scan'],target]], basis=['vertical printed line and bounded plate view',
+                     'independent source and detector bounds' if corroborated else 'distinct neighboring view in row'])])))
+            break
+    for box,view,edge in labels:
+        if edge['relation']=='interior_plate_label' or any(
+                other['relation']=='aligned_plate_label' and (v[2]<=view[0] or v[0]>=view[2])
+                and abs(box[1]-b[1]) <= .025*height and max(v[0]-view[2],view[0]-v[2]) <= .22*width
+                for b,v,other in labels):
+            yield edge
 
 
 def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=False, brief=False):
@@ -126,15 +252,27 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
     visual={'caption_picture','captioned_by','picture_text','inscription_picture','inscribed_by','described_by',
             'describes_picture','text_inside_picture','interior_ocr','referenced_picture','cited_by_record',
             'panel_group_captioned_by','panel_group_described_by'}
-    image_kinds={'picture','detection','diagram_cell','panel_group'}
-    local=defaultdict(list);incoming=defaultdict(list)
+    projected={'aligned_plate_label','interior_plate_label','cites_numbered_figure'}
+    image_kinds={'picture','detection','diagram_cell','drawing','panel_group'}
+    local=defaultdict(list);incoming=defaultdict(list);entry_images=defaultdict(list)
     for s,p in pages.items():
         for e in p['links']:
             k=(s,e['subject']);rel=e['relation']
-            if rel in ('line_paragraph','paragraph_heading') or rel in visual:local[k].append(e)
+            if rel in ('line_paragraph','paragraph_heading','paragraph_entry','entry_heading') or rel in visual:local[k].append(e)
+            if prefer_images and rel in ('picture_heading','picture_entry') and e['status']=='linked' and p['nodes'][k[1]]['kind'] in image_kinds:
+                for group in e['alternatives']:
+                    for owner in group['targets']:entry_images[tuple(owner)].append((k,rel))
             if rel in visual and p['nodes'][k[1]]['kind'] in image_kinds:
                 for a in e['alternatives']:
                     for t in a['targets']:incoming[tuple(t)].append((k,e))
+    for s,p in pages.items():
+        if prefer_images and (scan is None or scan==s):
+            for edge in numbered_references(p):
+                local[(s,edge['subject'])].append(edge)
+            for edge in plate_labels(p):
+                address=(s,edge['subject'])
+                if not incoming[address] and not any(e['relation'] in visual for e in local[address]):
+                    local[address].append(edge)
     def links(address,relation):
         return [tuple(t) for e in local[address] if e['relation']==relation and e['status']=='linked'
                 for a in e['alternatives'] for t in a['targets']]
@@ -142,8 +280,8 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
     def image_edges(addresses):
         result={}
         for address in addresses:
-            for src,e in [*((address,e) for e in local[address] if e['relation'] in visual),*incoming[address]]:
-                key=(src,e['relation'])
+            for src,e in [*((address,e) for e in local[address] if e['relation'] in visual|projected),*incoming[address]]:
+                key=(src,e['relation'],tuple(tuple(t) for a in e['alternatives'] for t in a['targets']))
                 if key in result:continue
                 groups=[]
                 for alt in e['alternatives']:
@@ -154,6 +292,8 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
                                                    for s,k in images],targets=alt['targets'],basis=alt['basis']))
                 if groups or e['status']=='open':
                     result[key]=dict(subject=src,relation=e['relation'],status=e['status'],alternatives=groups)
+                    if e.get('captions'):
+                        result[key].update(reference_span=e['reference_span'],captions=e['captions'])
         return list(result.values())
     found=[]
     for s,p in pages.items():
@@ -166,7 +306,8 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
             addr=(s,k);pars=links(addr,'line_paragraph');addresses=[addr,*pars]
             sources=n.get('regions',[]);pictures=any(e['status']=='linked' for _,e in incoming[addr]) or any(e['relation'] in visual and e['status']=='linked' for e in local[addr])
             exact=any(txt.strip().casefold()==t.casefold() for t,_ in hits)
-            score=(prefer_images and pictures,exact,n['kind'] in ('caption','heading','reading'),pictures,bool(sources))
+            candidate = any(e['relation'] in projected for e in local[addr])
+            score=(prefer_images and (pictures or candidate),exact,n['kind'] in ('caption','heading','reading'),pictures,bool(sources))
             found.append((score,s,k,hits,addresses))
     found.sort(key=lambda r:(tuple(-int(v) for v in r[0]),r[1],r[2]))
     rows=[]
@@ -174,14 +315,26 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
         n=node((s,k));p=pages[s];t,m=hits[0];txt=n['text'];start=max(0,m.start()-54);end=min(len(txt),m.end()+70)
         headings=sorted({owner for a in addresses for owner in links(a,'paragraph_heading')})
         images=image_edges(addresses)
+        context={}
+        if prefer_images:
+            owners=set(headings)|{(s,k)}|{o for a in addresses for o in links(a,'paragraph_entry')}
+            for owner in sorted(owners):
+                for target,rel in entry_images[owner]:
+                    if target not in context and node(target).get('bbox'):
+                        context[target]=dict(scan=target[0],id=target[1],bbox=node(target)['bbox'],
+                            original=pages[target[0]]['original'],source=pages[target[0]].get('source'),
+                            relation=rel,owner=list(owner))
+        counts=dict(entry_image_count=len(context)) if prefer_images else {}
         if brief:
-            rows.append(dict(scan=s, id=k, excerpt=txt[start:end], bbox=n.get('bbox'),
+            rows.append(dict(**counts,scan=s, id=k, excerpt=txt[start:end], bbox=n.get('bbox'),
                              headings=[node(owner).get('text', '') for owner in headings],
                              linked_images=len({(im['scan'], im['id']) for link in images if link['status']=='linked'
                                                 for group in link['alternatives'] for im in group['images']}),
-                             open_image_links=sum(link['status']=='open' for link in images)))
+                             open_image_links=sum(link['status']=='open' for link in images),
+                             proposed_images=sum(link['status']=='proposed' for link in images)))
             continue
-        rows.append(dict(scan=s,id=k,kind=n['kind'],role=n.get('role'),source=p.get('source'),original=p['original'],dimensions=p['dimensions'],
+        rows.append(dict(**counts,**({'entry_image_examples':list(context.values())[:3]} if prefer_images else {}),
+                         scan=s,id=k,kind=n['kind'],role=n.get('role'),source=p.get('source'),original=p['original'],dimensions=p['dimensions'],
                          bbox=n.get('bbox'),spellings=[form for form,_ in hits],match=[m.start(),m.end()],
                          excerpt=txt[start:end],excerpt_start=start,
                          headings=[dict(scan=h,id=key,text=node((h,key)).get('text','')) for h,key in headings],

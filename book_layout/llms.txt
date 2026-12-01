@@ -1,5 +1,7 @@
 # Koshirai edition parser
 
+For an image query, use `find GRAPH TERM --images --limit 3`. A numbered reference returns its character span and caption addresses. Inspect the caption and original rectangle before accepting a specific subject. A geometric proposal has status `proposed`. A shared entry has `entry_image_count` and at most three `entry_image_examples`. Retrieve the full row to see image coordinates and sources. A materials lexicon may supply cited English labels in `materials` alongside printed readings. [Lookup examples](README.md#retrieve-a-passage-and-its-picture)
+
 Use `--scan` only when the query supplies the leaf. Whole-edition retrieval ranks the same phrase against passages on all scans. [Both evaluation settings](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 In brief results, `linked_images` counts distinct edition scan and image-node pairs. An inscription and its inverse can lead to the same picture. `open_image_links` counts disputed relation records. Multiple image nodes can still denote overlapping views of one physical object.

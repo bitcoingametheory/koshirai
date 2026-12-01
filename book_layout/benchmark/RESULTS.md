@@ -2,15 +2,21 @@
 
 ## Searching for a passage and its picture
 
-On 20 held leaves, ten per Fujishiro edition, the supplied spelling or its stated variant returned a match on 17. Within the first three results, the text box reached the marked passage on 15. For 16 questions that also asked for a particular illustration, four returned a linked box covering the marked subject and excluding the marked neighbor. Five offered an image. Kotō scan 152 ties 正廣 to the marked subject. Shintō scan 183 does the same for 會津住政長. The remaining cases are in the machine-readable answers.
+Two evaluations distinguish repairs to known pages from transfer to new pages. Each query was marked on the National Diet Library scan before checking the predictions. A hit must be among the first three results. An exact image covers the intended point or shared points and excludes the marked neighbor. A joint hit also contains the intended text on the same result.
 
-With the edition supplied and the scan withheld, the first three hits located 11 of the 20 intended passages and four of the 16 requested pictures. The same 20 original-page labels score both settings.
+| Original-page questions | Passage, scan given | Picture, scan given | Passage, whole edition | Picture, whole edition | Joint, whole edition |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier questions, before review | 15/20 | 4/16 | 11/20 | 4/16 | Unmeasured |
+| Earlier questions, after seven source inspections | 17/20 | 11/16 | 14/20 | 11/16 | 11/16 |
+| Fresh questions, no item corrections | 14/16 | 3/16 | 11/16 | 1/16 | 0/16 |
+
+On the fresh whole-edition questions, the correct picture appeared among the entry examples on eight queries. A shared entry identifies where to look. It can contain several smith signatures. One geometric suggestion also reached its marked picture. Geometric suggestions and entry examples receive separate scores. The frozen rows include wrong offers and ranks. [Questions and results](results.json)
 
 On Kotō scan 152, 正廣 has three directed, typed relations leading to the same registered drawing at native coordinates [1431, 790, 1689, 2140]. The brief response counts one image node. A shared caption pointing to two distinct nodes counts both.
 
 A native vision reviewer read the original leaves before inspecting the graph predictions. The text check allows 1.2% of each frame dimension around a box for glyph placement. The illustration check tests two marked points. It does not certify every edge of a crop. These are within-scan questions and the sample is small.
 
-For the 15 questions that recovered the intended passage, the top-three brief responses used 6,537 tokens in total with the o200k_base tokenizer. Full responses including relationships used 13,269. The complete corresponding graph pages used 297,268. Their OCR lines alone used 6,273. The short search response supplies source addresses and image-link status at a cost similar to reading those short OCR pages. No generative inference is required to search a saved graph.
+In the earlier release, for the 15 questions that recovered the intended passage, the top-three brief responses used 6,537 tokens in total with the o200k_base tokenizer. Full responses including relationships used 13,269. The complete corresponding graph pages used 297,268. Their OCR lines alone used 6,273. The short search response supplies source addresses and image-link status at a cost similar to reading those short OCR pages. No generative inference is required to search a saved graph.
 
 ```sh
 python -m book_layout find book_layout/benchmark/fujishiro-koto-graph.json.gz 正廣 正広 --scan 152 --images --limit 3

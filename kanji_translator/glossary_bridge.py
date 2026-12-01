@@ -142,3 +142,51 @@ def build_bridges(pages, data):
                                'alignment': 'explicit_literal_and_exact_normalized_romanized_headword',
                                'meaning_origin': 'editorial_summary_of_cited_definition'})
     return result
+
+
+def material_key(text):
+    """Normalize typography in an English materials label without stemming or translation."""
+    return ' '.join(unicodedata.normalize('NFKC', text).casefold().replace('‐','-').replace('‑','-').split())
+
+
+def material_labels(bindings, glossary_html, graph, *, binding_sha, html_sha, pdf_sha):
+    """Index explicit bilingual labels in a SPARQL result, a DefinedTermSet and a parsed PDF."""
+    from collections import defaultdict
+    from .request_contracts import require_hash
+
+    labels = defaultdict(list)
+    def add(english, japanese, source, locator):
+        if not isinstance(english,str) or not isinstance(japanese,str):
+            return
+        english, japanese = english.strip(), japanese.strip()
+        if not (0 < len(english) <= 120 and 0 < len(japanese) <= 80
+                and re.search('[a-zA-Z]',english) and re.search('[ぁ-ヿ㐀-鿿]',japanese)):
+            return
+        record = dict(english=english, literal=japanese, source_sha256=require_hash(source), locator=locator)
+        group = labels[material_key(english)]
+        if record not in group:
+            group.append(record)
+
+    for row in bindings['results']['bindings']:
+        en, ja = row['en'], row['ja']
+        if en.get('xml:lang')=='en' and ja.get('xml:lang')=='ja' and row['item']['type']=='uri':
+            add(en['value'],ja['value'],binding_sha,row['item']['value'])
+    for body in re.findall(r'<script\b[^>]*\btype=["\']application/ld\+json["\'][^>]*>(.*?)</script>',glossary_html,re.S|re.I):
+        data=json.loads(body)
+        if not isinstance(data,dict) or data.get('@type')!='DefinedTermSet':
+            continue
+        for term in data.get('hasDefinedTerm',[]):
+            if term.get('@type')=='DefinedTerm' and term.get('@id') and isinstance(term.get('alternateName'),str):
+                for label in term['alternateName'].split(' / '):
+                    add(label,term.get('name'),html_sha,term['@id'])
+    for page in graph['pages']:
+        if page['original']!=pdf_sha or page['source']!=pdf_sha:
+            raise ValueError('Glossary graph and PDF identities differ')
+        for key,node in page['nodes'].items():
+            if node['kind']!='line' or not node.get('bbox'):
+                continue
+            pair=re.fullmatch(r'([^（）()。]{1,80})（([A-Za-z][A-Za-z ,/–-]{0,119})）',node.get('text','').strip())
+            if pair:
+                for form in pair[1].split('，'):
+                    add(pair[2],form,pdf_sha,dict(scan=page['scan'],node=key,bbox=node['bbox']))
+    return dict(sorted(labels.items()))

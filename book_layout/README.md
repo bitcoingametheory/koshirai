@@ -2,6 +2,10 @@
 
 ## Retrieve a passage and its picture
 
+A full image result distinguishes a linked caption or inscription, a proposed subject box and the illustrations sharing the passage’s entry. `entry_image_count` counts source nodes with a recorded membership and `entry_image_examples` returns at most three. A source can have more than one detector or crop for one physical object. A numbered reference points back to its caption. The figure rectangle inherited from that caption can still cut off part of an image or include its neighbor.
+
+For a bilingual term, `find GRAPH TERM --lexicon lexicon.json` accepts a `materials` object keyed by normalized English labels. Each witness carries `english`, the Japanese `literal`, a `source_sha256` and a `locator`. A glossary PDF locator includes its scan, node address and bounding box. The file search preserves competing spellings and citations.
+
 From the repository root, run this command to look up the printed name 正廣 in Kotō. The full result identifies the image, its native rectangle, the source hash, the scan link and the relation that led there.
 
 ```sh

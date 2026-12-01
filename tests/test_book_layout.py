@@ -858,3 +858,38 @@ def test_passage_retrieval_preserves_shared_and_disputed_picture_targets():
     cited = dict(literal='地鉄・地金', printed_romaji='ji-gane', citations=[dict(locator='entry 1',source_sha256=source)])
     witnesses = printed_spellings('jigane', {'terms':[cited,dict(cited,citations=[])]})
     assert len(witnesses) == 1 and witnesses[0]['forms'] == ['ji-gane','地鉄・地金','地鉄','地金']
+
+
+def test_numbered_reference_requires_one_local_caption_and_bounded_target():
+    from kanji_translator.source_evidence import numbered_references
+    nodes={'a':dict(kind='line',text='Figure 7. Sample',bbox=[0,20,25,22]),
+           'b':dict(kind='line',text='See Figure 7.'),'c':dict(kind='line',text='See Figure 8.'),
+           'im':dict(kind='detection',bbox=[0,0,25,20])}
+    def caption(key,target):
+        return dict(subject=key,relation='caption_picture',status='linked',
+                    alternatives=[dict(targets=[[1,target]],basis=['printed'])])
+    page=dict(scan=1,nodes=nodes,links=[caption('a','im')])
+    edge,=numbered_references(page)
+    assert edge['subject']=='b' and edge['alternatives'][0]['targets']==[(1,'im')]
+    nodes['other']=dict(kind='detection',bbox=[30,0,50,20])
+    nodes['d']=dict(kind='line',text='Figure 7. Another specimen')
+    page['links'].append(caption('d','other'))
+    assert list(numbered_references(page))==[]
+    page['links']=[caption('a','absent')]
+    assert list(numbered_references(page))==[]
+
+
+def test_material_labels_require_cited_english_and_source_identity():
+    from kanji_translator.glossary_bridge import material_labels
+    from kanji_translator.source_evidence import printed_spellings
+    sha='1'*64
+    labels=material_labels({'results':{'bindings':[]}},'',{'pages':[dict(original=sha,source=sha,scan=7,
+        nodes={'line/1':dict(kind='line',text='試料（test specimen）',bbox=[10,20,60,27])})]},
+        binding_sha=sha,html_sha=sha,pdf_sha=sha)
+    library={'materials':labels}
+    witness,=printed_spellings('TEST  specimen',library)
+    assert witness['forms']==['試料'] and witness['citations'][0]['locator']['scan']==7
+    assert not printed_spellings('test',library)
+    with pytest.raises(ValueError,match='identities differ'):
+        material_labels({'results':{'bindings':[]}},'',{'pages':[dict(original=sha,source='other')]},
+                        binding_sha=sha,html_sha=sha,pdf_sha=sha)

@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "efa89b89deed1c54db9f1b38e64bb908c79ea50ce3dfbe72af6919515f8269f9"
+      "sha256": "6c14dc9ade0ae91e36ddb91bed8be47fde14197b0c13a983e94192b1fe42a503"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "09f9cd42e1cb5327a52866ead6c287b24e9e937f7b5564f43eedb7c661d12183"
+      "sha256": "3d1d0fc939bb234a29e6479447f0a23539602a02056185c73b5451250ac5d55f"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "64d231b28635ffc8f9d5abe12bc3f4dd68acac6b4ed03952305b6815c5ede922"
+      "sha256": "6e266a16ee65dbcda93afd6734efa8f46705bf5eda4517f830670773b7cea266"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "69808b4c45a88e2440aaeab564d3cadd0b01ef091715c2d75ddd923e96f61f1b"
+      "sha256": "59628297a6449f0632c51130b6472a282960635301a13f9a6fa0cf89c4d78245"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -349,7 +349,7 @@
       "role": "book layout",
       "reason_retained": "Compare figure subjects and captions from two frozen forecasts on the same PDF.",
       "runtime_required": false,
-      "sha256": "b15f9caf379a7e93d3224859c42da9036a487dff212abc85bccafa54385adbf5"
+      "sha256": "73df6cc0a92a4b51555efd7ffcd83da7c79186fcfde4ba6bc3594c22c7eef0d8"
     },
     {
       "path": "book_layout/benchmark/folio_templates.py",
@@ -363,28 +363,28 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "18de0fb01d5685fd6f2535bf8f44cfd396eaa3f26f886898260dcf2e27b68ac6"
+      "sha256": "a5805b1466089348799f5115edb3a6b5b5c567468a88ff9abb322366cdd9d9b2"
     },
     {
       "path": "book_layout/benchmark/fujishiro-koto.json.gz",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "16051736fd51f45a9b501f722c0ad3d647e9e7904998f56acaa088df4ded3c7b"
+      "sha256": "fd70e1cdbd896322183719ff64f702091c88a71dd099dc2bc9e409c9f9fc37af"
     },
     {
       "path": "book_layout/benchmark/fujishiro-shinto-graph.json.gz",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "f08bf6dad141bb1a137c225e051daf8a44faa9f804c987d872aed73bc676a00c"
+      "sha256": "41dba5bba931f97a3ac81b4ad88adcb8fa046b7ae5ab0773fb8ed2c3283a9156"
     },
     {
       "path": "book_layout/benchmark/fujishiro-shinto.json.gz",
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "3a9a9fa49878c4a0f85f80f8bdde544f43e6b2c5f90192469e0e676bba79b279"
+      "sha256": "946c464163afa753b68f4e5f7e171ddf3805368a2afd6c7255d6eac05d81c482"
     },
     {
       "path": "book_layout/benchmark/fujishiro_clusters.py",
@@ -412,7 +412,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "711c5657be0a7538fe1863ef83de989621d5b77e8a1daacb6b0b6f6b3bf020e7"
+      "sha256": "e7a923be9cf51b5d55ac8f978271473f3e8e8a28c7e33473d7245843ba6d1181"
     },
     {
       "path": "book_layout/document.py",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "b85c8e8bf700bf204d922d666d66aea17137840f0c7208d120ee141fbee7b244"
+      "sha256": "3d6bfcd5304f4a3f96bdac355954df54ffcdf28ec0961170279fa79e623dbc12"
     },
     {
       "path": "book_layout/local_review.py",
@@ -692,7 +692,7 @@
       "role": "application",
       "reason_retained": "Join reviewed PrimaryReference glossary headwords to attested SupportingReference kanji forms.",
       "runtime_required": true,
-      "sha256": "20821674ed1324535d2c73564ca5c3722a98e044f50e3f2b597c8ae8549b774d"
+      "sha256": "acd0b8339f1de99fa8da36108ab5e4cdb0e92c231f8c00d3e2bbe577db2fcc1f"
     },
     {
       "path": "kanji_translator/image_regions.py",
@@ -909,7 +909,7 @@
       "role": "application",
       "reason_retained": "Read-only reviewed evidence reuse. Explicit human reviews remain separate from model proposals.",
       "runtime_required": true,
-      "sha256": "374f6672dc51193ac439ec4916ea8f5947f8269fafaeebcbb4b7fac3ac5e5379"
+      "sha256": "38e671c0481b36e75e214aa2e9f04b587893b87b6884cc447cb372fc331a5078"
     },
     {
       "path": "kanji_translator/sword_library.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "813e32bc47893fe4966a0565e01f4a89a6eab5f8e109eaa13bbebf777a186477"
+      "sha256": "ee4f1b7815da0ec77585a2eda5bbb835246eb2776134b92574b78412a647e44a"
     },
     {
       "path": "pyproject.toml",
@@ -972,7 +972,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "2823b087ef70fbbe8b2dbba5b735292c0dedea9d64241287b870ad87254da249"
+      "sha256": "0a74b0b2b7915cbf9610df90efed8eec3236289ecfd75a70924e9078a9fa047c"
     },
     {
       "path": "tests/test_dictionary_sources.py",
