@@ -25,6 +25,15 @@ def main(argv=None):
     pair.add_argument('second')
     pair.add_argument('lexicon',help='Bilingual dictionary with terms, printed readings and source citations')
     pair.add_argument('--scan',type=int,help='Return proposals on this source scan')
+    find=commands.add_parser('find',help='Find cited passages and their recorded image links in a saved edition graph')
+    find.add_argument('file')
+    find.add_argument('query',nargs='+',help='Literal spelling and any source-supported aliases')
+    find.add_argument('--lexicon', help='JSON or gzip lexicon with printed readings and cited headwords')
+    find.add_argument('--scan',type=int)
+    find.add_argument('--brief', action='store_true', help='Return compact passages and image-link counts for first-pass retrieval')
+    find.add_argument('--offset',type=int,default=0)
+    find.add_argument('--limit',type=int,default=5)
+    find.add_argument('--images',action='store_true',help='Rank records with image relations first')
     outline=commands.add_parser('outline',help='Read the headings and coverage from a saved document tree or corpus index')
     outline.add_argument('file',help='Frozen JSON or gzip tree, or an index.json when using --work')
     outline.add_argument('--work',help='Work key in the supplied index')
@@ -80,6 +89,23 @@ def main(argv=None):
 
 
 def dispatch(options, parser):
+    if options.command=='find':
+        from kanji_translator.source_evidence import find_passages, printed_spellings
+        import gzip
+        from pathlib import Path
+        def read(name):
+            path = Path(name)
+            with (gzip.open(path, 'rt', encoding='utf-8') if path.suffix == '.gz' else path.open(encoding='utf-8')) as stream:
+                return json.load(stream)
+        terms = options.query
+        witnesses = printed_spellings(terms[0], read(options.lexicon)) if options.lexicon else []
+        forms = list(dict.fromkeys([*terms, *(f for row in witnesses for f in row['forms'])]))
+        report = find_passages(read(options.file), forms, scan=options.scan, limit=options.limit,
+                               offset=options.offset, prefer_images=options.images, brief=options.brief)
+        if options.lexicon:
+            report['printed_spellings'] = witnesses
+        print(json.dumps(report, ensure_ascii=False, separators=(',', ':')))
+        return 0
     if options.command=='counterparts':
         import gzip
         from pathlib import Path

@@ -1,5 +1,20 @@
 # Book layout experiments and token use
 
+## Searching for a passage and its picture
+
+On 20 held leaves, ten per Fujishiro edition, the supplied spelling or its stated variant returned a match on 17. Within the first three results, the text box reached the marked passage on 15. For 16 questions that also asked for a particular illustration, four returned a linked box covering the marked subject and excluding the marked neighbor. Five offered an image. Kotō scan 152 ties 正廣 to the marked subject. Shintō scan 183 does the same for 會津住政長. The remaining cases are in the machine-readable answers.
+
+A native vision reviewer read the original leaves before inspecting the graph predictions. The text check allows 1.2% of each frame dimension around a box for glyph placement. The illustration check tests two marked points. It does not certify every edge of a crop. These are within-scan questions and the sample is small.
+
+For the 15 questions that recovered the intended passage, the top-three brief responses used 6,537 tokens in total with the o200k_base tokenizer. Full responses including relationships used 13,269. The complete corresponding graph pages used 297,268. Their OCR lines alone used 6,273. The short search response supplies source addresses and image-link status at a cost similar to reading those short OCR pages. No generative inference is required to search a saved graph.
+
+```sh
+python -m book_layout find book_layout/benchmark/fujishiro-koto-graph.json.gz 正廣 正広 --scan 152 --images --limit 3
+python -m book_layout.benchmark.figure_pairs --edition-lookup
+```
+
+Both the questions and answers are in `results.json` under `source_retrieval_and_images`. The source scans are the NDL-designated public-domain Kotō and Shintō editions. [Kotō](https://ndlsearch.ndl.go.jp/books/R100000039-I1116200) · [Shintō](https://ndlsearch.ndl.go.jp/books/R100000039-I1116191)
+
 ## Repeated printing and benchmark transfer
 
 On 82,048 scans across 2,075 editions, matching repeated printed panels resolved **53,115 paragraph owners across 563 editions**. Every previous assignment and all 7,595,247 question identities survived a graph comparison. All gains came from one periodical family. The four benchmark graphs reproduced byte for byte. The paragraph coverage gap between them and the remaining editions fell from 44.03 to 42.17 percentage points.

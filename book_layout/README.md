@@ -1,5 +1,17 @@
 # Reverse-engineering the layout of a book
 
+## Retrieve a passage and its picture
+
+From the repository root, run this command to look up the printed name 正廣 in Kotō. The full result identifies the image, its native rectangle, the source hash, the scan link and the relation that led there.
+
+```sh
+python -m book_layout find book_layout/benchmark/fujishiro-koto-graph.json.gz 正廣 正広 --scan 152 --images --limit 3
+```
+
+For text discovery, add `--brief`. Retrieve further matches with `--offset`. To include a cited dictionary, use `--lexicon FILE` with the bilingual `terms` or `forms` arrays. An entry supplies `printed_romaji`, `literal` and `citations` with a source SHA-256 and locator. Lookup folds Latin macrons and separators for matching the printed reading. Each proposed Japanese spelling retains its dictionary witness. A list of printed variants keeps its original headword. Different senses or personal identities can share a reading.
+
+The lookup follows the matching line to its recorded paragraph and governing heading. A direct picture relationship can run from caption to picture or from picture to text, including across scans. Check the whole alternative target set when one caption identifies several pictures. On the source scan, confirm the inscription or label and test the nearest rival subject. Section membership, OCR agreement and a valid rectangle are separate evidence. [Source-first benchmark and replay](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 The parser takes one ordered edition and produces a JSON graph with links back to its printed evidence. It can start from a text-bearing PDF or from the OCR, rectangles and reading directions that a previous pass already collected. The second input is how the two Fujishiro examples work. A scan-only PDF returns its image and a hold for missing positioned text. The original pixels remain the evidence for any later optical check.
 
 The [pipeline diagram](../README.md#reading-a-whole-edition) and its [XML representation](llms.txt) describe the edition parser.

@@ -827,3 +827,32 @@ def test_original_review_corrects_a_same_page_figure_label():
     assert edge['status']=='linked' and edge['alternatives'][0]['targets']==((1,'heading/article'),)
     assert body['superseded_heading']['targets']==[[1,'heading/figure']]
     assert body['superseded_heading']['render_sha256']==review['render_sha256']
+
+
+def test_passage_retrieval_preserves_shared_and_disputed_picture_targets():
+    from kanji_translator.source_evidence import find_passages, printed_spellings
+    source = 'a' * 64
+    def page(scan, nodes, edges):
+        return dict(scan=scan, original=source, source='example', dimensions=[100, 200], nodes=nodes, links=edges)
+    def node(kind, text=''):
+        return dict(kind=kind, text=text, bbox=[1, 2, 20, 25])
+    def edge(subject, relation, status, *alternatives):
+        return dict(subject=subject, relation=relation, status=status,
+                    alternatives=[dict(targets=group, basis='printed reference') for group in alternatives])
+    first = page(1, {'a':node('line','正廣'), 'b':node('line','正廣工'), 'c':node('line','forest')}, [
+        edge('a','caption_picture','linked', [[2,'left'],[2,'right']]),
+        edge('b','caption_picture','open', [[2,'left']], [[2,'right']])])
+    second = page(2, {'left':node('picture'), 'right':node('picture')}, [])
+    graph = dict(schema='book-layout-semantic-links-v2', pages=[first,second])
+    full = find_passages(graph, ['正廣'], scan=1, prefer_images=True)
+    assert [row['id'] for row in full['rows']] == ['a','b']
+    shared, disputed = (row['image_links'][0] for row in full['rows'])
+    assert [im['id'] for im in shared['alternatives'][0]['images']] == ['left','right']
+    assert disputed['status'] == 'open' and len(disputed['alternatives']) == 2
+    brief = find_passages(graph,['正廣'],brief=True,limit=1,offset=1)
+    assert brief['rows'][0]['linked_images'] == 0 and brief['rows'][0]['open_image_links'] == 1
+    assert brief['frames']['1']['original'] == source
+    assert find_passages(graph,['ore'])['matched_nodes'] == 0
+    cited = dict(literal='地鉄・地金', printed_romaji='ji-gane', citations=[dict(locator='entry 1',source_sha256=source)])
+    witnesses = printed_spellings('jigane', {'terms':[cited,dict(cited,citations=[])]})
+    assert len(witnesses) == 1 and witnesses[0]['forms'] == ['ji-gane','地鉄・地金','地鉄','地金']

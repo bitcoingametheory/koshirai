@@ -1,5 +1,7 @@
 # Koshirai
 
+Search the two public Fujishiro graphs by printed spelling. Each result can return a short excerpt, the original scan, its coordinates and the recorded caption or inscription link. A replay asks whether the returned picture includes the intended subject and excludes its neighbor. [Run a search](book_layout/README.md#retrieve-a-passage-and-its-picture) · [Measured results](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 Koshirai turns Japanese sword pages into traceable text, terms, names and cited
 meanings. It keeps the original lettering separate from lookup variants, English
 interpretation and historical identity. A plausible smith name is not proof of a reading.

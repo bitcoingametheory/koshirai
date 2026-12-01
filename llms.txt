@@ -1,5 +1,7 @@
 # Koshirai researcher agent guide
 
+For a term query, use `python -m book_layout find GRAPH TERM --brief --limit 3`. Use the full result with `--images` for image addresses, relationship status, shared targets and evidence. Preserve unresolved targets. [Lookup contract](book_layout/llms.txt) · [Frozen original-page questions](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+
 A relationship question is keyed by edition, scan, subject node and relation type. One linked assignment may name several shared owners. The field `basis` records why it linked. For indexed sections, inspect the catalogue range IDs, receipt and ordered source originals. [Relationship counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count)
 
 README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation

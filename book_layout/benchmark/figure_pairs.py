@@ -145,5 +145,59 @@ def main():
     )
 
 
+def evaluate_edition_queries(folder, cases):
+    """Replay source-first questions about a literal and the particular illustration it identifies."""
+    from kanji_translator.source_evidence import find_passages
+    import gzip
+
+    graphs={}
+    results=[]
+    def contains(box, pt):
+        return bool(box and pt and box[0]<=pt[0]<=box[2] and box[1]<=pt[1]<=box[3])
+    for case in cases:
+        vol,scan=case['volume'],case['scan']
+        if vol not in graphs:
+            with gzip.open(folder/f'fujishiro-{vol}-graph.json.gz','rt',encoding='utf-8') as stream:
+                graphs[vol]=json.load(stream)
+        page=next(p for p in graphs[vol]['pages'] if p['scan']==scan)
+        if page['source']!=case['original'] or page['original']!=case['original_sha256'] or page['dimensions']!=case['dimensions']:
+            raise ValueError('Print witness belongs to a different frame')
+        terms=[case['query'],*case['aliases']]
+        found=find_passages(graphs[vol],terms,scan=scan,prefer_images=bool(case['inside_subject']),limit=3)
+        point=case['text_point'];w,h=page['dimensions'];inside=case['inside_subject'];outside=case['outside_subject']
+        text=[];picture=[];offers=[]
+        for pos,row in enumerate(found['rows'],1):
+            b=row['bbox']
+            # One glyph of tolerance for the point placed by the reviewer on the original.
+            if b and contains([b[0]-.012*w,b[1]-.012*h,b[2]+.012*w,b[3]+.012*h],point):
+                text.append(pos)
+            offered=False;exact=False
+            for link in row['image_links']:
+                if link['status']!='linked':continue
+                for a in link['alternatives']:
+                    boxes=[im['bbox'] for im in a['images'] if im['scan']==scan]
+                    if not boxes:continue
+                    offered=True
+                    if inside and all(contains(b,inside) and not contains(b,outside) for b in boxes):
+                        exact=True
+            if offered:offers.append(pos)
+            if exact:picture.append(pos)
+        results.append(dict(id=case['id'],matched=found['matched_nodes'],text_rank=min(text,default=None),
+                            image_rank=min(picture,default=None),image_offered=bool(offers),image_asked=bool(inside)))
+    return results
+
+
+def edition_benchmark(folder):
+    frozen=json.loads((folder/'results.json').read_bytes())['source_retrieval_and_images']
+    observed=evaluate_edition_queries(folder,frozen['cases'])
+    if observed!=frozen['answers']:
+        raise SystemExit('Edition results differ from the published source checks')
+    print(json.dumps(observed,ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:]==['--edition-lookup']:
+        edition_benchmark(Path(__file__).resolve().parent)
+    else:
+        main()
