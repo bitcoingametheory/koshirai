@@ -177,7 +177,8 @@ def find_passages(graph, terms, *, scan=None, offset=0, limit=5, prefer_images=F
         if brief:
             rows.append(dict(scan=s, id=k, excerpt=txt[start:end], bbox=n.get('bbox'),
                              headings=[node(owner).get('text', '') for owner in headings],
-                             linked_images=sum(link['status']=='linked' for link in images),
+                             linked_images=len({(im['scan'], im['id']) for link in images if link['status']=='linked'
+                                                for group in link['alternatives'] for im in group['images']}),
                              open_image_links=sum(link['status']=='open' for link in images)))
             continue
         rows.append(dict(scan=s,id=k,kind=n['kind'],role=n.get('role'),source=p.get('source'),original=p['original'],dimensions=p['dimensions'],

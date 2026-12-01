@@ -6,6 +6,8 @@ On 20 held leaves, ten per Fujishiro edition, the supplied spelling or its state
 
 With the edition supplied and the scan withheld, the first three hits located 11 of the 20 intended passages and four of the 16 requested pictures. The same 20 original-page labels score both settings.
 
+On Kotō scan 152, 正廣 has three directed, typed relations leading to the same registered drawing at native coordinates [1431, 790, 1689, 2140]. The brief response counts one image node. A shared caption pointing to two distinct nodes counts both.
+
 A native vision reviewer read the original leaves before inspecting the graph predictions. The text check allows 1.2% of each frame dimension around a box for glyph placement. The illustration check tests two marked points. It does not certify every edge of a crop. These are within-scan questions and the sample is small.
 
 For the 15 questions that recovered the intended passage, the top-three brief responses used 6,537 tokens in total with the o200k_base tokenizer. Full responses including relationships used 13,269. The complete corresponding graph pages used 297,268. Their OCR lines alone used 6,273. The short search response supplies source addresses and image-link status at a cost similar to reading those short OCR pages. No generative inference is required to search a saved graph.

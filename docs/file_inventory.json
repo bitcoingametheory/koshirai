@@ -300,7 +300,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "b16fde3440d8a5ddb8705a4d5f8b2d4c00e694ef1d7239a52c86d1ad8155d0d9"
+      "sha256": "09f9cd42e1cb5327a52866ead6c287b24e9e937f7b5564f43eedb7c661d12183"
     },
     {
       "path": "book_layout/RESEARCH.md",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "9499c8b57452171c762efa8dae78f7a82e4d5bbebf461073602fbe634b651f5c"
+      "sha256": "69808b4c45a88e2440aaeab564d3cadd0b01ef091715c2d75ddd923e96f61f1b"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -447,7 +447,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "222cfa9583cb4fc2e3604313b079c928f29de88557814733563fde963bd4bca8"
+      "sha256": "b85c8e8bf700bf204d922d666d66aea17137840f0c7208d120ee141fbee7b244"
     },
     {
       "path": "book_layout/local_review.py",
@@ -909,7 +909,7 @@
       "role": "application",
       "reason_retained": "Read-only reviewed evidence reuse. Explicit human reviews remain separate from model proposals.",
       "runtime_required": true,
-      "sha256": "176cf4b788756850c3eade756daa884fa41238f06da608730f8dd2738e06c28a"
+      "sha256": "374f6672dc51193ac439ec4916ea8f5947f8269fafaeebcbb4b7fac3ac5e5379"
     },
     {
       "path": "kanji_translator/sword_library.py",
@@ -930,7 +930,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "8089e035db8b48af6dcf40d584c8105ec788aa7e47fe6b4cfd36de3240bfeace"
+      "sha256": "813e32bc47893fe4966a0565e01f4a89a6eab5f8e109eaa13bbebf777a186477"
     },
     {
       "path": "pyproject.toml",
@@ -972,7 +972,7 @@
       "role": "verification",
       "reason_retained": "Verifies book layout behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "11607fa2862bc69912d56dca197df77643a2b32a089bd59e2ac63690a2c0baad"
+      "sha256": "2823b087ef70fbbe8b2dbba5b735292c0dedea9d64241287b870ad87254da249"
     },
     {
       "path": "tests/test_dictionary_sources.py",

@@ -842,11 +842,13 @@ def test_passage_retrieval_preserves_shared_and_disputed_picture_targets():
     first = page(1, {'a':node('line','正廣'), 'b':node('line','正廣工'), 'c':node('line','forest')}, [
         edge('a','caption_picture','linked', [[2,'left'],[2,'right']]),
         edge('b','caption_picture','open', [[2,'left']], [[2,'right']])])
-    second = page(2, {'left':node('picture'), 'right':node('picture')}, [])
+    second = page(2, {'left':node('picture'), 'right':node('picture')}, [
+        edge('left','captioned_by','linked', [[1,'a']])])
     graph = dict(schema='book-layout-semantic-links-v2', pages=[first,second])
     full = find_passages(graph, ['正廣'], scan=1, prefer_images=True)
     assert [row['id'] for row in full['rows']] == ['a','b']
     shared, disputed = (row['image_links'][0] for row in full['rows'])
+    assert find_passages(graph,['正廣'],brief=True,limit=1)['rows'][0]['linked_images'] == 2
     assert [im['id'] for im in shared['alternatives'][0]['images']] == ['left','right']
     assert disputed['status'] == 'open' and len(disputed['alternatives']) == 2
     brief = find_passages(graph,['正廣'],brief=True,limit=1,offset=1)
