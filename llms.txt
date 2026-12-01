@@ -1,5 +1,7 @@
 # Koshirai researcher agent guide
 
+A wrapped display title uses `paragraph_headings[].join_title_with` and ordered source line IDs. Inspect the returned heading’s `regions` when citing it. [Contract](book_layout/README.md#heading-depth-function-and-scope)
+
 Use `book_layout find GRAPH TERM --folio NUMBER` or `--near PRINTED_PHRASE` for repeated text. Inspect each location and its source witness. [Contract](book_layout/README.md#find-a-repeated-label)
 
 For a scan with vertical plate labels, run `python -m kanji_translator.image_regions GRAPH SCAN ORIGINAL`. This returns source-bound proposals. The review command adds accepted line-to-view assignments to the edition packet. Rebuild its graph with `book_layout parse`. A `signed_entry_example` supplies the inscription, entry and pictured subject as witnesses. [Commands and input contract](book_layout/README.md#review-labels-on-vertical-plates)

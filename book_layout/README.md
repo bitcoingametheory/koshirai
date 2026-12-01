@@ -136,6 +136,12 @@ Several paragraphs can point to the same opening, across leaves when the source 
 
 An inspected original can settle a local owner. Pass a JSON array with `--regions checks.json`. Each record identifies the `source`, `scan`, `dimensions`, `frame`, `render_sha256` and `method`. Set `regions` to an empty array when the existing boxes suffice. A `paragraph_headings` item lists the paragraph’s ordered source region IDs in `lines` and its jointly witnessed title region IDs in `titles`. Separate observations that point to different titles remain competing assignments. The saved graph records the render digest with the link.
 
+For a single printed title that wraps across lines or vertical columns, supply its region IDs in reading order and set `join_title_with` to an empty string or one space. The graph retains each region and their combined bounds. For a paragraph shared by several titles, supply the title IDs together and omit the joining field.
+
+```json
+{"lines":["body-line"],"titles":["title-right","title-left"],"join_title_with":""}
+```
+
 ## From contents to a picture and the paragraph that describes it
 
 The four-scan atlas example is original teaching material. Its contents on scan 1 list *1 Landforms* and *1.1 Valleys* on printed page 10. Open `atlas.json` after running the first command and follow these decisions. [Example input](benchmark/atlas-example.json)

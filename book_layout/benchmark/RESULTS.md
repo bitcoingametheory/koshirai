@@ -1,5 +1,9 @@
 # Book layout experiments and token use
 
+## Replaying a wrapped title
+
+A synthetic page supplies two positioned title lines and a body paragraph. With a source observation that joins the lines, the parser returns one title containing both lines in the supplied order. With a shared-owner observation it returns two targets on one assignment. The regression checks the exact literal, its constituent regions, and rejection of an unsupported join separator. Run `python -m pytest -q tests/test_book_layout.py -k optically_checked_local_heading`.
+
 ## Repeated occurrences and original-only readers
 
 A search can use a printed page number (`--folio`) or another printed phrase (`--near`). On 110 earlier reviewed labels, a folio identified 109 joint passage-and-picture hits in the first three, up from 81 using just the label. Off-target linked sets fell from 183 to 18. The remaining case had no registered folio. On 16 previously unsampled leaves, the folio located 10 text targets, up from six; both searches returned three of the 14 intended illustrations.

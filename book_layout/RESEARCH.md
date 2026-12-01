@@ -1,5 +1,7 @@
 # Universal book layout parser
 
+A paragraph can have one title printed over several columns. Preserving those ordered regions lets the retrieval graph return a single complete heading. The parser also represents several distinct owners on the same passage. [Observation and replay](benchmark/RESULTS.md#replaying-a-wrapped-title)
+
 A matched three-model experiment measures original-only optical reconstruction at three effort settings, alongside full cold mechanical parses and the existing reviewed edition graphs. Report costs, independent structural checks and the corpus coverage distribution separately. [Method, dose results and transfer limits](benchmark/RESULTS.md#repeated-occurrences-and-original-only-readers)
 
 A two-volume experiment tested whether a vertical label belongs to a particular printed view. Stored OCR supplies the text box. Grayscale profiles across the original test whether the same view has paper gutters at two contrasts. Source review caught shifted labels, cropped literals and adjacent views; 110 physical pairs survived review and duplicate checks. The independent whole-edition joint score rose from 6 to 7 of 21. Those original-first questions include shared views. [Trial, earlier studies and frozen results](benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)

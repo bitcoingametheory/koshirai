@@ -1421,6 +1421,11 @@ def with_observed_regions(pages, observations):
                         not regions[i].get('text','').strip() for i in (*lines,*titles))):
                     raise ValueError('A heading review requires distinct positioned paragraph and title lines')
                 scope=dict(lines=list(lines),titles=list(titles),render=render,method=record['method'])
+                if 'join_title_with' in observation:
+                    separator=observation['join_title_with']
+                    if separator not in ('',' ') or len(titles)<2 or 'enclosing' in observation or 'title_spans' in observation:
+                        raise ValueError('A joined display needs two or more complete title lines in printed order')
+                    scope['join_title_with']=separator
                 if 'enclosing' in observation or 'title_spans' in observation:
                     outer=observation.get('enclosing')
                     spans=observation.get('title_spans',[])
@@ -2772,6 +2777,13 @@ def semantic_graph(tree, registers=None):
                         for old_basis in current.pop(broader,()):
                             propose(scan,k,'enclosing_heading',[parent],old_basis)
                         propose(scan,key,'heading_parent',[parent],basis)
+                        propose(scan,k,'paragraph_heading',[key],basis)
+                        continue
+                    if 'join_title_with' in check:
+                        parts=check['titles'];separator=check['join_title_with']
+                        key='joined_heading/'+sha256(json.dumps([parts,separator],ensure_ascii=False).encode()).hexdigest()
+                        literal=separator.join(rg[rid]['text'] for rid in parts)
+                        nodes[key]=basic('heading','multi-line display',literal,region_box(parts),parts)
                         propose(scan,k,'paragraph_heading',[key],basis)
                         continue
                     targets=[]

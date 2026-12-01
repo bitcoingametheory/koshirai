@@ -761,6 +761,14 @@ def test_optically_checked_local_heading_and_conflicting_readings():
         _,graph=parse_edition([page],observed_regions=observations)
         return next(e for e in graph['pages'][0]['links'] if e['subject']=='parsed_paragraph/body' and e['relation']=='paragraph_heading')
     assert result([])['status']=='open'
+    wrapped=observed('first','second')
+    wrapped['paragraph_headings'][0]['join_title_with']=' '
+    _,graph=parse_edition([page],observed_regions=[wrapped])
+    owner,=result([wrapped])['alternatives'][0]['targets']
+    heading=graph['pages'][0]['nodes'][owner[1]]
+    assert heading['text']=='Marsh plants Water birds' and heading['regions']==['first','second']
+    wrapped['paragraph_headings'][0]['join_title_with']='/'
+    with pytest.raises(ValueError,match='complete title lines'):result([wrapped])
     joint=result([observed('first','second')])
     assert joint['status']=='linked'
     assert joint['alternatives'][0]['targets']==((1,'display/first'),(1,'display/second'))
