@@ -21,6 +21,8 @@ Coverage counts supported assignments among the questions generated for an editi
 
 The leaf readers saw an enlarged page and nearby OCR candidates in neutral order. The comparison changes both magnification and available text. An independently marked original supplies the label position and the set of illustrated views. These 14 observations measure optical identification. Passage-and-image retrieval has a separate benchmark below. The full-corpus measures cover structure and leave optical accuracy open for individual editions. [Machine-readable results](results.json)
 
+With the scan supplied, a search for the marked label retrieved the correct passage and all associated views on **2 of 14** cold-graph targets after supervised replay, up from **0 of 14**. One recovered label identified 2 views. Wrong linked offers stayed at zero. The retained graph stayed at 3 of 14 with eight wrong linked offers. The leaf reader saw candidate OCR from both inputs. Each accepted assignment was checked against the marked original before replay, so the gain measures correction of known cases. The machine-readable results include the two NDL scan links, original hashes, label rectangles and all pictured rectangles.
+
 ## Replaying a wrapped title
 
 A synthetic page supplies two positioned title lines and a body paragraph. With a source observation that joins the lines, the parser returns one title containing both lines in the supplied order. With a shared-owner observation it returns two targets on one assignment. The regression checks the exact literal, its constituent regions, and rejection of an unsupported join separator. Run `python -m pytest -q tests/test_book_layout.py -k optically_checked_local_heading`.

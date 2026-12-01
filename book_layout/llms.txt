@@ -1,6 +1,6 @@
 # Koshirai edition parser
 
-Read the cold-start and enlarged-leaf results before estimating transfer to another edition. [Measured comparison](benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
+Two corrected Fujishiro assignments carry NDL source hashes, label bounds, and complete picture sets under `semantic_cold_start_and_fujishiro_leaf.known_scan_retrieval`. Read the cold-start and enlarged-leaf results before estimating transfer to another edition. [Measured comparison](benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
 
 A checked `paragraph_headings` record can set `join_title_with` to `""` or `" "` to join its ordered `titles` into one source-linked heading. Omit the field for multiple owners.
 
