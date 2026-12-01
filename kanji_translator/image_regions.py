@@ -200,7 +200,7 @@ def plate_witnesses(page, image):
     for key,node in nodes.items():
         if node['kind']!='line' or node.get('mode')!='vertical' or not node.get('bbox'):
             continue
-        text=node.get('text','').strip()
+        text=(node.get('text') or '').strip()
         if not re.fullmatch(r'[㐀-鿿々〓ぁ-ヿー〇]{2,24}',text):continue
         x,y,r,b=node['bbox']
         if not 0<=x<r<=w or not 0<=y<b<=h:continue

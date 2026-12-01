@@ -14,6 +14,10 @@ The new panel also includes three entries with no illustration on the marked lea
 
 On the 110 accepted additions, using the literal and scan recovered both marked points for one pair before the change and all 110 afterward. With the scan withheld, the joint score rose from 1/110 to 81/110. Off-target linked sets also rose from 43 to 183 across these questions, as repeated labels acquired links on more pages. This measures the effect of applying reviewed corrections. The independently drawn questions above measure transfer. Following a matching inscription through its own entry to its heading accounted for one of the two new joint hits on the second panel. These tests measure positional retrieval. Whole-crop completeness and object identity across editions require separate evidence. [Per-question ranks, revisions and frozen coordinates](results.json)
 
+The signed-entry lookup also ran over 2,075 retained edition graphs. Only one supplied the complete qualifying chain. It returned 95 pictured examples under 79 headings on 67 scans. Other editions need their own inscription and entry evidence for this rule to help.
+
+Both development windows had a 30 million token ceiling. The earlier window recorded 15,927,224 native input and output tokens at verification and added seven reviewed pairs. This window's ledger recorded 8,990,113 through the corpus compatibility check. The deterministic passes over image pixels and saved rectangles made zero generative calls. Optical review and development are included in the window meter. Whole-edition joint recovery on the repaired sets increased by seven questions in the earlier window and 80 here. The sets differ in size and selection.
+
 ### Earlier releases
 
 Two evaluations distinguish repairs to known pages from transfer to new pages. Each query was marked on the National Diet Library scan before checking the predictions. A hit must be among the first three results. An exact image covers the intended point or shared points and excludes the marked neighbor. A joint hit also contains the intended text on the same result.

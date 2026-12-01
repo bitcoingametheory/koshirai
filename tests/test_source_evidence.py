@@ -46,3 +46,10 @@ class Evidence(unittest.TestCase):
   self.assertFalse(export_reviewed({'records':[self.spec(unreviewed)]})['records'])
   other={**self.record,'split':'train','split_group':'different-group'}
   with self.assertRaises(ValueError):export_reviewed({'records':[valid,self.spec(other)]})
+
+
+def test_signed_examples_skip_null_transcripts():
+    from kanji_translator.source_evidence import signed_entry_examples
+    page = dict(scan=1, links=[], nodes={'image':dict(kind='picture',text=None),
+                                        'unread':dict(kind='paragraph',role='image_mei',text=None)})
+    assert list(signed_entry_examples(page)) == []

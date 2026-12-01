@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "415f673fcea7925a8d56c60164bc7b9d83b0d8f4a203ab2d21f276c94ff6c551"
+      "sha256": "b24c55f2d94bb923b6d7533bfba53d3da889cdf890f38db9d17290875ab624fc"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -699,7 +699,7 @@
       "role": "application",
       "reason_retained": "Bounded native-pixel layout/crops; derived data only, no source-owner writes.",
       "runtime_required": true,
-      "sha256": "2c33132197becbf673baf5bddf5c2bd74c3eb9eb37c046a9dbd124ab586e904f"
+      "sha256": "60fb60c457b20a38f62f282eb023fa12d15d580724739f8ba44baf20c1e8a234"
     },
     {
       "path": "kanji_translator/install_bert.py",
@@ -909,7 +909,7 @@
       "role": "application",
       "reason_retained": "Read-only reviewed evidence reuse. Explicit human reviews remain separate from model proposals.",
       "runtime_required": true,
-      "sha256": "306f32ffdcd46e27aa19cf66ad0e1b38c8c6d48836f50703a87cb7fe596827e5"
+      "sha256": "f2724759a85de561af4e8456f0f0deb0fa63792746062d7ceb246d4054fe2aa6"
     },
     {
       "path": "kanji_translator/sword_library.py",
@@ -1098,7 +1098,7 @@
       "role": "verification",
       "reason_retained": "Verifies source evidence behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "ec6bf51dfac879dfeecffba57bd7df8c4257d75fc8a8e830a993996a573dbfcf"
+      "sha256": "3e32f41cd4b917ec912e5013b4d6c7d08ac56b9c9543262b637b225c37492891"
     },
     {
       "path": "tests/test_sword_library.py",

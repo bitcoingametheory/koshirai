@@ -244,8 +244,10 @@ def signed_entry_examples(page):
                 owners[edge['subject'], relation].update(key for scan,key in group['targets'] if scan == page['scan'])
     examples = defaultdict(list)
     for key, inscription in page['nodes'].items():
-        literal = inscription.get('text', '').strip()
-        if inscription.get('role') != 'image_mei' or not re.fullmatch(r'[㐀-鿿]{2,8}', literal):
+        if inscription.get('role') != 'image_mei':
+            continue
+        literal = (inscription.get('text') or '').strip()
+        if not re.fullmatch(r'[㐀-鿿]{2,8}', literal):
             continue
         entries = owners.get((key,'paragraph_entry'), set())
         subjects = owners.get((key,'inscription_picture'), set())
@@ -257,7 +259,7 @@ def signed_entry_examples(page):
             continue
         heading, = headings
         title = page['nodes'][heading]
-        if title.get('role') != 'dictionary_entry_heading' or not title.get('text','').lstrip(' ◇◆').startswith(literal):
+        if title.get('role') != 'dictionary_entry_heading' or not (title.get('text') or '').lstrip(' ◇◆').startswith(literal):
             continue
         picture, = subjects
         examples[heading].append((picture,key,entry))
