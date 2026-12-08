@@ -174,6 +174,7 @@ def review_objects(page, review):
     if not isinstance(items, list):
         raise ValueError('Object groups must be a list')
     objects = {}
+    view_boxes = {}
     for obj in items:
         if not isinstance(obj, dict):
             raise ValueError('Each object group must be a record')
@@ -184,12 +185,33 @@ def review_objects(page, review):
             raise ValueError('Each object group needs a distinct ID, label and evidence basis')
         if 'summary' in obj and (not isinstance(obj['summary'],str) or not obj['summary'].strip()):
             raise ValueError('An object summary must contain reviewed text')
-        objects[ident] = obj
+        objects[ident] = dict(obj)
+        if 'views' not in obj:
+            continue
+        if not page.get('raster_sha256') or review.get('raster_sha256')!=page['raster_sha256']:
+            raise ValueError('Object views need the reviewed raster hash')
+        views = obj['views']
+        if not isinstance(views,list) or not views:
+            raise ValueError('Object views must be a nonempty list')
+        width,height=page['dimensions']
+        boxes=[]
+        for view in views:
+            box=view.get('bbox') if isinstance(view,dict) else None
+            if (not isinstance(box,list) or len(box)!=4 or
+                any(type(v) not in (int,float) or not math.isfinite(v) for v in box) or
+                not (0<=box[0]<box[2]<=width and 0<=box[1]<box[3]<=height) or
+                not isinstance(view.get('basis'),str) or not view['basis'].strip()):
+                raise ValueError('Each view needs a source rectangle and visual evidence')
+            if any(box==prior for seen in view_boxes.values() for prior in seen) or box in boxes:
+                raise ValueError('A source view cannot be assigned twice')
+            boxes.append(box)
+        view_boxes[ident]=boxes
 
     nodes = {}
     regions = {region['id']: region for region in page['regions']}
     facts = []
     used = set()
+    exclusive = {ident: [] for ident in objects}
     for block in page['translation']:
         owners = block.get('owners', [])
         disposition = block.get('ownership')
@@ -204,13 +226,16 @@ def review_objects(page, review):
                        not isinstance(basis, str) or not basis.strip()):
             raise ValueError('Object membership requires source-reviewed text, known owners and a basis')
         used.update(owners)
+        if len(owners)==1:
+            exclusive[owners[0]].extend(regions[rid]['bbox'] for rid in block['regions'])
         targets = ['reviewed-object/' + i for i in owners]
         for region in block['regions']:
             key = 'line/' + region
             if not regions[region]['text'].strip():
                 nodes[key] = {'kind': 'line', 'role': 'reviewed crop', 'bbox': regions[region]['bbox']}
             facts.append([key, 'note_picture', targets, basis if owners else ''])
-    if used != set(objects):
+    geometry_only={ident for ident in view_boxes if objects[ident].get('summary')}
+    if used | geometry_only != set(objects):
         raise ValueError('Review the text membership of every object before outlining it')
 
     for ident, obj in objects.items():
@@ -219,12 +244,35 @@ def review_objects(page, review):
         if 'summary' in obj:
             node['english_summary'] = obj['summary']
         outline = obj.get('outline')
+        if ident in view_boxes:
+            from .image_regions import reviewed_exterior
+            import cv2
+            import numpy as np
+
+            all_boxes = view_boxes[ident]+exclusive[ident]
+            if outline is None:
+                outline = reviewed_exterior(all_boxes,page['dimensions'])
+                obj['outline'] = outline
+            checked_outline(outline,page['dimensions'])
+            contour=np.asarray(outline,dtype=np.float32)
+            if any(cv2.pointPolygonTest(contour,(x,y),True)<-.02
+                   for a,b,c,d in all_boxes for x,y in ((a,b),(a,d),(c,b),(c,d))):
+                raise ValueError('An object exterior must contain each assigned view and exclusive text rectangle')
+            if any(cv2.pointPolygonTest(contour,((a+c)/2,(b+d)/2),False)>0
+                   for owner,boxes in view_boxes.items() if owner!=ident for a,b,c,d in boxes):
+                raise ValueError('An exterior contains another object view; supply a reviewed outline')
+            node['views'] = obj['views']
+            for j,view in enumerate(obj['views'],1):
+                key=f'reviewed-view/{ident}/{j}'
+                nodes[key]={'kind':'image','role':'reviewed object view','bbox':view['bbox'],
+                            'text':'','geometry_review':view['basis']}
+                facts.append([key,'view_object',['reviewed-object/'+ident],view['basis']])
         if outline is not None:
             node['bbox'] = checked_outline(outline, page['dimensions'])
         nodes['reviewed-object/' + ident] = node
     if items:
-        page['object_groups'] = items
-    if facts:
+        page['object_groups'] = list(objects.values())
+    if facts or nodes:
         page['source_structure'] = {'original': page['source'], 'nodes': nodes, 'facts': facts}
 
 
@@ -367,7 +415,8 @@ def run(args):
         if not args.no_pdf:
             masters = getattr(args,'callout_masters',None)
             export_pdf(folder,edition/'reading.pdf',packet,graph,paired=getattr(args,'paired_originals',False),
-                       master=masters/(name+'.pdf') if masters else None)
+                       master=masters/(name+'.pdf') if masters else None,
+                       inline=getattr(args,'inline_callouts',False))
     write(output/'library.json',json_bytes({'schema':'koshirai-library-v1','editions':[name for name,_ in collections]}))
 
 
@@ -407,13 +456,20 @@ def main(argv):
     work.add_argument('--force-ocr',action='store_true',help='OCR every page, including PDFs with embedded text')
     work.add_argument('--paired-originals', action='store_true', help='Follow each reading page with the same unmarked scan')
     work.add_argument('--callout-masters', type=Path, help='Directory with one existing annotated PDF per edition')
+    work.add_argument('--inline-callouts',action='store_true',help='Put English on the scan and one summary per reviewed object below it')
     work.add_argument('--no-pdf',action='store_true')
+    replay=sub.add_parser('replay',help='Restore reviewed pages from exact original scans')
+    replay.add_argument('input',type=Path); replay.add_argument('output',type=Path)
+    replay.add_argument('--bundle',type=Path,help='Optional external edition replay bundle')
     sql=sub.add_parser('postgres')
     sql.add_argument('output',type=Path)
     sql.add_argument('--dsn',default='',help='PostgreSQL connection string or service; defaults to libpq environment')
     args=parser.parse_args(argv)
     try:
         if args.command=='run':run(args)
+        elif args.command=='replay':
+            from .library_pdf import replay_edition
+            replay_edition(args.input,args.output,args.bundle)
         else:postgres(args.output,args.dsn)
         return 0
     except (ValueError,KeyError,OSError,ImportError,RuntimeError,subprocess.SubprocessError) as error:

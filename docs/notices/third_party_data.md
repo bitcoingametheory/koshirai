@@ -112,3 +112,14 @@ separate from neural training. Model judgments do not certify source truth.
 Koshirai is published for research. The MIT license on project code permits commercial use. The NDL designations apply to the named historical editions. Dictionary data, model artifacts, annotations, and upstream software retain their individual terms. The two complete book-layout fixtures and downloadable graphs are Fujishiro Kotō (NDL 1116200) and Shintō (NDL 1116191). The older translation benchmark also includes selected evidence from the other two NDL public-domain editions in its rights manifest. The four official item responses, covering 639 frames, matched the recorded item hashes on 29 November 2026. Private comparison editions contribute aggregate measurements only. Source scans, OCR, passages and names identifying those private editions stay in the authorized store. [Rights records](../../benchmarks/scan_rights.json) · [NDL image reuse](https://www.ndl.go.jp/en/use/reproduction)
 
 U.S. copyright distinguishes a method from the protected expression used to explain it. U.S. patent analysis turns on the limitations of an enforceable claim, the acts performed, territory and term. A system can combine independently implemented methods and still practice all limitations of a claim, literally or by equivalents. Research or nonprofit use alone gives no general exemption. The technical comparisons measure parsing behavior. They do not establish patent clearance. [Copyright Office](https://copyright.gov/prereg/help.html) · [35 U.S.C. ` 271](https://uscode.house.gov/us/usc/119-134/t35/s271/) · [Warner-Jenkinson](https://www.loc.gov/item/usrep520017/) · [Madey v. Duke](https://www.law.berkeley.edu/archive/files/Madey.pdf)
+
+## Umetada Meikan replay
+
+The review packet refers only to the public-domain manuscript scans in
+[National Diet Library Digital Collections, PID 13589124](https://dl.ndl.go.jp/pid/13589124).
+The repository includes the reviewed English, region links and an annotation
+layer with one-pixel placeholders. The replay command requires the original
+JPEGs supplied by the reader and restores them by checksum. The layer embeds
+subsets of DejaVu Sans and Noto Sans CJK JP for the typeset callouts.
+See the [DejaVu license](https://dejavu-fonts.github.io/License.html) and
+[Noto CJK license](https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE).

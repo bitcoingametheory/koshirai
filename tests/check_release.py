@@ -1,6 +1,6 @@
 """Check the checkout, index and reachable history without disclosing matched content."""
 from pathlib import Path
-import gzip,hashlib,json,os,re,subprocess,sys
+import base64,gzip,hashlib,json,os,re,subprocess,sys
 ROOT=Path(__file__).resolve().parents[1]
 LIMIT=500_000_000
 ROOT_FILES={'.gitignore','README.md','llms.txt','setup.sh','pyproject.toml','LICENSE'}
@@ -26,7 +26,7 @@ def allowed(rel):
     if rel in (Path('benchmarks/native_semantics_evaluation.json'),Path('benchmarks/native_semantics_predictions.jsonl.gz')):return True
     if rel in {Path('docs/evaluation.html'), Path('docs/pipeline.svg')}:return True
     if len(parts)==1:return rel.name in ROOT_FILES
-    if rel.parent==Path('kanji_translator/resources'):return rel.name in {'sword_library_manifest.json','sword_library.json.gz','data_licenses.txt','semantic_roles.json','bert_base_manifest.json','bert_head.json.gz','bert_head_manifest.json'}
+    if rel.parent==Path('kanji_translator/resources'):return rel.name in {'sword_library_manifest.json','sword_library.json.gz','data_licenses.txt','semantic_roles.json','bert_base_manifest.json','bert_head.json.gz','bert_head_manifest.json','umetada_replay.json.gz'}
     if rel.parent==Path('benchmarks') and rel.suffix=='.py':return True
     if rel.parent==Path('benchmarks'):return rel.name in {'README.md','sample_manifest.json','scan_rights.json','historical_evidence.json','semantic_evaluation.json','semantic_references.json','semantic_predictions.jsonl.gz','bert_training.json.gz','bert_evaluation.json','bert_predictions.jsonl.gz','bert_source_priority_predictions.jsonl.gz','jev_evaluation.json','jev_predictions.jsonl.gz','jev_decisions.jsonl.gz','boundary_predictions.jsonl.gz','boundary_evaluation.json'}
     if rel==Path('benchmarks/sample_scans/index.json'):return True
@@ -49,6 +49,31 @@ def scan(rel,data,failures):
     if rel.suffix=='.gz':
         try:data=gzip.decompress(data)
         except (OSError,EOFError):failures.add('invalid compressed library');return
+    if rel.name=='umetada_replay.json.gz':
+        try:
+            import pymupdf as pdf
+            bundle=json.loads(data)
+            layer=base64.b64decode(bundle['layer'],validate=True)
+            if hashlib.sha256(layer).hexdigest()!=bundle['layer_sha256']:
+                raise ValueError('Replay layer checksum')
+            with pdf.open(stream=layer,filetype='pdf') as doc:
+                if len(doc)!=2*len(bundle['pages']) or doc.embfile_names():
+                    raise ValueError('Unexpected replay layer contents')
+                placeholder=set()
+                visible=[]
+                for page in doc:
+                    images=page.get_images()
+                    if len(images)!=1 or images[0][2:4]!=(1,1):
+                        raise ValueError('Unexpected original raster in replay layer')
+                    placeholder.add(images[0][0])
+                    visible.append(page.get_text())
+                    visible.extend(str(a.info) for a in page.annots() or ())
+                for xref in range(1,doc.xref_length()):
+                    if doc.xref_get_key(xref,'Subtype')[1]=='/Image' and xref not in placeholder:
+                        raise ValueError('Unexpected retained image in replay layer')
+                data += '\n'.join(visible).encode()
+        except (ImportError,RuntimeError,ValueError,KeyError,TypeError):
+            failures.add('invalid or source-bearing public replay layer')
     if any(pattern.search(data) for pattern in PATTERNS):failures.add('privacy pattern: '+str(rel))
     if rel.suffix!='.jpg' and any(hashlib.sha256(word).hexdigest() in PRIVATE_LABEL_HASHES
             for word in set(re.findall(rb'[a-z]+',data.lower()))):

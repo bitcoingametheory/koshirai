@@ -100,6 +100,20 @@ attach page.png and the relevant region images using that client's syntax.
 > readings in the raw notes. If the source is unclear and no reading is
 > defensible, mark the gap. Never invent a second option.
 
+For example, from the evidence directory with Codex CLI:
+
+```sh
+codex exec -i page.png - < review-prompt.txt
+```
+
+Set the prompt's output to the page's review JSON and tell the client to open
+page.json and the referenced crops in the working directory. With Claude Code,
+Gemini CLI, a Grok client or a local model, pass the same files and prompt using
+that client's supported file attachments or workspace tools. Keep the saved
+JSON after each scan so a rerun can resume. Set a token or spending allowance
+in the chosen client, one bounded batch at a time. The Koshirai replay command
+below has zero model token usage.
+
 ## 3. Save the review and render the PDF
 
 Save each result as REVIEWS/EDITION/0001.json, using the edition scan index
@@ -153,15 +167,41 @@ with the observed reason to each assigned block. For a shared note, list all
 owners in the same block. Use `"ownership": "standalone"` for an independent
 note and `"ownership": "unresolved"` when the source does not settle its owner.
 
-Declare the referenced IDs in the page review's `object_groups` array. Each
-record takes `id`, `label`, and `basis`. Use `summary` for a checked English
-paragraph combining the associated notes. Preserve uncertain readings and keep
-unassigned notes out of the summary. Once the text assignments have been
-checked, optionally add an `outline` with ordered `[x, y]` vertices in the
-original scan coordinates. Use a rectangle or a single exterior polygon with
-horizontal and vertical sides. The renderer closes the path. Leave `outline`
-out when the extent is unclear. The output preserves the memberships in
-`graph.json` and the review and outline coordinates in `observations.json`.
+Declare each blade once in `object_groups`. Give it an internal `id`, a visible
+`label` such as “Blade 2 — Maker reading”, an evidence `basis`, and a single
+English `summary`. Put the maker reading first, then the length when known,
+then inscriptions, owner, fittings, date and recorded transactions. Keep
+uncertain name readings marked. Repeated names alone cannot establish that
+two drawings show one blade.
+
+Use `views` to supply the source-pixel rectangles reviewed for that blade.
+Each view has a `bbox` of four numbers and a `basis` grounded in the image.
+Use a single object with two views when the mirrored taper and peg openings,
+or an explicit source note, support the match. Set page `raster_sha256` to the
+recorded raster hash. For a blank view, write a summary describing the
+observable drawing. The source-pixel evidence still goes in `views`.
+
+```json
+{
+  "id": "B02",
+  "label": "Blade 2 — Maker reading (?)",
+  "basis": "Both peg openings and the tapered ends align when the right view is mirrored.",
+  "summary": "The two faces show the same openings. One face carries the tentative maker reading. The other gives an incomplete province name.",
+  "views": [
+    {"bbox": [100, 100, 166, 360], "basis": "Left face with two openings."},
+    {"bbox": [169, 99, 232, 360], "basis": "Right face with matching openings."}
+  ]
+}
+```
+
+Review object memberships before drawing the outline. OpenCV then encloses
+the assigned views and the text rectangles that belong to that blade alone.
+A shared note retains all its owners and its own source rectangle. If the
+generated outline would contain a different blade's view, supply a reviewed
+`outline` of ordered source-pixel vertices around the correct perimeter.
+Use horizontal and vertical edges. The renderer closes it and checks that
+the outline contains the assigned evidence. Membership, view links and
+geometry are saved in `graph.json` and `observations.json`.
 
 Apply the reviews to the same source, DPI and OCR routing. Remove `--no-pdf`
 on this run and keep `--script historical` if it was used for OCR:
@@ -170,7 +210,8 @@ on this run and keep `--script historical` if it was used for OCR:
 "$cli" library run /path/to/input /path/to/output --force-ocr --reviews /path/to/reviews
 ```
 
-Add `--paired-originals` to follow each annotated page with the same scan
+Add `--inline-callouts` to put English callouts on the original scan and one
+continuous summary per blade below it. Add `--paired-originals` to follow each annotated page with the same scan
 without marks, added text, or callouts.
 
 To reuse existing callouts, add `--callout-masters /path/to/masters`. Put one
@@ -186,7 +227,24 @@ source rectangles, notes and A/B labels. Check that every substantive region
 has reviewed English or an explicit gap. State which pages still have drafts
 or lack image review. For an optional local first draft, use `--ollama-model MODEL`.
 
-## 4. Optional Miwo and PostgreSQL
+## 4. Replay the published edition
+
+Use the exact JPEG originals from [NDL 13589124](https://dl.ndl.go.jp/pid/13589124)
+and the pinned image environment:
+
+```sh
+python3 -m venv /path/to/koshirai-env
+/path/to/koshirai-env/bin/python -m pip install '.[images]'
+/path/to/koshirai-env/bin/kanji-translator library replay /path/to/ndl-jpegs /path/to/replayed-edition
+```
+
+The command finds scans by the image file's SHA-256 in the input directory
+or its subdirectories, reinstates the image layer under the frozen callouts,
+and writes `reading.pdf` and `observations.json`. It uses the same reviewed
+blade pairings, English, and page placement as the published edition. Fresh
+AI review is for new or revised readings. Exact replay uses the saved decisions.
+
+## 5. Optional Miwo and PostgreSQL
 
 For Miwo, choose an Android device or emulator from `adb devices` and use
 the app installed in its device profile. Stage one page, run recognition and

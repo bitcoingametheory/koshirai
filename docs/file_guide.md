@@ -134,6 +134,7 @@ Runtime files support scanning and lookup; the other categories support installa
 | [kanji_translator/resources/semantic_roles.json](../kanji_translator/resources/semantic_roles.json) | runtime data | Cited private-reference school, tradition and complete-name role facts. |
 | [kanji_translator/resources/sword_library.json.gz](../kanji_translator/resources/sword_library.json.gz) | runtime data | Source-supported term/name facts used by literal span matching. |
 | [kanji_translator/resources/sword_library_manifest.json](../kanji_translator/resources/sword_library_manifest.json) | runtime data | Checks bundled library hashes, counts and source licensing. |
+| [kanji_translator/resources/umetada_replay.json.gz](../kanji_translator/resources/umetada_replay.json.gz) | runtime data | Reviewed public manuscript text and source-free annotation layer for exact replay. |
 | [kanji_translator/result_cache.py](../kanji_translator/result_cache.py) | application | Content-addressed optional derived cache; every routing dependency is explicit. |
 | [kanji_translator/reviewed_readings.py](../kanji_translator/reviewed_readings.py) | application | Explicit human review staging and exact source-bound reuse. |
 | [kanji_translator/scan_folder.py](../kanji_translator/scan_folder.py) | application | Local pages -> regions -> OCR -> core Japanese -> sword facts -> review files. |

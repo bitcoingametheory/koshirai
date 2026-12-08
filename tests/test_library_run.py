@@ -197,3 +197,60 @@ def test_force_ocr_keeps_embedded_transcript(tmp_path, monkeypatch):
     args.force_ocr=False
     with pytest.raises(ValueError,match='page order changed'):
         run(args)
+
+
+def test_two_views_have_one_inline_blade_summary(tmp_path):
+    pdf=pytest.importorskip('pymupdf')
+    pytest.importorskip('cv2')
+    from kanji_translator.library_run import run
+
+    source=tmp_path/'input'
+    source.mkdir()
+    with pdf.open() as original:
+        page=original.new_page(width=600,height=500)
+        page.insert_text((65,153),'Example inscription')
+        original.save(source/'Edition.pdf')
+    args=SimpleNamespace(input=source,output=tmp_path/'output',dpi=144,script='printed',
+                         no_pdf=True,force_ocr=False,ollama_model=None,miwo=None,reviews=None)
+    run(args)
+    edition=args.output/'Edition'
+    p=json.loads((edition/'observations.json').read_bytes())['pages'][0]
+    line=p['regions'][0]
+    review=tmp_path/'reviews'/'Edition'/'0001.json'
+    review.parent.mkdir(parents=True)
+    record={'source_sha256':p['source'],'raster_sha256':p['raster_sha256'],'file_page':1,
+            'object_groups':[
+                {'id':'B01','label':'Blade 1','basis':'Aligned openings and tapers.',
+                 'summary':'The inscription identifies the blade. Two views show the same openings.',
+                 'views':[{'bbox':[85,160,160,520],'basis':'Right face has two openings.'},
+                          {'bbox':[320,158,397,520],'basis':'Left face has the mirrored openings.'}]},
+                {'id':'B02','label':'Blade 2','basis':'Separate drawing.',
+                 'summary':'The drawing shows a single opening and no writing.',
+                 'views':[{'bbox':[746,200,832,516],'basis':'The single opening is visible.'}]}],
+            'blocks':[{'regions':[line['id']],'crops':{line['id']:line['crop_sha256']},
+                       'english':'The inscription identifies the blade.','state':'reviewed','owners':['B01'],
+                       'ownership_basis':'The line is on the facing drawing.'}]}
+    review.write_text(json.dumps(record))
+    args.reviews=review.parent.parent
+    args.no_pdf=False
+    args.inline_callouts=True
+    args.paired_originals=True
+    run(args)
+    rendered=edition/'reading.pdf'
+    with pdf.open(rendered) as doc:
+        marked,clean=doc[0],doc[1]
+        assert len(doc)==2 and not clean.get_text()
+        assert len([d for d in marked.get_drawings() if d['width']>2])==2
+        english=marked.get_textbox(pdf.Rect(0,clean.rect.height,marked.rect.width,marked.rect.height))
+        assert english.count('Blade 1')==1 and english.count('Blade 2')==1
+        assert 'Two views show the same openings.' in english
+        assert 'B01' not in english and 'B02' not in english
+    graph=json.loads((edition/'graph.json').read_bytes())
+    assert graph['coverage']['view_object']=={'linked':3}
+    file_before=rendered.read_bytes()
+    run(args)
+    assert rendered.read_bytes()==file_before
+    record['raster_sha256']='different'
+    review.write_text(json.dumps(record))
+    with pytest.raises(ValueError,match='raster hash'):
+        run(args)

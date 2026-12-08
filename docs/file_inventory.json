@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "d06340794c928fbfd149007ab35e8f00daa683d24e92606be9e22d6f09740b19"
+      "sha256": "4c8fe7c391f36465d77c2a3991a06bb2a267424052549802f1dfadc55a1ab4e1"
     },
     {
       "path": "benchmarks/README.md",
@@ -545,7 +545,7 @@
       "role": "researcher documentation",
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
-      "sha256": "825d0a8cb3bbcbc6cfba5be56145863def800338b394c0d54c7aca1c4d1c3270"
+      "sha256": "435a2fcfb6665d322098a59e68aef57901a6c7accd691edbe0de1674ef07708f"
     },
     {
       "path": "docs/notices/unicode.txt",
@@ -699,7 +699,7 @@
       "role": "application",
       "reason_retained": "Bounded native-pixel layout/crops; derived data only, no source-owner writes.",
       "runtime_required": true,
-      "sha256": "60fb60c457b20a38f62f282eb023fa12d15d580724739f8ba44baf20c1e8a234"
+      "sha256": "538a5fe68ce238f8bda6b99bcc10409c77ffc27235b8f5c38a3b0180f2f6471f"
     },
     {
       "path": "kanji_translator/install_bert.py",
@@ -748,14 +748,14 @@
       "role": "application",
       "reason_retained": "Render searchable English and preserve existing callout overlays when supplied.",
       "runtime_required": true,
-      "sha256": "afac069fc188e77c58a6382939eecdc02ef95fdae8ad298db25400959772443c"
+      "sha256": "649997bf2709c31be4f8ca2645cd7f5d417ee2145bbfb9e5c85ac4e7fc99ae98"
     },
     {
       "path": "kanji_translator/library_run.py",
       "role": "application",
       "reason_retained": "Turn local editions into coordinate-linked observations, graphs and reading PDFs.",
       "runtime_required": true,
-      "sha256": "53750958d5e4b570f455811d330000bef52c7961e0cb781059647cf8c419bcda"
+      "sha256": "c79cb5ae936d1f3463f166bb0276758e9bff020ca2076f8a86bc209fd03aec20"
     },
     {
       "path": "kanji_translator/meaning_selection.py",
@@ -898,6 +898,13 @@
       "sha256": "9d8245b1cc2a9749fb2330140c209d1bd7bc38b5ae25eba64e9ce542d2ac77da"
     },
     {
+      "path": "kanji_translator/resources/umetada_replay.json.gz",
+      "role": "runtime data",
+      "reason_retained": "Reviewed public manuscript text and source-free annotation layer for exact replay.",
+      "runtime_required": true,
+      "sha256": "640f2adfce80abe2c8f2a8cb8aac4beec247ad36c56cf9a320b96a1eb34ec419"
+    },
+    {
       "path": "kanji_translator/result_cache.py",
       "role": "application",
       "reason_retained": "Content-addressed optional derived cache; every routing dependency is explicit.",
@@ -958,7 +965,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "d0d457462435957b98e17ea56bfcbac898813ca4cae7ed4d9bc6411264e3b832"
+      "sha256": "ade48fe2a2561cecae4c9b1402ea5812d25add5e25ed19a593ff85eaf079b32f"
     },
     {
       "path": "pyproject.toml",
@@ -979,7 +986,7 @@
       "role": "verification",
       "reason_retained": "Verifies check release behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "1b683d052faf7e5531339b76db9389093cb1aab5c4f5c5f11d2293edff912205"
+      "sha256": "2e194aa3b5a4c5ba992edee450b16dfb01e7ad79ff775e4424f16392b022be9b"
     },
     {
       "path": "tests/test_bert_context.py",
@@ -1049,7 +1056,7 @@
       "role": "verification",
       "reason_retained": "Verifies library run behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "79340a0970f8dc0e8c0970c1f77316c674416eef9c4c59848fd10ef96e78aeb2"
+      "sha256": "89f774d19c6e59b7ab8c4a317406d055029f0e32bceb361a2003790063dcc2e0"
     },
     {
       "path": "tests/test_meaning_selection.py",
@@ -1154,7 +1161,7 @@
       "role": "maintenance",
       "reason_retained": "Rebuilds the complete file inventory and checks syntax without changing source data.",
       "runtime_required": false,
-      "sha256": "11a4f0be0bd67b31f9e092d6a6a04fb8098d54ad1fa33599682d966359b9af0b"
+      "sha256": "3eb68a9369aae612df6130709672d8aa006a9c2520e6013cbf4b50bb3d49378a"
     }
   ],
   "policy": "Every file has a runtime, installation, verification, evidence, legal or researcher role. Supporting evidence is essential to reproducibility, not loaded for every scan.",

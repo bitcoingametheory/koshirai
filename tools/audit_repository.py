@@ -34,7 +34,8 @@ def purpose(path):
             'bert_base_manifest.json':'Pinned Japanese BERT encoder file identities and hashes.',
             'bert_head.json.gz':'Trained contextual role classifier parameters; no source prose.',
             'bert_head_manifest.json':'Classifier checksum, encoder revision and training provenance.',
-            'data_licenses.txt':'Required attribution for bundled derived facts.'}[path.name]
+            'data_licenses.txt':'Required attribution for bundled derived facts.',
+            'umetada_replay.json.gz':'Reviewed public manuscript text and source-free annotation layer for exact replay.'}[path.name]
     if relative.parts[0]=='tests':return 'verification','Verifies '+path.stem.removeprefix('test_').replace('_',' ')+' behavior and its current source/evidence contract.'
     if relative.parts[0]=='benchmarks':
         if path.suffix=='.py':return 'evaluation',(ast.get_docstring(ast.parse(path.read_text())) or 'Reproducible benchmark operation.').splitlines()[0]

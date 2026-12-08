@@ -10,6 +10,7 @@ the exact part of the image it came from.
 
 | Tool | What it does |
 | --- | --- |
+| [OpenCV](https://opencv.org/) | Works with image geometry, including printed panels and exterior outlines around reviewed figures and notes. |
 | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | Finds text rectangles on scanned pages. |
 | [NDLOCR-Lite](https://github.com/ndl-lab/ndlocr-lite) | Reads printed Japanese. |
 | [NDL Koten OCR-Lite](https://github.com/ndl-lab/ndlkotenocr-lite) | Reads historical Japanese, including old manuscripts and woodblock prints. |
@@ -23,7 +24,9 @@ the meaning.
 
 For illustrated pages, the reviewer checks which notes belong to each object
 before marking its boundary. The reading PDF groups the English by object and
-can show a thick black outline around each confirmed group. Use
+draws a thick black outline around each confirmed group. Use
+`--inline-callouts` for white English callouts on the scan and one readable
+summary per object underneath. Use
 `--paired-originals` to put an unmarked copy after every annotated scan.
 Use `--callout-masters` with an existing annotated PDF to keep its callouts in
 place and put the reviewed object summaries below the scan.
@@ -47,6 +50,23 @@ sh setup.sh --library /path/to/books /path/to/results --force-ocr
 
 See [the CLI guide](llms.txt) for historical-script routing, source-bound English
 review with a CLI AI, Miwo imports and PostgreSQL export.
+
+## Replay the Umetada Meikan edition
+
+The checkout includes the recorded blade groupings, English, and annotation
+layer for [NDL 13589124](https://dl.ndl.go.jp/pid/13589124). Supply the 78 original
+JPEG scans. Filenames can differ. Koshirai identifies them by their checksums.
+
+```sh
+python3 -m venv /path/to/koshirai-env
+/path/to/koshirai-env/bin/python -m pip install '.[images]'
+/path/to/koshirai-env/bin/kanji-translator library replay /path/to/ndl-jpegs /path/to/replayed-edition
+```
+
+Replay restores 683 reviewed blade entries, 750 views and the 156-page
+annotated-and-original PDF from the saved review. It uses no new OCR or AI
+calls. For a new work, follow the [CLI review instructions](llms.txt) to
+produce source-bound translations and a grouping manifest.
 
 ## Why process reference libraries locally?
 

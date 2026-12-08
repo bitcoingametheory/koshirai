@@ -359,3 +359,39 @@ def review_plate_page():
 
 if __name__ == '__main__':
     review_plate_page()
+
+
+def reviewed_exterior(boxes, dimensions):
+    """Make one rectilinear exterior from reviewed view and text rectangles."""
+    import cv2
+    import numpy as np
+
+    width, height = dimensions
+    scale = min(1., 800 / max(dimensions))
+    w, h = int(np.ceil(width*scale)), int(np.ceil(height*scale))
+    coverage = np.zeros((h, w), dtype=np.uint8)
+    for x, y, u, v in boxes:
+        left, top = int(x*scale), int(y*scale)
+        right, bottom = min(w-1,int(np.ceil(u*scale))), min(h-1,int(np.ceil(v*scale)))
+        cv2.rectangle(coverage,(left,top),(right,bottom),1,-1)
+    active = np.flatnonzero(coverage.any(axis=1))
+    first,last = int(active[0]),int(active[-1])+1
+    bands = []
+    stride = max(1,int(np.ceil((last-first)/15)))
+    for top in range(first,last,stride):
+        bottom = min(last,top+stride)
+        ink = np.flatnonzero(coverage[top:bottom].any(axis=0))
+        if ink.size:
+            left,right = int(ink[0]),int(ink[-1])+1
+        else:
+            left,right = bands[-1][2:]
+        if bands:
+            prev_left,prev_right = bands[-1][2:]
+            left,right = min(left,prev_right-1),max(right,prev_left+1)
+        bands.append((top,bottom,left,right))
+    raw = [(x,y) for a,b,_,x in bands for y in (a,b)]
+    raw += [(x,y) for a,b,x,_ in reversed(bands) for y in (b,a)]
+    outline = list(dict.fromkeys(raw))
+    return [[min(width,round(x/scale,4)),min(height,round(y/scale,4))]
+            for i,(x,y) in enumerate(outline) if not any(
+                outline[i-1][axis]==outline[i][axis]==outline[(i+1)%len(outline)][axis] for axis in (0,1))]

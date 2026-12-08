@@ -157,7 +157,93 @@ def _master_pages(root, packet, output, toc, master, paired):
                         toc.append([2,f'Scan {i+1} · original',original.number+1])
 
 
-def export_pdf(root,path,packet,graph,*,paired=False,master=None):
+def _inline_pages(root, packet, output, toc, paired):
+    """Put callouts on the original image and use one reading per reviewed object."""
+    import itertools
+    import pymupdf as pdf
+    from .library_run import frames, _file_digest, digest, TEXT_NAMES
+
+    font=pdf.Font('cjk')
+    width=1200
+    for file,pages in itertools.groupby(packet['pages'],key=lambda page:page['file']):
+        pages=list(pages)
+        if _file_digest(root/file)!=pages[0]['source']:
+            raise ValueError('Original changed before PDF generation')
+        with frames(root/file,pages[0]['dpi']) as scans:
+            for record,(index,image,_) in zip(pages,scans,strict=True):
+                if index!=record['file_page'] or digest(image.tobytes())!=record['raster_sha256']:
+                    raise ValueError('Review image does not match the source raster')
+                objects=record.get('object_groups',[])
+                blocks=record['translation']
+                regions={r['id']:r for r in record['regions']}
+                height=width*image.height/image.width
+                source_frame=pdf.Rect(0,0,width,height)
+                scale=width/image.width
+                def frame(box):
+                    return pdf.Rect(*(value*scale for value in box))
+
+                summaries=[]
+                for obj in objects:
+                    text=obj.get('summary') or ' '.join(
+                        b['english'] for b in blocks if b.get('owners')==[obj['id']])
+                    if not text:
+                        text='Related text is shared. See the callout on the scan.'
+                    summaries.append((obj,list(_lines(text,font,15,width-72))))
+                extra=24+sum(42+20*len(lines) for _,lines in summaries)
+                page=output.new_page(width=width,height=height+(extra if summaries else 0))
+                ref=page.insert_image(source_frame,stream=_jpeg(image),keep_proportion=False)
+                source_boxes={rid:frame(r['bbox']) for rid,r in regions.items()}
+                occupied=[]
+                for block in blocks:
+                    anchor=pdf.Rect()
+                    for rid in block['regions']:
+                        anchor|=source_boxes[rid]
+                    alternatives=[' '.join((label,TEXT_NAMES[option['reader']],option['english']))
+                                  for alt in block.get('alternatives',[])
+                                  for label,option in zip('AB',alt['options'],strict=True)]
+                    lines=[(''.join(line),14,INK) for line in _lines(block['english'],font,14,239)]
+                    lines += [(''.join(line),11,RED) for value in alternatives for line in _lines(value,font,11,239)]
+                    label_w=max(font.text_length(t,fontsize=sz) for t,sz,color in lines)+12
+                    label_h=sum(sz+4 for _,sz,_ in lines)+6
+                    offsets=[0]+[direction*step for step in range(15,round(height),15) for direction in (1,-1)]
+                    lefts=(anchor.x1+7,anchor.x0-label_w-7,0,width-label_w)
+                    label=next((candidate for dy in offsets for left in lefts
+                                for candidate in (pdf.Rect(left,anchor.y0+dy,left+label_w,anchor.y0+dy+label_h),)
+                                if source_frame.contains(candidate) and not candidate.intersects(anchor)
+                                and not any(candidate.intersects(box) for box in occupied)),None)
+                    if label is None:
+                        raise ValueError(f"Callouts do not fit on scan {record['scan']}; use smaller review blocks")
+                    occupied.append(label)
+                    page.draw_line(anchor.tl,label.tl,color=MUTED,width=.5)
+                    page.draw_rect(label,fill=(1,1,1),color=MUTED,width=.55)
+                    y=label.y0+3
+                    for text,size,color in lines:
+                        y+=size+4
+                        page.insert_text((label.x0+6,y-2),text,fontname='japan',fontsize=size,color=color)
+                    status={'standalone':'Standalone note','unresolved':'Owner unresolved'}
+                    body=block['english']+'\n'+status.get(block.get('ownership'),'')
+                    for rid in block['regions']:
+                        body+='\n\n'+rid+'\n'+'\n'.join(f'{TEXT_NAMES.get(k,k)}  {v}' for k,v in regions[rid]['readings'].items())
+                    _annotations(page,label,'English callout',body)
+                _draw_exteriors(page,objects,frame,source_frame,font,occupied)
+                y=height+25
+                for obj,lines in summaries:
+                    page.draw_line((26,y-15),(1174,y-15),color=MUTED,width=.55)
+                    page.insert_text((26,y+3),obj['label'],fontname='japan',fontsize=18,color=INK)
+                    y+=23
+                    for line in lines:
+                        page.insert_text((26,y),''.join(line),fontname='japan',fontsize=15,color=INK)
+                        y+=20
+                    y+=19
+                scan=record['scan']
+                toc.append([1,f'Scan {scan}',page.number+1])
+                if paired:
+                    original=output.new_page(width=width,height=height)
+                    original.insert_image(original.rect,xref=ref,keep_proportion=False)
+                    toc.append([2,f'Scan {scan} · original',original.number+1])
+
+
+def export_pdf(root,path,packet,graph,*,paired=False,master=None,inline=False):
     import pymupdf as pdf
     from .library_run import TEXT_NAMES,frames,_file_digest
     import itertools
@@ -165,9 +251,13 @@ def export_pdf(root,path,packet,graph,*,paired=False,master=None):
     toc=[]
     latin=pdf.Font('helv')
     width,source_width,eng_x,size=1140,520,555,13
+    if inline and master is not None:
+        raise ValueError('Choose inline callouts or an existing callout master')
+    if inline:
+        _inline_pages(root,packet,output,toc,paired)
     if master is not None:
         _master_pages(root,packet,output,toc,master,paired)
-    for file,pages in itertools.groupby(packet['pages'] if master is None else (),key=lambda p:p['file']):
+    for file,pages in itertools.groupby(packet['pages'] if master is None and not inline else (),key=lambda p:p['file']):
         pages=list(pages)
         if _file_digest(root/file)!=pages[0]['source']:
             raise ValueError(f'Original changed before PDF generation: {file}')
@@ -279,7 +369,7 @@ def export_pdf(root,path,packet,graph,*,paired=False,master=None):
     with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,suffix='.pdf') as f:
         temp=Path(f.name)
     try:
-        output.save(temp,garbage=4,deflate=True)
+        output.save(temp,garbage=4,deflate=True,use_objstms=1,no_new_id=True)
         if not output.is_closed:output.close()
         with pdf.open(temp) as check:
             if len(check)!=len(packet['pages'])*(2 if paired else 1):
@@ -294,3 +384,68 @@ def export_pdf(root,path,packet,graph,*,paired=False,master=None):
     finally:
         if not output.is_closed:output.close()
         temp.unlink(missing_ok=True)
+
+
+def replay_edition(root, output, bundle_path=None):
+    """Reinsert checksum-matched originals into a frozen, source-free reviewed layer."""
+    import base64
+    from concurrent.futures import ThreadPoolExecutor
+    import gzip
+    from importlib.resources import files
+    import json
+    import pymupdf as pdf
+    from PIL import Image
+    from .library_run import IMAGE_TYPES, _file_digest, digest, json_bytes, write
+
+    resource = bundle_path or files('kanji_translator').joinpath('resources','umetada_replay.json.gz')
+    bundle = json.loads(gzip.decompress(resource.read_bytes()))
+    if bundle.get('schema')!='koshirai-edition-replay-v1':
+        raise ValueError('Unknown edition replay format')
+    layer=base64.b64decode(bundle.pop('layer'),validate=True)
+    if digest(layer)!=bundle['layer_sha256']:
+        raise ValueError('Reviewed layer checksum failed')
+    frames=bundle['pages']
+    if [row['scan'] for row in frames]!=list(range(1,len(frames)+1)):
+        raise ValueError('Reviewed scans must be consecutive')
+    wanted={row['source_sha256'] for row in frames}
+    originals={}
+    for path in sorted(root.rglob('*')):
+        if path.is_file() and path.suffix.lower() in IMAGE_TYPES:
+            value=_file_digest(path)
+            if value in wanted:
+                originals[value]=path
+    if missing:=wanted-originals.keys():
+        numbers=[str(r['scan']) for r in frames if r['source_sha256'] in missing]
+        raise ValueError('Original image checksum missing for scans '+', '.join(numbers))
+
+    def prepare(row):
+        with Image.open(originals[row['source_sha256']]) as raw:
+            if list(raw.size)!=row['raw_size']:
+                raise ValueError(f'Original dimensions changed on scan {row["scan"]}')
+            display=raw.convert('RGB').resize(tuple(row['size']),Image.Resampling.LANCZOS)
+        with io.BytesIO() as stream:
+            display.save(stream,'JPEG',quality=row['quality'],optimize=True,subsampling=2)
+            jpeg=stream.getvalue()
+        if digest(jpeg)!=row['jpeg_sha256']:
+            raise ValueError(f'JPEG replay mismatch on scan {row["scan"]}. Use the pinned Pillow environment.')
+        return jpeg
+
+    if output.resolve().is_relative_to(root.resolve()):
+        raise ValueError('Choose an output directory outside the original scans')
+    with pdf.open(stream=layer,filetype='pdf') as doc, ThreadPoolExecutor(max_workers=3) as pool:
+        if len(doc)!=len(frames)*2 or doc.embfile_names():
+            raise ValueError('Invalid reviewed overlay template')
+        for row,jpeg in zip(frames,pool.map(prepare,frames),strict=True):
+            index=(row['scan']-1)*2
+            images=doc[index].get_images()
+            if len(images)!=1 or images[0][2:4]!=(1,1) or images!=doc[index+1].get_images():
+                raise ValueError(f'Wrong image placeholder on scan {row["scan"]}')
+            ref=images[0][0]
+            doc.update_object(ref,row['pdf_image'])
+            doc.update_stream(ref,jpeg,compress=False)
+            doc.xref_set_key(ref,'Filter','/DCTDecode')
+        output.mkdir(parents=True,exist_ok=True)
+        write(output/'reading.pdf',doc.tobytes(garbage=0,deflate=True,no_new_id=True))
+        for row in frames:
+            del row['pdf_image']
+        write(output/'observations.json',json_bytes(bundle))
