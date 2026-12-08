@@ -755,7 +755,7 @@
       "role": "application",
       "reason_retained": "Turn local editions into coordinate-linked observations, graphs and reading PDFs.",
       "runtime_required": true,
-      "sha256": "31a8ddcd67cfede5b5c38fefc13957ed05917d03e99d10af777da4ac73ed0537"
+      "sha256": "05b7a850215d591ecc8d1fc0e2f715194336348bd905f1040306ca23d3e15c93"
     },
     {
       "path": "kanji_translator/meaning_selection.py",
@@ -958,7 +958,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "09f21b809f8df409476a4899ab34bee5243fd141e526e84bb0f64b4e1251a9f3"
+      "sha256": "356135c1a41846f79b5fa96c357fba4108e0374f53a3153bcc947d2ef913ceee"
     },
     {
       "path": "pyproject.toml",
@@ -1049,7 +1049,7 @@
       "role": "verification",
       "reason_retained": "Verifies library run behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "177f387d44380536a7d3353bf6a4908d1dc1efdc34269deadbe3237af977b242"
+      "sha256": "a1da33cd580a15131d9e1ff6e8628713eae3ce66c8abe95e6dd3548ec2114de8"
     },
     {
       "path": "tests/test_meaning_selection.py",

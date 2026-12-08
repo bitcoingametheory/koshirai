@@ -19,7 +19,7 @@ def test_source_packet_resume_and_review_pdf(tmp_path):
         doc.save(original)
 
     args=SimpleNamespace(input=input_dir,output=tmp_path/'out',dpi=150,script='printed',
-                         no_pdf=False,ollama_model=None,miwo=None,reviews=None)
+                         no_pdf=False,force_ocr=False,ollama_model=None,miwo=None,reviews=None)
     run(args)
     edition=args.output/'Edition'
     source=json.loads((edition/'observations.json').read_bytes())['pages'][0]
@@ -66,3 +66,35 @@ def test_miwo_image_binding_uses_centers(tmp_path):
     variant=image.transpose(image_module.Transpose.FLIP_LEFT_RIGHT)
     with pytest.raises(ValueError,match='does not match'):
         read_export(archive,variant)
+
+
+
+def test_force_ocr_keeps_embedded_transcript(tmp_path, monkeypatch):
+    pdf=pytest.importorskip('pymupdf')
+    pytest.importorskip('PIL')
+    from kanji_translator import library_models
+    from kanji_translator.library_run import run
+
+    source=tmp_path/'in'
+    source.mkdir()
+    with pdf.open() as doc:
+        page=doc.new_page()
+        page.insert_text((30,50),'Embedded reading')
+        doc.save(source/'Edition.pdf')
+
+    def read(image):
+        return {'texts':{'koten':'一寸','honkoku':'三寸','ndl_print_100':'一寸'},
+                'honkoku_markup':'三寸','honkoku_ended':True}
+
+    monkeypatch.setattr(library_models,'paddle',lambda: (lambda image: [{'bbox':[30,40,180,80]}],{}))
+    monkeypatch.setattr(library_models,'readers',lambda base: (read,{}))
+    args=SimpleNamespace(input=source,output=tmp_path/'out',dpi=150,script='historical',
+                         no_pdf=True,force_ocr=True,ollama_model=None,miwo=None,reviews=None)
+    run(args)
+    page=json.loads((args.output/'Edition/observations.json').read_bytes())['pages'][0]
+    assert page['input_mode']=='optical'
+    assert page['embedded_text'][0]['text']=='Embedded reading'
+    assert page['regions'][0]['readings']==read(None)['texts']
+    args.force_ocr=False
+    with pytest.raises(ValueError,match='page order changed'):
+        run(args)

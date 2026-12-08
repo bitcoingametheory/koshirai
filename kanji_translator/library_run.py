@@ -223,6 +223,9 @@ def run(args):
             sha=_file_digest(path)
             with frames(path,args.dpi) as images:
                 for index,image,native in images:
+                    embedded=native if args.force_ocr else []
+                    if args.force_ocr:
+                        native=[]
                     scan=len(observations)+1
                     source_key={'source':sha,'file':str(path.relative_to(folder)),'file_page':index,'scan':scan,
                                 'dimensions':list(image.size),'raster_sha256':digest(image.tobytes()),'dpi':args.dpi,'input_mode':'native' if native else 'optical',
@@ -239,12 +242,14 @@ def run(args):
                             read,models['readers']=readers(data_dir())
                         page={**source_key,'regions':locate(image,native,detect,read,args.script),
                               'models':dict(models) if not native else {}}
+                        if embedded:page['embedded_text']=embedded
                         write(checkpoint,json_bytes(page))
                     observations.append(page)
         if len(list(checkpoints.glob('*.json')))!=len(observations):
             raise ValueError(f'Source inventory changed for {name}')
         tree,graph=parse_edition(observations)
         for page,layout in zip(observations,tree['pages'],strict=True):
+            page['reading_order']=layout['reading_order']
             number=page['scan']
             witness=_review_path(args.miwo,name,number).with_suffix('.zip') if args.miwo else None
             if witness and witness.is_file():
@@ -304,6 +309,7 @@ def main(argv):
     work.add_argument('--ollama-model',help='Installed local Ollama model for English drafts')
     work.add_argument('--reviews',type=Path,help='External directory of source-checked translation JSON files')
     work.add_argument('--miwo',type=Path,help='External directory of optional single-page Miwo exports')
+    work.add_argument('--force-ocr',action='store_true',help='OCR every page, including PDFs with embedded text')
     work.add_argument('--no-pdf',action='store_true')
     sql=sub.add_parser('postgres')
     sql.add_argument('output',type=Path)

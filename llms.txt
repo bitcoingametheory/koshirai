@@ -1,141 +1,186 @@
-# Koshirai researcher agent guide
+# Koshirai CLI agent guide
 
+## 1. Run the three readers
 
-## One library command
+Use Linux, Python 3.12+, Git, and network access for the first model install.
+Create INPUT and OUTPUT outside the checkout. Each top-level PDF is an edition.
+Put the image pages of a separate edition in INPUT/EditionName/ with filenames
+such as 0001.jpg and 0002.jpg. Loose images directly in INPUT form one edition.
+Supported image inputs are PNG, JPEG and TIFF. Keep the originals and their order.
 
-Run `sh setup.sh --library INPUT OUTPUT` from a clean checkout on Linux with
-Python 3.12 and Git. Put each photographed edition in a subfolder, or use a
-top-level PDF. Subsequent runs use `kanji-translator library run INPUT OUTPUT`
-from the installed external environment. Keep output outside the checkout and
-the input tree. Preserve the source files and their native order.
+From the Koshirai checkout:
 
-- Print uses NDLOCR-Lite as its provisional reader. `--script historical`
-  uses Koten first. Paddle PP-OCRv6 proposes geometry. The three local
-  readers receive identical crops, including Honkoku on vertical lines.
-- Native PDF text and geometry are retained. For mixed editions confirm the
-  page's visible script and review the provisional reading against the source.
-- To attach Miwo, stage one source image via `library android stage`, use the
-  app to recognize and save it, then retrieve the ZIP via `library android pull`.
-  Place one ZIP per page at MIWO/EDITION/0001.zip and run with `--miwo MIWO`.
-- Read OUTPUT/EDITION/observations.json for source identity and literal reader
-  outputs. It is accepted by `python -m book_layout parse` and the existing
-  book-layout source registrar. Read graph.json for the edition-level links.
-  The optional `library postgres` command writes the same packet in the
-  `koshirai_ingest.editions` staging schema by SHA-256.
-- Rerun after adding reviews. OCR checkpoints bind original bytes, page
-  number, resolution and routing. A changed original or inventory needs a
-  new output directory. An empty rectangle inventory is a review item.
+```sh
+export KANJI_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kanji-translator"
+sh setup.sh --library /path/to/input /path/to/output --force-ocr --no-pdf
+cli="$KANJI_DATA_DIR/environment/bin/kanji-translator"
+py="$KANJI_DATA_DIR/environment/bin/python"
+```
 
-## Translation review
+Use the same paths and flags on subsequent runs:
 
-Supply `--ollama-model MODEL` for an English draft from local Ollama.
-Use `--reviews DIRECTORY` for translations checked against source pixels.
-Save one JSON file per page at DIRECTORY/EDITION/0001.json.
+```sh
+"$cli" library run /path/to/input /path/to/output --force-ocr --no-pdf
+```
 
-The page object has `source_sha256`, `file_page`, and a `blocks` list.
-Each block has `regions` (an ordered list of line IDs), `crops` (line ID to
-crop SHA-256), `english`, and `state` (`draft` or `reviewed`). Use the
-fingerprints from observations.json. Preserve unreadable spans as […].
+`--force-ocr` runs PaddleOCR text detection and feeds each rectangle to
+Koten, Honkoku and NDLOCR-Lite, even when a PDF already has a text layer.
+Koshirai preserves that PDF layer separately as `embedded_text`. For a
+historical Japanese manuscript add `--script historical` on both the first run
+and all reruns. The choice sets the initial working reader. Confirm script per
+page and compare with the image. For an edition that should use its embedded
+PDF text directly, omit `--force-ocr` and choose a separate output directory.
+Native text routing bypasses the three OCR readers for text-bearing pages.
 
-For a substantive disagreement, a reviewed block may include an
-`alternatives` list. Each entry has `region`, `word` (exactly as it occurs in
-the English), and `options` (two objects with `reader`, `japanese`, `english`,
-and `basis`). The Japanese must occur in the named reader's literal string.
-Reader keys are `koten`, `honkoku`, `ndl_print_100`, and `miwo`.
-Use the photographed strokes and the meaning in context in each basis.
-For text with one plausible reading, preserve other reader outputs in the
-rectangle notes. A spelling variant with the same meaning stays in the notes.
+For each edition, read OUTPUT/EDITION/observations.json. In `pages[]`, `source`
+is the original SHA-256, `file` is the path relative to INPUT, `file_page` is the
+one-based page in that file, and `scan` is the edition's one-based scan index.
+Use `reading_order` as the parser’s proposed sequence of line IDs. Each
+`regions[]` entry has a stable `id`, pixel `bbox` as [left, top, right,
+bottom], `crop_sha256`, and `readings` keyed by reader. The graph is
+OUTPUT/EDITION/graph.json. If a page has missing or incorrect rectangles,
+reopen the original, record which text is missing, and correct the geometry
+before claiming complete coverage. An empty rectangle inventory is a review
+item. Use a new output directory when source bytes, page order, or settings change.
 
+## 2. Prepare evidence for any CLI AI
 
-Check the marked subject’s role before assigning an immediate heading. The December 1 receipt records source-checked corrections, provisional owners and full-window token use. [Overnight results](book_layout/benchmark/RESULTS.md#overnight-verification-on-december-1)
+Use any CLI AI you can run from the workspace, including a Codex, Claude,
+Gemini or Grok client, or a local model. Use its ordinary file or image input.
+A locally installed client can call a hosted model. Check where it sends files
+before handing it material that must stay on the workstation. A text-only
+session can produce a draft, since plausible visual alternatives need the
+original strokes checked by a vision-capable reviewer.
 
-Use the semantic cold-start comparison for the corpus coverage denominator. The Fujishiro leaf test scores source position and every pictured view separately. [Measured comparison](book_layout/benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
+Give the reviewer a single page or bounded batch. Provide its observation
+record, original page image, relevant line crops and nearby lines in reading
+order. Render each source page at the saved DPI and orientation. Verify the
+raster fingerprint before sending evidence. This example writes a page PNG,
+one PNG per detected line, and the observation record to a scratch directory:
 
-A wrapped display title uses `paragraph_headings[].join_title_with` and ordered source line IDs. Inspect the returned heading’s `regions` when citing it. [Contract](book_layout/README.md#heading-depth-function-and-scope)
+```sh
+"$py" - /path/to/input /path/to/output/EDITION/observations.json 1 /path/to/review-evidence <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+from kanji_translator.library_run import frames
 
-Use `book_layout find GRAPH TERM --folio NUMBER` or `--near PRINTED_PHRASE` for repeated text. Inspect each location and its source witness. [Contract](book_layout/README.md#find-a-repeated-label)
+root, packet, scan, dest = sys.argv[1:]
+page = next(p for p in json.loads(Path(packet).read_text())["pages"] if p["scan"] == int(scan))
+source = Path(root) / page["file"]
+with source.open("rb") as stream:
+    assert hashlib.file_digest(stream, "sha256").hexdigest() == page["source"]
+dest = Path(dest)
+dest.mkdir(parents=True, exist_ok=True)
+with frames(source, page["dpi"]) as images:
+    image = next(im for n, im, _ in images if n == page["file_page"])
+    assert hashlib.sha256(image.tobytes()).hexdigest() == page["raster_sha256"]
+    image.save(dest / "page.png")
+    for region in page["regions"]:
+        image.crop(region["bbox"]).save(dest / (region["id"] + ".png"))
+(dest / "page.json").write_text(json.dumps(page, ensure_ascii=False, indent=2))
+PY
+```
 
-For a scan with vertical plate labels, run `python -m kanji_translator.image_regions GRAPH SCAN ORIGINAL`. This returns source-bound proposals. The review command adds accepted line-to-view assignments to the edition packet. Rebuild its graph with `book_layout parse`. A `signed_entry_example` supplies the inscription, entry and pictured subject as witnesses. [Commands and input contract](book_layout/README.md#review-labels-on-vertical-plates)
+Give the CLI AI the following instruction, plus the evidence directory and
+target review filename. If image input uses an attachment flag in your client,
+attach page.png and the relevant region images using that client's syntax.
 
-Read `image_links[].status` and `basis`. Only `linked` carries a graph assignment. `proposed` identifies a geometric neighbor or a view reached through a numbered caption. `entry_image_examples` gives up to three illustrations under a shared printed entry or heading. Replay reviewed and fresh questions independently using `python -m book_layout.benchmark.figure_pairs --edition-lookup`.
+> Read page.png and the referenced line images alongside page.json. Use the
+> original strokes and neighboring text. Group adjacent lines in page reading
+> order. Translate the readable text into English, retaining names, units,
+> uncertain passages and […] gaps. Keep the raw OCR unchanged. Write a review
+> JSON file following the contract below. Set state to reviewed only after
+> checking the image and translation. Put an A/B alternative on a word only
+> when two literal OCR readings can both fit the same source region and yield
+> different meanings in context. Name the reader for each option and describe
+> the strokes and context that support it. When one reader supplies Hōki and
+> the others supply garbled text or leave the province blank, give Hōki as the
+> working reading and omit A/B. If two readers supply plausible different
+> provinces, record both. Leave omissions, spelling variants and impossible
+> readings in the raw notes. If the source is unclear and no reading is
+> defensible, mark the gap. Never invent a second option.
 
-For a term query, use `python -m book_layout find GRAPH TERM --brief --limit 3`. Use the full result with `--images` for image addresses, relationship status, shared targets and evidence. In brief results, `linked_images` counts distinct target nodes. Preserve unresolved targets. [Lookup contract](book_layout/README.md) · [Frozen original-page questions](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+## 3. Save the review and render the PDF
 
-A relationship question is keyed by edition, scan, subject node and relation type. One linked assignment may name several shared owners. The field `basis` records why it linked. For indexed sections, inspect the catalogue range IDs, receipt and ordered source originals. [Relationship counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count)
+Save each result as REVIEWS/EDITION/0001.json, using the edition scan index
+with at least four digits. Set `source_sha256` to the page's `source`, and
+`file_page` to its `file_page`. Copy every included region's actual
+`crop_sha256` into the `crops` map. Each line may appear in at most one block.
+Preserve the reading order across blocks. A block can have state `draft`
+or `reviewed`. When no A/B qualifies, omit its `alternatives` field.
 
-README.md owns the end-to-end L0/L1/L2 process, reader roles and implementation
-limits. benchmarks/README.md owns counting, reproducibility and comparisons.
-Use those owners; do not duplicate their workflow or create another parser/queue.
+Illustrative JSON shape. Replace the digests, IDs, text, and evidentiary
+observations with values from the actual source:
 
-For edition parsing use `python -m book_layout parse INPUT --output edition.json`. Reuse selected OCR, offsets and positioned regions. The graph retains original references, shared target sets, open questions, reading-order slots, original transcript positions and margin exceptions. Review representative or disputed originals before adding a source-bound observation.
+```json
+{
+  "source_sha256": "copy pages[].source",
+  "file_page": 1,
+  "blocks": [
+    {
+      "regions": ["L0001"],
+      "crops": {"L0001": "copy regions[].crop_sha256"},
+      "english": "The length is 1 sun.",
+      "state": "reviewed",
+      "alternatives": [
+        {
+          "region": "L0001",
+          "word": "1",
+          "options": [
+            {"reader": "koten", "japanese": "壱寸", "english": "1 sun", "basis": "Record the observed strokes and measurement context."},
+            {"reader": "honkoku", "japanese": "三寸", "english": "3 sun", "basis": "Record why the alternate numeral also fits the visible strokes."}
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
-[Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Held paragraph and retrieval benchmark](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
+The alternative's `word` must occur exactly in the block's English. Each
+option's `japanese` must occur in its named reader's literal text for that
+region. Allowed reader keys are `koten`, `honkoku`, `ndl_print_100` and
+`miwo` when attached. Give exactly two options with different meanings. The
+exporter checks those bindings. It takes the reviewer's recorded judgment
+about the plausibility of both readings.
 
-Use the edition outline to inspect paragraph owners by H1, H2, H3 and deeper ranks, including the printed evidence for each depth. A reconstructed vertical title lists its original glyph IDs in `regions`. Resolve them to page nodes to recover the full print span.
+Apply the reviews to the same source, DPI and OCR routing. Remove `--no-pdf`
+on this run and keep `--script historical` if it was used for OCR:
 
-The page adapter in `kanji_translator/document_parser.py` supplies scan-level text and regions. `image_regions.py` and `document_layout.py` describe page geometry. The edition engine in `book_layout/document.py` fits the volume and assigns paragraph and picture owners. The OCR adapters can compare Honkoku, Koten and printed NDL on the same line. Keep each engine and model hash, raw reading, coordinates and source order. Source inspection determines the script and reader.
+```sh
+"$cli" library run /path/to/input /path/to/output --force-ocr --reviews /path/to/reviews
+```
 
-entry_structure.py owns explicit headings and era/province fields;
-japanese_clauses.py owns source-span relationship proposals with polarity/modality;
-semantic_groups.py owns grouping and interpretation; region_enrichment.py owns
-lexical caching; scan_folder.py and research_corpus.py own scan/import. English
-follows supported Japanese spans; never use a generated translation to repair OCR.
+This reuses OCR checkpoints and writes reading.pdf, observations.json, and
+graph.json. Open representative and disputed pages to verify PDF pagination,
+source rectangles, notes and A/B labels. Check that every substantive region
+has reviewed English or an explicit gap. State which pages still have drafts
+or lack image review. For an optional local first draft, use `--ollama-model MODEL`.
 
-The four results are literal OCR/general meanings, complete expressions, cited
-sword readings/English, and supported alternatives. Match complete spans with
-original offsets and boxes. 雲次 can support Unji; 雲 alone cannot. 徳川 can support
-Tokugawa as a family name without selecting a particular historical person.
-Keep terms, schools, smith names, people, places, eras, measurements and unknowns
-separate. Preserve quantities/units and source-asserted relations. A shared name
-or repeated dealer record is not independent identity evidence.
+## 4. Optional Miwo and PostgreSQL
 
-source_evidence.lookup owns reference retrieval; dictionary_lookup owns character
-evidence. A deployment injects source-bound retrieval, not another parser. Explicit
-reference_queries attach context without changing literals or accepting identities.
-PrimaryReference leads technical meanings; SupportingReference,
-Club and object records retain separate claims. Cite the actual evidence. Separate Japanese/English
-edition citations; two editions of one work are not independent votes. Keep
-complete_candidate boundary evidence and withhold unsupported whole-compound glosses.
-interpret_units retains offsets, shared cited meanings and oversized-unit holds.
+For Miwo, choose an Android device or emulator from `adb devices` and use
+the app installed in its device profile. Stage one page, run recognition and
+save its ZIP in the app, then retrieve it:
 
-Inspect original pixels before selecting a disputed reading. Preserve alternatives,
-visible old forms and uncertainty. Agreement, confidence and dictionary plausibility
-are not correctness proofs. Record the actual reviewer/model, crop and inspection
-scope; never credit Sol or a human for an inspection they did not perform.
-Qwen only assists stroke/shape inspection. It must not select meanings or identities.
-BERT/Jev may propose supported roles or abstain; scores are uncalibrated.
-frontier_semantics.py compares text semantics, not vision OCR. Live evaluation is
-pending; do not describe it as a completed visual benchmark. No paid inference by default.
+```sh
+"$cli" library android stage --serial DEVICE page.png
+"$cli" library android pull --serial DEVICE miwo-export.zip /path/to/miwo/EDITION/0001.zip
+```
 
-For comparisons, freeze independent source-only references and hold out whole works.
-Run identical line crops and report full-page detection/reading-order errors separately.
-Preserve literal-glyph and normalized scores, false positives, misses and abstentions.
-Keep legacy area-overlap and native_line_projection_v1 grouping results reproducible.
-AI references are provisional; do not claim expert English accuracy or a three-reader
-manuscript win. Public results require permitted evidence and sufficient disclosed scope.
+Add `--miwo /path/to/miwo` when building the observations for the AI review
+and again for the final export. Koshirai matches the export image to the
+source. Follow Miwo's service terms.
 
-Install/use and data locations are in README.md; saved-OCR contracts are in
-docs/researcher_guide.md. Use the installed Python environment. Inputs, outputs,
-models and environments stay outside the checkout. No alternate corpus database.
-Preserve source hashes, unique corrections, accepted receipts and idempotent imports.
-Private originals, credentials, source identities/paths and passages never enter a release.
-Public samples require reuse rights; external model licenses remain separate.
+Use `"$cli" library postgres /path/to/output --dsn 'service=local_library'`
+to import observations and graphs into `koshirai_ingest.editions` as JSONB,
+idempotently by packet SHA-256. For an existing source catalogue, give its
+edition registrar observations.json, the title, provider and expected page
+count. The registrar controls the catalogue selection.
 
-Every file needs a runtime, installation, verification, reproducibility, rights or
-unique-evidence purpose. Human steering replaces old backlog. Verify callers and
-successors before deleting obsolete routes; retain unique historical evidence compactly.
-Edit existing owners. No new plans, checkpoint files, duplicate instructions or hooks.
-Run appropriate checks, update the existing file-purpose inventory once, and scan
-checkout, index and reachable history before publication. Stop auditing after acceptance.
+For positioned OCR already in the packet format, use
+`"$py" -m book_layout parse INPUT --output graph.json`. To retrieve a term
+with picture relationships, use `"$py" -m book_layout find GRAPH TERM --images`.
+Keep source files, credentials, review packets and outputs outside the checkout.
 
-Use the [edition packet guide](book_layout/README.md#from-ocr-lines-to-a-section) for source reading sequences, wrapped vertical columns and indexed article intervals.
-
-[Heading depth, function and paragraph scope](book_layout/README.md#heading-depth-function-and-scope) documents H1/H2/H3, local titles, printed folios and source-linked PDF destinations.
-
-## Edition benchmarks
-
-Fujishiro Kotō and Shintō supply public-domain fixtures and graph exports. The selected private editions contribute aggregate results. Keep third-party attributions with their material. [Public fixtures and graphs](book_layout/README.md#download-the-two-completed-fujishiro-graphs) · [Collection benchmark](book_layout/benchmark/RESULTS.md#ten-hour-collection-replay) · [Rights notices](docs/notices/third_party_data.md)
-
-Use the same edition command for research PDFs and positioned book packets. The graph keeps a reviewed immediate heading, its parent and any explicitly superseded earlier inference. [Current release measurements](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Review evidence fields](book_layout/README.md#supplemental-observations)
-
-- [Printed scopes](book_layout/README.md#paragraphs-inside-a-printed-panel) links paragraphs to the displayed title of a notice, listing or editorial column. [Transfer measurements](book_layout/benchmark/RESULTS.md#repeated-printing-and-benchmark-transfer)
+[Pipeline diagram](README.md) · [Edition graph contract](book_layout/README.md) · [Retained OCR and dictionary tools](docs/researcher_guide.md)
