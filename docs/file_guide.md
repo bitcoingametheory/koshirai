@@ -112,7 +112,7 @@ Runtime files support scanning and lookup; the other categories support installa
 | [kanji_translator/japanese_clauses.py](../kanji_translator/japanese_clauses.py) | application | Bounded Japanese relation proposals and evidence-linked English presentation. |
 | [kanji_translator/jev_context.py](../kanji_translator/jev_context.py) | application | Opt-in Jev decisions over cited candidates, with strict validation and local replay. |
 | [kanji_translator/library_models.py](../kanji_translator/library_models.py) | application | Install and instantiate the public OCR readers in the external data directory. |
-| [kanji_translator/library_pdf.py](../kanji_translator/library_pdf.py) | application | Render searchable English beside marked original pages. |
+| [kanji_translator/library_pdf.py](../kanji_translator/library_pdf.py) | application | Render searchable English and preserve existing callout overlays when supplied. |
 | [kanji_translator/library_run.py](../kanji_translator/library_run.py) | application | Turn local editions into coordinate-linked observations, graphs and reading PDFs. |
 | [kanji_translator/meaning_selection.py](../kanji_translator/meaning_selection.py) | application | Separate source English fragments, lexical candidates and selected meanings. |
 | [kanji_translator/miwo.py](../kanji_translator/miwo.py) | application | Stage a page on Android and import one official Miwo v2 export. |

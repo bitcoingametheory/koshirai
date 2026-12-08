@@ -154,7 +154,9 @@ owners in the same block. Use `"ownership": "standalone"` for an independent
 note and `"ownership": "unresolved"` when the source does not settle its owner.
 
 Declare the referenced IDs in the page review's `object_groups` array. Each
-record takes `id`, `label`, and `basis`. Once the text assignments have been
+record takes `id`, `label`, and `basis`. Use `summary` for a checked English
+paragraph combining the associated notes. Preserve uncertain readings and keep
+unassigned notes out of the summary. Once the text assignments have been
 checked, optionally add an `outline` with ordered `[x, y]` vertices in the
 original scan coordinates. Use a rectangle or a single exterior polygon with
 horizontal and vertical sides. The renderer closes the path. Leave `outline`
@@ -170,6 +172,13 @@ on this run and keep `--script historical` if it was used for OCR:
 
 Add `--paired-originals` to follow each annotated page with the same scan
 without marks, added text, or callouts.
+
+To reuse existing callouts, add `--callout-masters /path/to/masters`. Put one
+`EDITION.pdf` there for each edition, with one page per scan in the same order.
+Each page needs the original image as a full-page raster and the callouts as
+separate PDF text or marks. Koshirai checks the embedded image against the
+source, retains the master page, appends the object summaries below it, and
+draws the reviewed exteriors. Use it with `--paired-originals` for comparison.
 
 This reuses OCR checkpoints and writes reading.pdf, observations.json, and
 graph.json. Open representative and disputed pages to verify PDF pagination,

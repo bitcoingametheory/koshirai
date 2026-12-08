@@ -133,6 +133,40 @@ def test_reviewed_object_exterior_and_unmarked_pair(tmp_path):
         assert marked.get_images()[0][0] == original.get_images()[0][0]
         assert not (original.get_text() or original.get_drawings() or original.first_annot)
 
+    from kanji_translator.library_run import frames
+    masters=tmp_path/'masters'
+    masters.mkdir()
+    args.callout_masters=masters
+    with frames(source/'Edition.pdf',150) as pages:
+        _,image,_=next(pages)
+
+    def write_master(witness):
+        raster=io.BytesIO()
+        witness.save(raster,'PNG')
+        with pdf.open() as master:
+            canvas=master.new_page(width=620,height=877.5)
+            canvas.insert_image(canvas.rect,stream=raster.getvalue())
+            canvas.insert_text((274,131),'Existing Callout',fontsize=14)
+            canvas.draw_rect(pdf.Rect(272,115,376,136),width=1.2)
+            master.save(masters/'Edition.pdf')
+
+    write_master(image)
+    review['object_groups'][0]['summary']='The original links the two objects.'
+    review_file.write_text(json.dumps(review))
+    run(args)
+    with pdf.open(masters/'Edition.pdf') as master,pdf.open(edition/'reading.pdf') as rendered:
+        marked,original=rendered[0],rendered[1]
+        old=master[0]
+        callout=pdf.Rect(271,114,377,137)
+        assert marked.get_pixmap(clip=callout,annots=False).samples==old.get_pixmap(clip=callout,annots=False).samples
+        assert 'The original links the two objects.' in marked.get_text(clip=pdf.Rect(0,old.rect.height,marked.rect.width,marked.rect.height))
+        assert marked.get_images()[0][0]==original.get_images()[0][0]
+        assert not (original.get_text() or original.get_drawings() or original.first_annot)
+    from PIL import Image
+    write_master(Image.new('RGB',image.size,'black'))
+    with pytest.raises(ValueError,match='does not match source scan'):
+        run(args)
+
 
 def test_force_ocr_keeps_embedded_transcript(tmp_path, monkeypatch):
     pdf=pytest.importorskip('pymupdf')

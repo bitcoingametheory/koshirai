@@ -1,4 +1,4 @@
-"""Render searchable English beside marked original pages."""
+"""Render searchable English and preserve existing callout overlays when supplied."""
 from collections import defaultdict
 import io
 from pathlib import Path
@@ -45,7 +45,119 @@ def _annotations(page, rect, title, text):
     a.update()
 
 
-def export_pdf(root,path,packet,graph,*,paired=False):
+def _draw_exteriors(page, objects, frame, source_frame, latin, protected=()):
+    import pymupdf as pdf
+    outlined = [obj for obj in objects if obj.get('outline')]
+    bounds = [frame([min(x for x,y in obj['outline']), min(y for x,y in obj['outline']),
+                     max(x for x,y in obj['outline']), max(y for x,y in obj['outline'])]) for obj in outlined]
+    occupied = list(protected) + bounds
+    for obj,boundary in zip(outlined,bounds,strict=True):
+        points = [tuple(frame([x,y,x,y]))[:2] for x,y in obj['outline']]
+        shape = page.new_shape()
+        if not protected:
+            shape.draw_polyline(points)
+        else:
+            for a,b in zip(points,points[1:]+points[:1],strict=True):
+                axis = 0 if a[1]==b[1] else 1
+                fixed = a[1-axis]
+                spans = [sorted((a[axis],b[axis]))]
+                for rect in protected:
+                    if not rect[1-axis]-2 < fixed < rect[3-axis]+2:
+                        continue
+                    left,right = rect[axis]-2,rect[axis+2]+2
+                    spans = [(u,v) for x,y in spans for u,v in ((x,min(left,y)),(max(right,x),y)) if u<v]
+                for u,v in spans:
+                    shape.draw_line((u,fixed) if axis==0 else (fixed,u),(v,fixed) if axis==0 else (fixed,v))
+        if shape.draw_cont:
+            shape.finish(color=(0,0,0), width=2.8, closePath=not protected)
+            shape.commit()
+        _annotations(page,boundary,obj['id'],obj['label']+'\n'+obj['basis'])
+        l,t,r,b = tuple(boundary)
+        label_width = latin.text_length(obj['id'],fontsize=9)+8
+        for x,y in ((l,t-16),(l,b+3),(r+3,t),(l-label_width-3,t)):
+            label = pdf.Rect(x,y,x+label_width,y+13)
+            if source_frame.contains(label) and not any(label.intersects(box) for box in occupied):
+                page.draw_rect(label,color=(0,0,0),fill=(1,1,1),width=.6)
+                page.insert_text((x+4,y+9.5),obj['id'],fontsize=9,color=INK)
+                occupied.append(label)
+                break
+
+
+def _master_pages(root, packet, output, toc, master, paired):
+    """Retain the master's callouts and append source-reviewed summaries below."""
+    import itertools
+    import numpy as np
+    import pymupdf as pdf
+    from PIL import Image
+    from .library_run import frames, _file_digest
+
+    font=pdf.Font('cjk')
+    with pdf.open(master) as previous:
+        if len(previous)!=len(packet['pages']):
+            raise ValueError('Callout master needs one page per source scan')
+        for file,pages in itertools.groupby(packet['pages'],key=lambda p: p['file']):
+            pages=list(pages)
+            if _file_digest(root/file)!=pages[0]['source']:
+                raise ValueError(f'Original changed before PDF generation: {file}')
+            with frames(root/file,pages[0]['dpi']) as images:
+                for record,(index,image,_) in zip(pages,images,strict=True):
+                    i=record['scan']-1
+                    photo_page=previous[i]
+                    frame=photo_page.rect
+                    pictures=photo_page.get_image_info(xrefs=True)
+                    if (index!=record['file_page'] or photo_page.rotation or photo_page.cropbox!=photo_page.mediabox or
+                        len(pictures)!=1 or
+                        not pictures[0]['xref'] or any(abs(a-b)>.5 for a,b in zip(pictures[0]['bbox'],frame,strict=True))):
+                        raise ValueError(f'Callout master needs one full-page source image on scan {i+1}')
+                    picture=pictures[0]
+                    matrix=picture['transform']
+                    if matrix[0]<=0 or matrix[3]<=0 or abs(matrix[1])+abs(matrix[2])>.1:
+                        raise ValueError(f'Callout master image is rotated or reflected on scan {i+1}')
+                    with Image.open(io.BytesIO(previous.extract_image(picture['xref'])['image'])) as embedded:
+                        a=np.asarray(image.convert('L').resize((192,192)),dtype=np.int16)
+                        b=np.asarray(embedded.convert('L').resize((192,192)),dtype=np.int16)
+                        error=np.abs(a-b)
+                        if (abs(frame.width/frame.height-image.width/image.height)>.006 or
+                            error.mean()>2.5 or error.reshape(12,16,12,16).mean(axis=(1,3)).max()>9):
+                            raise ValueError(f'Callout master image does not match source scan {i+1}')
+                    output.insert_pdf(previous,from_page=i,to_page=i,final=int(i==len(previous)-1))
+                    page=output[-1]
+                    image_ref=page.get_image_info(xrefs=True)[0]['xref']
+                    protected=[pdf.Rect(line[:4]) for line in page.get_text('blocks') if line[-1]==0]
+                    protected.extend(a.rect for a in page.annots())
+                    objects=record.get('object_groups',[])
+                    if objects:
+                        paragraphs=[]
+                        for obj in objects:
+                            content=obj.get('summary') or ' '.join(block['english'] for block in record['translation']
+                                                                  if obj['id'] in block.get('owners',[]))
+                            lines=list(_lines(content,font,12,frame.width-32))
+                            paragraphs.append((obj,lines))
+                        extra=54+sum(26+16*len(lines) for _,lines in paragraphs)
+                        media=page.mediabox
+                        page.set_mediabox(pdf.Rect(media.x0,media.y0-extra,media.x1,media.y1))
+                        y=frame.height+24
+                        page.insert_text((16,y),'Reviewed object summaries',fontname='japan',fontsize=16)
+                        y+=22
+                        for obj,lines in paragraphs:
+                            page.insert_text((16,y),obj['id'],fontname='japan',fontsize=13)
+                            for line in lines:
+                                y+=16
+                                page.insert_text((16,y),''.join(line),fontname='japan',fontsize=12)
+                            y+=26
+                        sx,sy=frame.width/image.width,frame.height/image.height
+                        def to_frame(box):
+                            x,y,u,v=box
+                            return pdf.Rect(x*sx,y*sy,u*sx,v*sy)
+                        _draw_exteriors(page,objects,to_frame,frame,font,protected)
+                    toc.append([1,f'Scan {i+1}',page.number+1])
+                    if paired:
+                        original=output.new_page(width=frame.width,height=frame.height)
+                        original.insert_image(original.rect,xref=image_ref,keep_proportion=False)
+                        toc.append([2,f'Scan {i+1} · original',original.number+1])
+
+
+def export_pdf(root,path,packet,graph,*,paired=False,master=None):
     import pymupdf as pdf
     from .library_run import TEXT_NAMES,frames,_file_digest
     import itertools
@@ -53,7 +165,9 @@ def export_pdf(root,path,packet,graph,*,paired=False):
     toc=[]
     latin=pdf.Font('helv')
     width,source_width,eng_x,size=1140,520,555,13
-    for file,pages in itertools.groupby(packet['pages'],key=lambda p:p['file']):
+    if master is not None:
+        _master_pages(root,packet,output,toc,master,paired)
+    for file,pages in itertools.groupby(packet['pages'] if master is None else (),key=lambda p:p['file']):
         pages=list(pages)
         if _file_digest(root/file)!=pages[0]['source']:
             raise ValueError(f'Original changed before PDF generation: {file}')
@@ -155,27 +269,7 @@ def export_pdf(root,path,packet,graph,*,paired=False):
                     page.insert_text((eng_x,y+15),'Open the rectangles for Japanese readings. English is pending.',fontsize=12,color=MUTED)
                 # Draw reviewed exteriors last, after composing the grouped English.
                 if grouped:
-                    outlined = [obj for obj in objects.values() if obj.get('outline')]
-                    bounds = [frame([min(x for x,y in obj['outline']), min(y for x,y in obj['outline']),
-                                     max(x for x,y in obj['outline']), max(y for x,y in obj['outline'])])
-                              for obj in outlined]
-                    placed = []
-                    for obj, boundary in zip(outlined, bounds, strict=True):
-                        points = [(14 + x*scale, 52 + y*scale) for x,y in obj['outline']]
-                        shape = page.new_shape()
-                        shape.draw_polyline(points)
-                        shape.finish(color=(0,0,0), width=2.8, closePath=True)
-                        shape.commit()
-                        _annotations(page, boundary, obj['id'], obj['label']+'\n'+obj['basis'])
-                        l,t,r,b = tuple(boundary)
-                        label_width = latin.text_length(obj['id'], fontsize=9) + 8
-                        for x,y in ((l,t-16), (l,b+3), (r+3,t), (l-label_width-3,t)):
-                            label = pdf.Rect(x,y,x+label_width,y+13)
-                            if source_frame.contains(label) and not any(label.intersects(box) for box in bounds+placed):
-                                page.draw_rect(label, color=(0,0,0), fill=(1,1,1), width=.6)
-                                page.insert_text((x+4,y+9.5),obj['id'],fontsize=9,color=INK)
-                                placed.append(label)
-                                break
+                    _draw_exteriors(page,objects.values(),frame,source_frame,latin)
                 if paired:
                     original = output.new_page(width=source_width, height=source_height)
                     original.insert_image(original.rect, xref=photo)
@@ -194,7 +288,7 @@ def export_pdf(root,path,packet,graph,*,paired=False):
                 for i in range(0,len(check),2):
                     marked,original=check[i],check[i+1]
                     if (original.get_text() or original.get_drawings() or original.first_annot or
-                            marked.get_images()[0][0]!=original.get_images()[0][0]):
+                            marked.get_image_info(xrefs=True)[0]['xref']!=original.get_image_info(xrefs=True)[0]['xref']):
                         raise ValueError('Original page must reuse its unmarked source image')
         temp.replace(path)
     finally:

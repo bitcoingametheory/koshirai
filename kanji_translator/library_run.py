@@ -182,6 +182,8 @@ def review_objects(page, review):
                 or ident in objects or any(not isinstance(obj.get(k), str) or not obj[k].strip()
                                             for k in ('label', 'basis'))):
             raise ValueError('Each object group needs a distinct ID, label and evidence basis')
+        if 'summary' in obj and (not isinstance(obj['summary'],str) or not obj['summary'].strip()):
+            raise ValueError('An object summary must contain reviewed text')
         objects[ident] = obj
 
     nodes = {}
@@ -214,6 +216,8 @@ def review_objects(page, review):
     for ident, obj in objects.items():
         node = {'kind': 'image', 'role': 'reviewed object', 'text': obj['label'],
                 'geometry_review': obj['basis']}
+        if 'summary' in obj:
+            node['english_summary'] = obj['summary']
         outline = obj.get('outline')
         if outline is not None:
             node['bbox'] = checked_outline(outline, page['dimensions'])
@@ -360,7 +364,10 @@ def run(args):
         # Reopen the same edition packet used by the source registrar.
         packet={'schema':'koshirai-source-packet-v1','edition':name,'pages':observations}
         write(edition/'observations.json',json_bytes(packet));write(edition/'graph.json',json_bytes(graph))
-        if not args.no_pdf:export_pdf(folder,edition/'reading.pdf',packet,graph, paired=getattr(args, 'paired_originals', False))
+        if not args.no_pdf:
+            masters = getattr(args,'callout_masters',None)
+            export_pdf(folder,edition/'reading.pdf',packet,graph,paired=getattr(args,'paired_originals',False),
+                       master=masters/(name+'.pdf') if masters else None)
     write(output/'library.json',json_bytes({'schema':'koshirai-library-v1','editions':[name for name,_ in collections]}))
 
 
@@ -399,6 +406,7 @@ def main(argv):
     work.add_argument('--miwo',type=Path,help='External directory of optional single-page Miwo exports')
     work.add_argument('--force-ocr',action='store_true',help='OCR every page, including PDFs with embedded text')
     work.add_argument('--paired-originals', action='store_true', help='Follow each reading page with the same unmarked scan')
+    work.add_argument('--callout-masters', type=Path, help='Directory with one existing annotated PDF per edition')
     work.add_argument('--no-pdf',action='store_true')
     sql=sub.add_parser('postgres')
     sql.add_argument('output',type=Path)

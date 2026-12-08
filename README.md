@@ -25,6 +25,8 @@ For illustrated pages, the reviewer checks which notes belong to each object
 before marking its boundary. The reading PDF groups the English by object and
 can show a thick black outline around each confirmed group. Use
 `--paired-originals` to put an unmarked copy after every annotated scan.
+Use `--callout-masters` with an existing annotated PDF to keep its callouts in
+place and put the reviewed object summaries below the scan.
 
 | Output | What you get |
 | --- | --- |

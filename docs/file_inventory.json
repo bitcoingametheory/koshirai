@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "03d715597901d1be660234e1a1c719acdb6acaf54b8ddaf3e9f08f0717a3a0bc"
+      "sha256": "d06340794c928fbfd149007ab35e8f00daa683d24e92606be9e22d6f09740b19"
     },
     {
       "path": "benchmarks/README.md",
@@ -746,16 +746,16 @@
     {
       "path": "kanji_translator/library_pdf.py",
       "role": "application",
-      "reason_retained": "Render searchable English beside marked original pages.",
+      "reason_retained": "Render searchable English and preserve existing callout overlays when supplied.",
       "runtime_required": true,
-      "sha256": "292e9d7e3452f40b8c388dfab3fe9c80aaa9795f84010d3d79694920ff2a3bfe"
+      "sha256": "afac069fc188e77c58a6382939eecdc02ef95fdae8ad298db25400959772443c"
     },
     {
       "path": "kanji_translator/library_run.py",
       "role": "application",
       "reason_retained": "Turn local editions into coordinate-linked observations, graphs and reading PDFs.",
       "runtime_required": true,
-      "sha256": "44ba0a2bce6d65c1419b4355973ab00bbdf07185acd0453512025bbfee8d56c3"
+      "sha256": "53750958d5e4b570f455811d330000bef52c7961e0cb781059647cf8c419bcda"
     },
     {
       "path": "kanji_translator/meaning_selection.py",
@@ -958,7 +958,7 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "f865f3ffaa0f26ce00e2fe0d96a383b7e212de6e6497370b0f02afa9cd879d84"
+      "sha256": "d0d457462435957b98e17ea56bfcbac898813ca4cae7ed4d9bc6411264e3b832"
     },
     {
       "path": "pyproject.toml",
@@ -1049,7 +1049,7 @@
       "role": "verification",
       "reason_retained": "Verifies library run behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "83a0b3807f2318d723fcc2b2bfc8977f4848f6e528e40a40b6f1e739e355f58e"
+      "sha256": "79340a0970f8dc0e8c0970c1f77316c674416eef9c4c59848fd10ef96e78aeb2"
     },
     {
       "path": "tests/test_meaning_selection.py",
