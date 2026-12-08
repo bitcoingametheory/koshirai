@@ -21,6 +21,11 @@ and puts the regions in reading order. A reviewer can check the original,
 supply English, and record two alternatives when both fit the source and change
 the meaning.
 
+For illustrated pages, the reviewer checks which notes belong to each object
+before marking its boundary. The reading PDF groups the English by object and
+can show a thick black outline around each confirmed group. Use
+`--paired-originals` to put an unmarked copy after every annotated scan.
+
 | Output | What you get |
 | --- | --- |
 | `observations.json` | Source hashes, page numbers, rectangles, reader transcripts and review notes. |

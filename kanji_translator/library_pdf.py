@@ -45,7 +45,7 @@ def _annotations(page, rect, title, text):
     a.update()
 
 
-def export_pdf(root,path,packet,graph):
+def export_pdf(root,path,packet,graph,*,paired=False):
     import pymupdf as pdf
     from .library_run import TEXT_NAMES,frames,_file_digest
     import itertools
@@ -64,7 +64,16 @@ def export_pdf(root,path,packet,graph):
                 source_height=image.height*scale
                 byid={r['id']:r for r in record['regions']}
                 boxes=[]
-                for block in record['translation']:
+                objects = {obj['id']: obj for obj in record.get('object_groups', [])}
+                grouped = bool(objects)
+                blocks = record['translation']
+                if grouped:
+                    order = {ident: i for i, ident in enumerate(objects)}
+                    def group_order(block):
+                        owners = block.get('owners', [])
+                        return order[owners[0]] if len(owners) == 1 else len(order)
+                    blocks = sorted(blocks, key=group_order)
+                for block in blocks:
                     lines=list(_lines(block['english'],latin,size,width-eng_x-32))
                     byword={a['word']:a for a in block.get('alternatives',[])}
                     notes=[]
@@ -78,9 +87,11 @@ def export_pdf(root,path,packet,graph):
                 page=output.new_page(width=width,height=84+max(source_height,total))
                 toc.append([1,f"Scan {record['scan']}",page.number+1])
                 page.insert_text((14,22),f"Scan {record['scan']} · {file} · page {index}",fontname='japan',fontsize=12,color=INK)
-                page.insert_text((14,41),'Original at left. Match the numbers to the English at right. Open a rectangle for its readings.',
-                                 fontsize=11,color=MUTED)
-                page.insert_image(pdf.Rect(14,52,14+source_width,52+source_height),stream=_jpeg(image))
+                directions = ('Black outlines mark reviewed objects. English at right identifies the object groups.' if grouped
+                              else 'Original at left. Match the numbers to English at right. Open a rectangle for readings.')
+                page.insert_text((14,41),directions,fontsize=11,color=MUTED)
+                source_frame = pdf.Rect(14,52,14+source_width,52+source_height)
+                photo = page.insert_image(source_frame,stream=_jpeg(image))
                 def frame(box):
                     x,y,u,v=box
                     return pdf.Rect(14+x*scale,52+y*scale,14+u*scale,52+v*scale)
@@ -89,8 +100,14 @@ def export_pdf(root,path,packet,graph):
                 for i,(block,lines,byword,notes,height) in enumerate(boxes,1):
                     rect=pdf.Rect(eng_x,y,width-14,y+height)
                     page.draw_rect(rect,color=MUTED,fill=(1,1,1),width=.6)
-                    page.insert_text((eng_x+8,y+15),f'{i}   '+('English draft' if block['state']=='draft' else 'English'),
-                                     fontsize=10,color=MUTED)
+                    owners = block.get('owners', [])
+                    heading = 'English draft' if block['state'] == 'draft' else 'English'
+                    if owners:
+                        heading = ' / '.join(owners)
+                    elif block.get('ownership') or grouped:
+                        status = {'standalone': 'Standalone note', 'unresolved': 'Object unresolved'}
+                        heading += ' | ' + status.get(block.get('ownership'), 'Object unassigned')
+                    page.insert_text((eng_x+8,y+15),f'{i}   {heading}',fontsize=10,color=MUTED)
                     for j,line in enumerate(lines):
                         xx=eng_x+9
                         for token in line:
@@ -100,6 +117,15 @@ def export_pdf(root,path,packet,graph):
                     for j,line in enumerate(notes):
                         page.insert_text((eng_x+9,y+33+17*len(lines)+j*15),''.join(line),fontsize=11,color=RED)
                     content=block['english']
+                    if owners:
+                        content+='\n\nObject membership: '+block['ownership_basis']
+                        for owner in owners:
+                            content+=f"\n{owner} — {objects[owner]['label']}"
+                    if grouped:
+                        for rid in block['regions']:
+                            region=byid[rid]
+                            content+='\n\n'+rid+'  '+str(region['bbox'])
+                            content+='\n'+'\n'.join(f"{TEXT_NAMES.get(k,k)}  {v or '—'}" for k,v in region['readings'].items())
                     for item in byword.values():
                         for option in item['options']:
                             content+=f"\n{TEXT_NAMES[option['reader']]}  {option['japanese']}  {option['english']}  {option['basis']}"
@@ -108,14 +134,15 @@ def export_pdf(root,path,packet,graph):
                     for rid in block['regions']:
                         anchor|=frame(byid[rid]['bbox'])
                         groups[rid].append(i)
-                    for item in byword.values():
-                        disputed=frame(byid[item['region']]['bbox'])
-                        page.draw_rect(disputed,color=RED,fill=PINK,fill_opacity=.23,width=.7)
-                    x0,y0=anchor.x0,max(52,anchor.y0-14)
-                    page.draw_rect(pdf.Rect(x0,y0,x0+22,y0+14),fill=(1,1,1),color=MUTED,width=.6)
-                    page.insert_text((x0+2,y0+10),str(i),fontsize=9,color=INK)
+                    if not grouped:
+                        for item in byword.values():
+                            disputed=frame(byid[item['region']]['bbox'])
+                            page.draw_rect(disputed,color=RED,fill=PINK,fill_opacity=.23,width=.7)
+                        x0,y0=anchor.x0,max(52,anchor.y0-14)
+                        page.draw_rect(pdf.Rect(x0,y0,x0+22,y0+14),fill=(1,1,1),color=MUTED,width=.6)
+                        page.insert_text((x0+2,y0+10),str(i),fontsize=9,color=INK)
                     y+=height+8
-                for region in record['regions']:
+                for region in (() if grouped else record['regions']):
                     rect=frame(region['bbox'])
                     states=region['readings']
                     local=[states.get(k,'').strip() for k in ('koten','honkoku','ndl_print_100')]
@@ -126,6 +153,33 @@ def export_pdf(root,path,packet,graph):
                     _annotations(page,rect,region['id'],content)
                 if not boxes:
                     page.insert_text((eng_x,y+15),'Open the rectangles for Japanese readings. English is pending.',fontsize=12,color=MUTED)
+                # Draw reviewed exteriors last, after composing the grouped English.
+                if grouped:
+                    outlined = [obj for obj in objects.values() if obj.get('outline')]
+                    bounds = [frame([min(x for x,y in obj['outline']), min(y for x,y in obj['outline']),
+                                     max(x for x,y in obj['outline']), max(y for x,y in obj['outline'])])
+                              for obj in outlined]
+                    placed = []
+                    for obj, boundary in zip(outlined, bounds, strict=True):
+                        points = [(14 + x*scale, 52 + y*scale) for x,y in obj['outline']]
+                        shape = page.new_shape()
+                        shape.draw_polyline(points)
+                        shape.finish(color=(0,0,0), width=2.8, closePath=True)
+                        shape.commit()
+                        _annotations(page, boundary, obj['id'], obj['label']+'\n'+obj['basis'])
+                        l,t,r,b = tuple(boundary)
+                        label_width = latin.text_length(obj['id'], fontsize=9) + 8
+                        for x,y in ((l,t-16), (l,b+3), (r+3,t), (l-label_width-3,t)):
+                            label = pdf.Rect(x,y,x+label_width,y+13)
+                            if source_frame.contains(label) and not any(label.intersects(box) for box in bounds+placed):
+                                page.draw_rect(label, color=(0,0,0), fill=(1,1,1), width=.6)
+                                page.insert_text((x+4,y+9.5),obj['id'],fontsize=9,color=INK)
+                                placed.append(label)
+                                break
+                if paired:
+                    original = output.new_page(width=source_width, height=source_height)
+                    original.insert_image(original.rect, xref=photo)
+                    toc.append([2, f"Scan {record['scan']} · original", original.number + 1])
     output.set_metadata({'title':packet['edition']+' · Source-linked reading'})
     output.set_toc(toc)
     with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,suffix='.pdf') as f:
@@ -134,7 +188,14 @@ def export_pdf(root,path,packet,graph):
         output.save(temp,garbage=4,deflate=True)
         if not output.is_closed:output.close()
         with pdf.open(temp) as check:
-            if len(check)!=len(packet['pages']):raise ValueError('Wrong PDF page count')
+            if len(check)!=len(packet['pages'])*(2 if paired else 1):
+                raise ValueError('Wrong PDF page count')
+            if paired:
+                for i in range(0,len(check),2):
+                    marked,original=check[i],check[i+1]
+                    if (original.get_text() or original.get_drawings() or original.first_annot or
+                            marked.get_images()[0][0]!=original.get_images()[0][0]):
+                        raise ValueError('Original page must reuse its unmarked source image')
         temp.replace(path)
     finally:
         if not output.is_closed:output.close()

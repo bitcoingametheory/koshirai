@@ -6,6 +6,7 @@ import io
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from urllib.request import Request, urlopen
@@ -167,6 +168,89 @@ def validate_review(page, review):
     return review['blocks']
 
 
+def review_objects(page, review):
+    """Bind source-reviewed text groups before accepting exterior geometry."""
+    items = review.get('object_groups', [])
+    if not isinstance(items, list):
+        raise ValueError('Object groups must be a list')
+    objects = {}
+    for obj in items:
+        if not isinstance(obj, dict):
+            raise ValueError('Each object group must be a record')
+        ident = obj.get('id')
+        if (not isinstance(ident, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,24}', ident)
+                or ident in objects or any(not isinstance(obj.get(k), str) or not obj[k].strip()
+                                            for k in ('label', 'basis'))):
+            raise ValueError('Each object group needs a distinct ID, label and evidence basis')
+        objects[ident] = obj
+
+    nodes = {}
+    regions = {region['id']: region for region in page['regions']}
+    facts = []
+    used = set()
+    for block in page['translation']:
+        owners = block.get('owners', [])
+        disposition = block.get('ownership')
+        if not isinstance(owners, list) or any(not isinstance(i, str) or i not in objects for i in owners):
+            raise ValueError('Object membership requires a list of known owners')
+        if disposition not in (None, 'standalone', 'unresolved') or (owners and disposition is not None):
+            raise ValueError('Use standalone or unresolved only for unassigned text')
+        if not owners and disposition != 'unresolved':
+            continue
+        basis = block.get('ownership_basis', '')
+        if owners and (block['state'] != 'reviewed' or len(set(owners)) != len(owners) or
+                       not isinstance(basis, str) or not basis.strip()):
+            raise ValueError('Object membership requires source-reviewed text, known owners and a basis')
+        used.update(owners)
+        targets = ['reviewed-object/' + i for i in owners]
+        for region in block['regions']:
+            key = 'line/' + region
+            if not regions[region]['text'].strip():
+                nodes[key] = {'kind': 'line', 'role': 'reviewed crop', 'bbox': regions[region]['bbox']}
+            facts.append([key, 'note_picture', targets, basis if owners else ''])
+    if used != set(objects):
+        raise ValueError('Review the text membership of every object before outlining it')
+
+    for ident, obj in objects.items():
+        node = {'kind': 'image', 'role': 'reviewed object', 'text': obj['label'],
+                'geometry_review': obj['basis']}
+        outline = obj.get('outline')
+        if outline is not None:
+            node['bbox'] = checked_outline(outline, page['dimensions'])
+        nodes['reviewed-object/' + ident] = node
+    if items:
+        page['object_groups'] = items
+    if facts:
+        page['source_structure'] = {'original': page['source'], 'nodes': nodes, 'facts': facts}
+
+
+def checked_outline(outline, dimensions):
+    """Require a simple, closed exterior described by axis-aligned vertices."""
+    width, height = dimensions
+    if (not isinstance(outline, list) or not 4 <= len(outline) <= 64 or
+        any(not isinstance(p, list) or len(p) != 2 or
+            any(type(q) not in (int, float) or not math.isfinite(q) for q in p) or
+            not (0 <= p[0] <= width and 0 <= p[1] <= height) for p in outline)):
+        raise ValueError('Outline vertices must be on the reviewed source image')
+    if len(set(map(tuple, outline))) != len(outline):
+        raise ValueError('Outline vertices must be unique; the renderer closes the path')
+    spans = list(zip(outline, outline[1:] + outline[:1], strict=True))
+    for a, b in spans:
+        if (a[0] == b[0]) == (a[1] == b[1]):
+            raise ValueError('Use an axis-aligned rectangle or exterior polygon')
+    for i, (a, b) in enumerate(spans):
+        for j, (c, d) in enumerate(spans[i+1:], i+1):
+            if j == i+1 or (i == 0 and j == len(spans)-1):
+                continue
+            if all(max(min(a[t], b[t]), min(c[t], d[t])) <=
+                   min(max(a[t], b[t]), max(c[t], d[t])) for t in (0, 1)):
+                raise ValueError('Exterior outline must not cross or touch itself')
+    x, y = zip(*outline)
+    if min(x) == max(x) or min(y) == max(y):
+        raise ValueError('Outline must enclose an area')
+    return [min(x), min(y), max(x), max(y)]
+
+
 def draft(page, order, model):
     """Local-only generation. The JSON records remain drafts until reviewed."""
     groups=[]
@@ -262,17 +346,21 @@ def run(args):
             review=_review_path(args.reviews,name,number) if args.reviews else None
             draft_path=edition/'drafts'/f'{number:04}.json'
             if review and review.is_file():
-                page['translation']=validate_review(page,json.loads(review.read_bytes()))
+                manuscript_review = json.loads(review.read_bytes())
+                page['translation'] = validate_review(page, manuscript_review)
+                review_objects(page, manuscript_review)
             elif draft_path.is_file():
                 page['translation']=validate_review(page,json.loads(draft_path.read_bytes()))
             elif args.ollama_model:
                 page['translation']=draft(page,layout['reading_order'],args.ollama_model)
                 draft_path.parent.mkdir(exist_ok=True)
                 write(draft_path,json_bytes({'source_sha256':page['source'],'file_page':page['file_page'],'blocks':page['translation']}))
+        if any(page.get('source_structure') for page in observations):
+            _, graph = parse_edition(observations)
         # Reopen the same edition packet used by the source registrar.
         packet={'schema':'koshirai-source-packet-v1','edition':name,'pages':observations}
         write(edition/'observations.json',json_bytes(packet));write(edition/'graph.json',json_bytes(graph))
-        if not args.no_pdf:export_pdf(folder,edition/'reading.pdf',packet,graph)
+        if not args.no_pdf:export_pdf(folder,edition/'reading.pdf',packet,graph, paired=getattr(args, 'paired_originals', False))
     write(output/'library.json',json_bytes({'schema':'koshirai-library-v1','editions':[name for name,_ in collections]}))
 
 
@@ -310,6 +398,7 @@ def main(argv):
     work.add_argument('--reviews',type=Path,help='External directory of source-checked translation JSON files')
     work.add_argument('--miwo',type=Path,help='External directory of optional single-page Miwo exports')
     work.add_argument('--force-ocr',action='store_true',help='OCR every page, including PDFs with embedded text')
+    work.add_argument('--paired-originals', action='store_true', help='Follow each reading page with the same unmarked scan')
     work.add_argument('--no-pdf',action='store_true')
     sql=sub.add_parser('postgres')
     sql.add_argument('output',type=Path)

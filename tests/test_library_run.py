@@ -68,6 +68,71 @@ def test_miwo_image_binding_uses_centers(tmp_path):
         read_export(archive,variant)
 
 
+def test_reviewed_object_exterior_and_unmarked_pair(tmp_path):
+    pdf = pytest.importorskip('pymupdf')
+    from book_layout.document import parse_edition
+    from kanji_translator.library_run import run
+
+    source = tmp_path/'input'
+    source.mkdir()
+    with pdf.open() as original:
+        page = original.new_page()
+        page.insert_text((50,70), 'Comparison between two objects')
+        page.insert_text((50,130), 'This note has no secure owner')
+        original.save(source/'Edition.pdf')
+    args = SimpleNamespace(input=source, output=tmp_path/'output', dpi=150, script='printed',
+                           no_pdf=True, force_ocr=False, ollama_model=None, miwo=None, reviews=None)
+    run(args)
+    edition = args.output/'Edition'
+    packet = json.loads((edition/'observations.json').read_bytes())
+    page = packet['pages'][0]
+    first, second = page['regions']
+    args.reviews = tmp_path/'reviews'
+    review_dir = args.reviews/'Edition'
+    review_dir.mkdir(parents=True)
+    review_file = review_dir/'0001.json'
+    args.no_pdf = False
+    args.paired_originals = True
+    outline = [[85,100],[400,100],[400,155],[315,155],[315,180],[85,180]]
+    review = {'source_sha256': page['source'], 'file_page': 1, 'object_groups': [
+        {'id': 'A', 'label': 'First object', 'basis': 'First illustration label', 'outline': outline},
+        {'id': 'B', 'label': 'Second object', 'basis': 'Second illustration label'},
+    ], 'blocks': [
+        {'regions': [first['id']], 'crops': {first['id']: first['crop_sha256']},
+         'english': 'Both objects are compared here.', 'state': 'draft',
+         'owners': ['A','B'], 'ownership_basis': 'The line names both illustrations.'},
+        {'regions': [second['id']], 'crops': {second['id']: second['crop_sha256']},
+         'english': 'Owner uncertain.', 'state': 'reviewed', 'ownership': 'unresolved'},
+    ]}
+    review_file.write_text(json.dumps(review))
+    with pytest.raises(ValueError, match='source-reviewed text'):
+        run(args)
+    review['blocks'][0]['state'] = 'reviewed'
+    review_file.write_text(json.dumps(review))
+    run(args)
+    packet = json.loads((edition/'observations.json').read_bytes())
+    graph = json.loads((edition/'graph.json').read_bytes())
+    assert graph == json.loads(json.dumps(parse_edition(packet['pages'])[1]))
+    page = graph['pages'][0]
+    assert page['nodes']['reviewed-object/A']['bbox'] == [85,100,400,180]
+    links = {link['subject']: link for link in page['links'] if link['relation'] == 'note_picture'}
+    assert links['line/'+first['id']]['alternatives'][0]['targets'] == [[1,'reviewed-object/A'], [1,'reviewed-object/B']]
+    assert links['line/'+second['id']]['status'] == 'open'
+    with pdf.open(edition/'reading.pdf') as rendered:
+        assert len(rendered) == 2
+        marked, original = rendered[0], rendered[1]
+        assert marked.get_text().count('Both objects are compared here.') == 1
+        assert 'A / B' in marked.get_text()
+        assert 'Object unresolved' in marked.get_text()
+        source_drawings = [item for item in marked.get_drawings() if item['rect'].x1 < 534]
+        outlines = [item for item in source_drawings if item['width'] > 2]
+        assert len(source_drawings) == 2  # Polygon and its exterior ID.
+        assert len(outlines) == 1
+        assert outlines[0]['color'] == (0,0,0) and outlines[0]['fill'] is None
+        assert len(outlines[0]['items']) == 6
+        assert marked.get_images()[0][0] == original.get_images()[0][0]
+        assert not (original.get_text() or original.get_drawings() or original.first_annot)
+
 
 def test_force_ocr_keeps_embedded_transcript(tmp_path, monkeypatch):
     pdf=pytest.importorskip('pymupdf')

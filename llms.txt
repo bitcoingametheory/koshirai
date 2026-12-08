@@ -144,12 +144,32 @@ region. Allowed reader keys are `koten`, `honkoku`, `ndl_print_100` and
 exporter checks those bindings. It takes the reviewer's recorded judgment
 about the plausibility of both readings.
 
+For illustrated pages, give the reviewer the full scan as well as the crops.
+Decide which captions, inscriptions, and notes describe each object from the
+visible text, leader marks, and how the illustration is arranged. Check whether
+two views show the same object. Record the evidence for each assignment before
+deciding what to outline. Add `owners` with the object IDs and `ownership_basis`
+with the observed reason to each assigned block. For a shared note, list all
+owners in the same block. Use `"ownership": "standalone"` for an independent
+note and `"ownership": "unresolved"` when the source does not settle its owner.
+
+Declare the referenced IDs in the page review's `object_groups` array. Each
+record takes `id`, `label`, and `basis`. Once the text assignments have been
+checked, optionally add an `outline` with ordered `[x, y]` vertices in the
+original scan coordinates. Use a rectangle or a single exterior polygon with
+horizontal and vertical sides. The renderer closes the path. Leave `outline`
+out when the extent is unclear. The output preserves the memberships in
+`graph.json` and the review and outline coordinates in `observations.json`.
+
 Apply the reviews to the same source, DPI and OCR routing. Remove `--no-pdf`
 on this run and keep `--script historical` if it was used for OCR:
 
 ```sh
 "$cli" library run /path/to/input /path/to/output --force-ocr --reviews /path/to/reviews
 ```
+
+Add `--paired-originals` to follow each annotated page with the same scan
+without marks, added text, or callouts.
 
 This reuses OCR checkpoints and writes reading.pdf, observations.json, and
 graph.json. Open representative and disputed pages to verify PDF pagination,
