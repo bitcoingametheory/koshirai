@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "1ade9839f109aa526cf07ab8c50ebbbb502149708067d8d9e131c62e443a0e0c"
+      "sha256": "e232db819bcb97c69c4092de5f385a5c093eda82f6a296f25f1db27a3e0e463b"
     },
     {
       "path": "benchmarks/README.md",
