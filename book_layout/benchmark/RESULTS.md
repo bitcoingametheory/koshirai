@@ -663,7 +663,7 @@ The parser asks for a paragraph owner for every line. Of the 250,587 open line q
 
 The question “header or table?” concerns a region’s classification. Two OCR engines disagreeing over a character concerns its transcription. Neither is counted as a separate question in this table. The six open heading-reading links ask which positioned witness belongs to a heading. The 6,406 unresolved lexical marker runs are counted separately. A reader can inspect a graph’s `pages[].links`, follow its `subject` and `alternatives[].targets`, and read the `basis` or open `reason`.
 
-The recount verified the frozen index and all 2,075 graph-file checksums, tallied every link and reconciled each type with the published collection totals. [Machine-readable counts](results.json) · [Graph contract](../llms.txt)
+The recount verified the frozen index and all 2,075 graph-file checksums, tallied every link and reconciled each type with the published collection totals. [Machine-readable counts](results.json) · [Graph contract](../../llms.txt)
 
 ## Final replay of patents and a historical print
 

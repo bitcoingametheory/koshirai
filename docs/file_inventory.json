@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "6ddc8923e3493f13a6a9441a53ecd1be2367128dd41fdadbebcd6c1438e95536"
+      "sha256": "fd0f6e2acea079bdc1fb880571ca4f0eb024d383c435d6245f93b64df4470516"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,14 +300,14 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "db986f51ae763f713a77706578fcfb4f7dd614fccfc3816a13c0466680589096"
+      "sha256": "fd4ce2f71b739a52d540b80a448c97520ef02895c6721c32e5679248810c9583"
     },
     {
       "path": "book_layout/RESEARCH.md",
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "2b684b634e82010ffc0ba57b40fd689718e1ad1c01287d27865b2ea81d9dcba2"
+      "sha256": "c63a90c433e896c0da958f84ae74a57635019528cc3c6cc895cc98e2f5d01925"
     },
     {
       "path": "book_layout/__main__.py",
@@ -328,7 +328,7 @@
       "role": "layout evidence",
       "reason_retained": "Published layout benchmark results or source-bound heading replay.",
       "runtime_required": false,
-      "sha256": "5c6bd25e991e9f7a6ebf881b847895dc556d559c63a9c33dcab45f1f86af1229"
+      "sha256": "087f00403fd32310161b0d0473efa90e228f5168804e5bac7b6f0ebbeafde939"
     },
     {
       "path": "book_layout/benchmark/atlas-example.json",
@@ -441,13 +441,6 @@
       "reason_retained": "Fit competing layout repairs on seen pages and compare on disjoint controls.",
       "runtime_required": false,
       "sha256": "f8150a7a25be59c73e6d73c400330dbded5c7cbb8fb4b87a2db447fcb21143cd"
-    },
-    {
-      "path": "book_layout/llms.txt",
-      "role": "parser documentation",
-      "reason_retained": "Public book layout workflow, input contract and verification commands.",
-      "runtime_required": false,
-      "sha256": "8adb3877cbe930d5a2f5e6f5af516419f86afcca0c00e7a8e83cd9aa64167514"
     },
     {
       "path": "book_layout/local_review.py",
@@ -629,7 +622,7 @@
       "role": "application",
       "reason_retained": "The sole public executable parser entry point; JSON in, deterministic JSON out.",
       "runtime_required": true,
-      "sha256": "225acb564f7195545d10a1c4098a7c4357c8fb3c36665615a2d7488bb431abc5"
+      "sha256": "e027c11255a1b9e581ff3afe9614b23f3998a44e1ef72f41702efc8529c37bbc"
     },
     {
       "path": "kanji_translator/context_constraints.py",
@@ -737,11 +730,39 @@
       "sha256": "557bff20f9f175927c827cda6835dd3c8d863681b0ae6b1c65c6018ed9c53062"
     },
     {
+      "path": "kanji_translator/library_models.py",
+      "role": "application",
+      "reason_retained": "Install and instantiate the public OCR readers in the external data directory.",
+      "runtime_required": true,
+      "sha256": "1ab702e1a225081dc31bc7266b645182f47108177f5ead4b06bc03dbf0e6792a"
+    },
+    {
+      "path": "kanji_translator/library_pdf.py",
+      "role": "application",
+      "reason_retained": "Render searchable English beside marked original pages.",
+      "runtime_required": true,
+      "sha256": "5f8ce96ff6670d9a91aeb3d2d47100512aebc54db84dd9fa6b723cb6c7771f67"
+    },
+    {
+      "path": "kanji_translator/library_run.py",
+      "role": "application",
+      "reason_retained": "Turn local editions into coordinate-linked observations, graphs and reading PDFs.",
+      "runtime_required": true,
+      "sha256": "31a8ddcd67cfede5b5c38fefc13957ed05917d03e99d10af777da4ac73ed0537"
+    },
+    {
       "path": "kanji_translator/meaning_selection.py",
       "role": "application",
       "reason_retained": "Separate source English fragments, lexical candidates and selected meanings.",
       "runtime_required": true,
       "sha256": "f06191628b7d17ace3c98c887ccf201d3ae764fbc2b7aafd28a2cd29086ad330"
+    },
+    {
+      "path": "kanji_translator/miwo.py",
+      "role": "application",
+      "reason_retained": "Stage a page on Android and import one official Miwo v2 export.",
+      "runtime_required": true,
+      "sha256": "a0a11dbed4a91d618b71ba6dc945d2d27ef25702850a24bbd730898bf7cf5d45"
     },
     {
       "path": "kanji_translator/readers/__init__.py",
@@ -930,21 +951,21 @@
       "role": "installation and entry points",
       "reason_retained": "Repository-only instructions for researcher agents.",
       "runtime_required": false,
-      "sha256": "b2bda163cd3dcfaf82defa506c0b1e414324d241875bb7670a14e0489e89f441"
+      "sha256": "09f21b809f8df409476a4899ab34bee5243fd141e526e84bb0f64b4e1251a9f3"
     },
     {
       "path": "pyproject.toml",
       "role": "installation and entry points",
       "reason_retained": "Package metadata, pinned dependencies and executable entry points.",
       "runtime_required": false,
-      "sha256": "99e06219636e3de7bcd880c35afcb021452def765850a2ed0e65ccfa321380e4"
+      "sha256": "89b5edf60dbb2672309bbd6092abbb6a854f6d67838d91cadeb201db2809bc72"
     },
     {
       "path": "setup.sh",
       "role": "installation and entry points",
       "reason_retained": "One-command external-environment installation.",
       "runtime_required": false,
-      "sha256": "83bda8b423bfce9daae1783ca6e3c149e481006d1752f3a4cd8772c9c03aad08"
+      "sha256": "fac90348c52586a4e7c04f8c6a9074f12ec726be9baed1d6f6f6d46d43892fd6"
     },
     {
       "path": "tests/check_release.py",
@@ -1015,6 +1036,13 @@
       "reason_retained": "Verifies jev context behavior and its current source/evidence contract.",
       "runtime_required": false,
       "sha256": "b534f4ab7e53a972aa0f91d48d85bdebaeed0e1650fc6507e7536691c171c5f6"
+    },
+    {
+      "path": "tests/test_library_run.py",
+      "role": "verification",
+      "reason_retained": "Verifies library run behavior and its current source/evidence contract.",
+      "runtime_required": false,
+      "sha256": "177f387d44380536a7d3353bf6a4908d1dc1efdc34269deadbe3237af977b242"
     },
     {
       "path": "tests/test_meaning_selection.py",

@@ -28,6 +28,10 @@ trap 'rm -rf -- "$stage"' EXIT HUP INT TERM
 cp -R "$repo/kanji_translator" "$repo/book_layout" "$stage/"
 cp "$repo/pyproject.toml" "$repo/README.md" "$repo/LICENSE" "$stage/"
 extras=${SETUP_EXTRAS:-images}
+library=false
+case ${1:-} in
+    --library|--install-library) library=true; action=$1; shift; extras=library ;;
+esac
 for option in "$@"; do
     if [ "$option" = '--install-bert' ]; then
         if [ -n "$extras" ]; then extras="$extras,bert"; else extras=bert; fi
@@ -36,5 +40,12 @@ done
 package=$stage
 if [ -n "$extras" ]; then package="$stage[$extras]"; fi
 "$KANJI_ENV_DIR/bin/python" -m pip install --no-compile "$package" || { echo 'Dependency install failed. Check network, Python version and disk space.' >&2; exit 1; }
+if [ "$library" = true ]; then
+    "$KANJI_ENV_DIR/bin/python" -I -B -m kanji_translator.library_models
+    if [ "$action" = "--library" ]; then
+        "$KANJI_ENV_DIR/bin/kanji-translator" library run "$@"
+    fi
+    exit 0
+fi
 "$KANJI_ENV_DIR/bin/python" -I -B -m kanji_translator.install_dictionaries "$@"
 printf 'Lookup installed. Check OCR readiness above. CLI: %s/bin/kanji-translator\n' "$KANJI_ENV_DIR"

@@ -69,7 +69,6 @@ Runtime files support scanning and lookup; the other categories support installa
 | [book_layout/forecast.py](../book_layout/forecast.py) | book layout | Freeze a whole-page prediction, score its evidence and project a qualified revision. |
 | [book_layout/grammar.py](../book_layout/grammar.py) | book layout | Learn source sections from prior publisher evidence and independently checked frames. |
 | [book_layout/learning.py](../book_layout/learning.py) | book layout | Fit competing layout repairs on seen pages and compare on disjoint controls. |
-| [book_layout/llms.txt](../book_layout/llms.txt) | parser documentation | Public book layout workflow, input contract and verification commands. |
 | [book_layout/local_review.py](../book_layout/local_review.py) | book layout | Verify whole pages against independent source registers and native optical geometry. |
 | [book_layout/panels.py](../book_layout/panels.py) | book layout | Resolve proposed picture boundaries, printed folios and publisher geometry. |
 | [book_layout/passages.py](../book_layout/passages.py) | book layout | Predict complete sets of image owners for source-bound passages. |
@@ -111,7 +110,11 @@ Runtime files support scanning and lookup; the other categories support installa
 | [kanji_translator/install_ocr.py](../kanji_translator/install_ocr.py) | installation | Install the pinned CPU NDLOCR reader outside the checkout, without OS changes. |
 | [kanji_translator/japanese_clauses.py](../kanji_translator/japanese_clauses.py) | application | Bounded Japanese relation proposals and evidence-linked English presentation. |
 | [kanji_translator/jev_context.py](../kanji_translator/jev_context.py) | application | Opt-in Jev decisions over cited candidates, with strict validation and local replay. |
+| [kanji_translator/library_models.py](../kanji_translator/library_models.py) | application | Install and instantiate the public OCR readers in the external data directory. |
+| [kanji_translator/library_pdf.py](../kanji_translator/library_pdf.py) | application | Render searchable English beside marked original pages. |
+| [kanji_translator/library_run.py](../kanji_translator/library_run.py) | application | Turn local editions into coordinate-linked observations, graphs and reading PDFs. |
 | [kanji_translator/meaning_selection.py](../kanji_translator/meaning_selection.py) | application | Separate source English fragments, lexical candidates and selected meanings. |
+| [kanji_translator/miwo.py](../kanji_translator/miwo.py) | application | Stage a page on Android and import one official Miwo v2 export. |
 | [kanji_translator/readers/__init__.py](../kanji_translator/readers/__init__.py) | application | Native HTML and local OCR readers. |
 | [kanji_translator/readers/html/__init__.py](../kanji_translator/readers/html/__init__.py) | application | Internal canonical parser components. |
 | [kanji_translator/readers/html/nihonto_club.py](../kanji_translator/readers/html/nihonto_club.py) | application | Pure saved-DOM Club parsing; acquisition remains with scrapers. |
@@ -151,6 +154,7 @@ Runtime files support scanning and lookup; the other categories support installa
 | [tests/test_image_regions.py](../tests/test_image_regions.py) | verification | Verifies image regions behavior and its current source/evidence contract. |
 | [tests/test_install_ocr.py](../tests/test_install_ocr.py) | verification | Verifies install ocr behavior and its current source/evidence contract. |
 | [tests/test_jev_context.py](../tests/test_jev_context.py) | verification | Verifies jev context behavior and its current source/evidence contract. |
+| [tests/test_library_run.py](../tests/test_library_run.py) | verification | Verifies library run behavior and its current source/evidence contract. |
 | [tests/test_meaning_selection.py](../tests/test_meaning_selection.py) | verification | Verifies meaning selection behavior and its current source/evidence contract. |
 | [tests/test_native_semantics.py](../tests/test_native_semantics.py) | verification | Verifies native semantics behavior and its current source/evidence contract. |
 | [tests/test_ndlocr_lite.py](../tests/test_ndlocr_lite.py) | verification | Verifies ndlocr lite behavior and its current source/evidence contract. |

@@ -14,6 +14,7 @@ dependencies = ["mecab-python3==1.0.12", "unidic-lite==1.0.8", "beautifulsoup4==
 [project.optional-dependencies]
 layout = ["PyMuPDF==1.28.2"]
 images = ["Pillow==12.3.0", "numpy==2.5.4", "opencv-python-headless==4.14.0.94", "PyMuPDF==1.28.2"]
+library = ["Pillow==12.3.0", "numpy==2.3.5", "PyMuPDF==1.28.2", "paddlex==3.7.2", "paddleocr==3.7.0", "paddlepaddle==3.3.1", "onnxruntime==1.26.0", "PyYAML==6.0.2", "huggingface-hub>=0.28,<2", "psycopg[binary]>=3.2,<4"]
 test = ["pytest==9.2.0"]
 bert = ["torch==2.15.0", "transformers==5.22.2", "fugashi==1.5.2"]
 
@@ -30,5 +31,5 @@ testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
 
 [tool.setuptools.package-data]
-book_layout = ["README.md", "RESEARCH.md", "llms.txt", "benchmark/*.json", "benchmark/*.md", "benchmark/*.json.gz"]
+book_layout = ["README.md", "RESEARCH.md", "benchmark/*.json", "benchmark/*.md", "benchmark/*.json.gz"]
 kanji_translator = ["resources/*.json", "resources/*.gz", "resources/*.txt"]

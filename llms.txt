@@ -1,5 +1,52 @@
 # Koshirai researcher agent guide
 
+
+## One library command
+
+Run `sh setup.sh --library INPUT OUTPUT` from a clean checkout on Linux with
+Python 3.12 and Git. Put each photographed edition in a subfolder, or use a
+top-level PDF. Subsequent runs use `kanji-translator library run INPUT OUTPUT`
+from the installed external environment. Keep output outside the checkout and
+the input tree. Preserve the source files and their native order.
+
+- Print uses NDLOCR-Lite as its provisional reader. `--script historical`
+  uses Koten first. Paddle PP-OCRv6 proposes geometry. The three local
+  readers receive identical crops, including Honkoku on vertical lines.
+- Native PDF text and geometry are retained. For mixed editions confirm the
+  page's visible script and review the provisional reading against the source.
+- To attach Miwo, stage one source image via `library android stage`, use the
+  app to recognize and save it, then retrieve the ZIP via `library android pull`.
+  Place one ZIP per page at MIWO/EDITION/0001.zip and run with `--miwo MIWO`.
+- Read OUTPUT/EDITION/observations.json for source identity and literal reader
+  outputs. It is accepted by `python -m book_layout parse` and the existing
+  book-layout source registrar. Read graph.json for the edition-level links.
+  The optional `library postgres` command writes the same packet in the
+  `koshirai_ingest.editions` staging schema by SHA-256.
+- Rerun after adding reviews. OCR checkpoints bind original bytes, page
+  number, resolution and routing. A changed original or inventory needs a
+  new output directory. An empty rectangle inventory is a review item.
+
+## Translation review
+
+Supply `--ollama-model MODEL` for an English draft from local Ollama.
+Use `--reviews DIRECTORY` for translations checked against source pixels.
+Save one JSON file per page at DIRECTORY/EDITION/0001.json.
+
+The page object has `source_sha256`, `file_page`, and a `blocks` list.
+Each block has `regions` (an ordered list of line IDs), `crops` (line ID to
+crop SHA-256), `english`, and `state` (`draft` or `reviewed`). Use the
+fingerprints from observations.json. Preserve unreadable spans as […].
+
+For a substantive disagreement, a reviewed block may include an
+`alternatives` list. Each entry has `region`, `word` (exactly as it occurs in
+the English), and `options` (two objects with `reader`, `japanese`, `english`,
+and `basis`). The Japanese must occur in the named reader's literal string.
+Reader keys are `koten`, `honkoku`, `ndl_print_100`, and `miwo`.
+Use the photographed strokes and the meaning in context in each basis.
+For text with one plausible reading, preserve other reader outputs in the
+rectangle notes. A spelling variant with the same meaning stays in the notes.
+
+
 Check the marked subject’s role before assigning an immediate heading. The December 1 receipt records source-checked corrections, provisional owners and full-window token use. [Overnight results](book_layout/benchmark/RESULTS.md#overnight-verification-on-december-1)
 
 Use the semantic cold-start comparison for the corpus coverage denominator. The Fujishiro leaf test scores source position and every pictured view separately. [Measured comparison](book_layout/benchmark/RESULTS.md#semantic-cold-start-and-illustrated-leaves)
@@ -12,7 +59,7 @@ For a scan with vertical plate labels, run `python -m kanji_translator.image_reg
 
 Read `image_links[].status` and `basis`. Only `linked` carries a graph assignment. `proposed` identifies a geometric neighbor or a view reached through a numbered caption. `entry_image_examples` gives up to three illustrations under a shared printed entry or heading. Replay reviewed and fresh questions independently using `python -m book_layout.benchmark.figure_pairs --edition-lookup`.
 
-For a term query, use `python -m book_layout find GRAPH TERM --brief --limit 3`. Use the full result with `--images` for image addresses, relationship status, shared targets and evidence. In brief results, `linked_images` counts distinct target nodes. Preserve unresolved targets. [Lookup contract](book_layout/llms.txt) · [Frozen original-page questions](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
+For a term query, use `python -m book_layout find GRAPH TERM --brief --limit 3`. Use the full result with `--images` for image addresses, relationship status, shared targets and evidence. In brief results, `linked_images` counts distinct target nodes. Preserve unresolved targets. [Lookup contract](book_layout/README.md) · [Frozen original-page questions](book_layout/benchmark/RESULTS.md#searching-for-a-passage-and-its-picture)
 
 A relationship question is keyed by edition, scan, subject node and relation type. One linked assignment may name several shared owners. The field `basis` records why it linked. For indexed sections, inspect the catalogue range IDs, receipt and ordered source originals. [Relationship counts](book_layout/benchmark/RESULTS.md#what-the-open-questions-count)
 
@@ -22,7 +69,7 @@ Use those owners; do not duplicate their workflow or create another parser/queue
 
 For edition parsing use `python -m book_layout parse INPUT --output edition.json`. Reuse selected OCR, offsets and positioned regions. The graph retains original references, shared target sets, open questions, reading-order slots, original transcript positions and margin exceptions. Review representative or disputed originals before adding a source-bound observation.
 
-[XML pipeline and graph contract](book_layout/llms.txt) · [Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Held paragraph and retrieval benchmark](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
+[Run a whole edition](book_layout/README.md#run-a-whole-edition) · [Held paragraph and retrieval benchmark](book_layout/benchmark/RESULTS.md#article-boundaries-and-paragraph-retrieval) · [Open questions by type](book_layout/benchmark/RESULTS.md#what-the-open-questions-count) · [Research bibliography](book_layout/RESEARCH.md#research-source-index)
 
 Use the edition outline to inspect paragraph owners by H1, H2, H3 and deeper ranks, including the printed evidence for each depth. A reconstructed vertical title lists its original glyph IDs in `regions`. Resolve them to page nodes to recover the full print span.
 

@@ -24,6 +24,80 @@ The two Fujishiro example packets include National Diet Library contents opening
 
 Shared page geometry can resolve a paragraph inside a recurring notice, a single catalogue listing or an editorial column. Each resulting graph carries the enclosing title and its bounds on that original. [How panel matching works](book_layout/README.md#paragraphs-inside-a-printed-panel) · [Benchmark transfer](book_layout/benchmark/RESULTS.md#repeated-printing-and-benchmark-transfer)
 
+## Process a reference library
+
+On Linux with Python 3.12, Git, and internet access for the first install, clone
+this repository and run one command from the checkout.
+
+```sh
+sh setup.sh --library /path/to/books /path/to/results
+```
+
+Put each photographed edition in its own folder with naturally sorted page
+filenames. Top-level PDFs are separate editions. Loose images at the top level
+form one edition. Keep the original bytes. The first run installs PaddleOCR,
+NDLOCR-Lite, Koten and Honkoku in the user data directory. Later runs can invoke
+the installed command directly.
+
+```sh
+cli="${KANJI_ENV_DIR:-${KANJI_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/kanji-translator}/environment}/bin/kanji-translator"
+"$cli" library run /path/to/books /path/to/results --script historical
+```
+
+Paddle proposes text rectangles. NDLOCR-Lite, Koten and Honkoku read the same
+cropped pixels, and Koshirai keeps each raw reading. `--script historical`
+starts from Koten's reading for scans. The default starts from NDLOCR-Lite for
+printed material. Text-bearing PDF pages use the embedded text and its
+coordinates. Run editions with different scripts into separate result folders.
+Each edition goes through the same [book layout parser](book_layout/README.md).
+
+- **`observations.json`** records the original SHA-256, file page, scan number,
+  dimensions, rectangle, crop fingerprint, and readers. Use it as the input
+  to `python -m book_layout parse` or the existing edition source registrar.
+- **`graph.json`** is the standard source-linked graph, with reading order,
+  sections, passages and relationship evidence.
+- **`reading.pdf`** places the scan beside searchable English callouts when
+  translations are supplied. Rectangle notes carry the reader outputs.
+- **`pages/`** holds OCR checkpoints. Rerunning the same command reuses them
+  after checking the original identity and page order.
+
+For a local English draft, add `--ollama-model MODEL` with Ollama running and
+that model installed. For reader-checked English and A/B alternatives, supply
+`--reviews /path/to/reviews`. A/B belongs on a word only when two readings
+make sense there and change the translation. See the [review file format](llms.txt#translation-review).
+The PDF labels draft English. Unreadable text should retain a gap marker.
+
+### Android and Miwo v2
+
+Use Android Studio's Device Manager to start an emulator with a Google Play
+system image, or connect a physical Android device. Install Miwo v2 through
+Google Play and keep the device profile to retain the app between runs. With
+platform tools on PATH, get the device identifier from `adb devices`.
+
+```sh
+"$cli" library android stage --serial emulator-5554 page.png
+"$cli" library android pull --serial emulator-5554 miwo-export.zip /path/to/miwo/Edition/0001.zip
+"$cli" library run /path/to/books /path/to/results --miwo /path/to/miwo
+```
+
+Between `stage` and `pull`, choose the staged image in Miwo, run recognition
+in the app, and save its single-page ZIP to Android Downloads. For a source PDF,
+stage a PNG of the same rendered page. Each ZIP is checked against its source
+page before inclusion. Follow the service terms for any additional use.
+[Miwo v2](https://codh.rois.ac.jp/miwo/v2/)
+
+### PostgreSQL handoff
+
+```sh
+"$cli" library postgres /path/to/results --dsn 'service=local_library'
+```
+
+This optional command saves observations and the graph,
+transactionally and by content hash, in `koshirai_ingest.editions`. Keep the
+originals in your source store. For an existing catalogue use its normal source
+registration command with the observations packet, edition title, provider,
+and expected page count. A reviewed promotion belongs to the catalogue owner.
+
 ## Reading a whole edition
 
 Koshirai works from the whole volume down to the individual passage. Repeated folios and heading styles establish where a section starts. Within it, reading order helps assign each paragraph, caption and picture to its owner. Each assignment points back to the original scan and the available region or text span.
@@ -40,7 +114,7 @@ flowchart TD
     graph --> query["Retrieve the L1 passage and source coordinates for cited L2 meanings"]
 ```
 
-On a traditional Japanese spread, read down each vertical column, starting on the right leaf and moving left. English prose usually runs left to right and down. Keep marginal text and mixed layouts visible. When two pictures share a caption, keep them together in one assignment. When two different assignments remain plausible, preserve both. [XML diagram and graph contract](book_layout/llms.txt) · [Research and bibliography](book_layout/RESEARCH.md)
+On a traditional Japanese spread, read down each vertical column, starting on the right leaf and moving left. English prose usually runs left to right and down. Keep marginal text and mixed layouts visible. When two pictures share a caption, keep them together in one assignment. When two different assignments remain plausible, preserve both. [XML diagram and graph contract](llms.txt) · [Research and bibliography](book_layout/RESEARCH.md)
 
 ### Running the book parser
 
@@ -50,7 +124,7 @@ From this checkout, run the following command with Python 3.12 or later. It read
 python -m book_layout parse book_layout/benchmark/fujishiro-koto.json.gz --page 238 --output koto-238.json
 ```
 
-Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō. For a text-bearing PDF, install `python -m pip install '.[layout]'` and pass the PDF as input. The default output is a source-linked graph. Use `--tree` for a layout forecast. Both paths apply local geometry, contents and heading rules without calling a model. The public guide traces paragraphs to numbered references, captions and image boxes, and shows how to test an edition rule on separate pages. [Parser and worked examples](book_layout/README.md) · [Machine-readable guide](book_layout/llms.txt) · [Results and token accounting](book_layout/benchmark/RESULTS.md) · [Research and bibliography](book_layout/RESEARCH.md)
+Use the same command with `fujishiro-shinto.json.gz` and `--page 63` for Shintō. For a text-bearing PDF, install `python -m pip install '.[layout]'` and pass the PDF as input. The default output is a source-linked graph. Use `--tree` for a layout forecast. Both paths apply local geometry, contents and heading rules without calling a model. The public guide traces paragraphs to numbered references, captions and image boxes, and shows how to test an edition rule on separate pages. [Parser and worked examples](book_layout/README.md) · [Machine-readable guide](llms.txt) · [Results and token accounting](book_layout/benchmark/RESULTS.md) · [Research and bibliography](book_layout/RESEARCH.md)
 
 ## One end-to-end process
 

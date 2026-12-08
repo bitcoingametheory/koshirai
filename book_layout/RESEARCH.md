@@ -40,7 +40,7 @@ A random sample of marked paragraphs exposed three distinct errors in article re
 4. **Resolve each relationship.** An explicit figure number, a registered caption, a common entry or geometric overlap answers a different question. Each candidate target set carries its evidence. Several views may share one caption. Competing sets and unsupported questions remain open.
 5. **Check and replay.** Inspect a representative or disputed original with its surrounding text. A reviewer can record a correction bound to that original. Rerun the same parser and test changes on separate pages. Mechanical replay makes zero model calls. Earlier OCR and any new visual review have separate costs.
 
-The output is a JSON graph. The project’s contribution is the combination of edition-wide inference, local ownership and replayable evidence in one parser. A reader can follow a contents row to a heading, then check the actual paragraph or illustration at its source. [XML pipeline](llms.txt) · [Implementation](document.py) · [Input and output](README.md#run-a-whole-edition)
+The output is a JSON graph. The project’s contribution is the combination of edition-wide inference, local ownership and replayable evidence in one parser. A reader can follow a contents row to a heading, then check the actual paragraph or illustration at its source. [Agent workflow](../llms.txt) · [Implementation](document.py) · [Input and output](README.md#run-a-whole-edition)
 
 ## What a paragraph belongs to
 

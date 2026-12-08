@@ -7,6 +7,9 @@ from .reviewed_readings import record_review
 
 def main(argv=None,*,operations=None):
     args_list=list(sys.argv[1:] if argv is None else argv)
+    if args_list and args_list[0]=='library':
+        from .library_run import main as library_main
+        return library_main(args_list[1:])
     if args_list and args_list[0]=='scan':
         from .scan_folder import main as scan_main
         return scan_main(args_list[1:])
