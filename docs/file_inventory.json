@@ -20,7 +20,7 @@
       "role": "installation and entry points",
       "reason_retained": "Researcher starting point and accurate capability statement.",
       "runtime_required": false,
-      "sha256": "fd0f6e2acea079bdc1fb880571ca4f0eb024d383c435d6245f93b64df4470516"
+      "sha256": "1ade9839f109aa526cf07ab8c50ebbbb502149708067d8d9e131c62e443a0e0c"
     },
     {
       "path": "benchmarks/README.md",
@@ -300,7 +300,7 @@
       "role": "parser documentation",
       "reason_retained": "Public book layout workflow, input contract and verification commands.",
       "runtime_required": false,
-      "sha256": "fd4ce2f71b739a52d540b80a448c97520ef02895c6721c32e5679248810c9583"
+      "sha256": "d8d80be97d23e1486bb6d0f452f636d801537ff41cdac2ac8b977991e7ce0388"
     },
     {
       "path": "book_layout/RESEARCH.md",
@@ -553,6 +553,13 @@
       "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
       "runtime_required": false,
       "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "docs/pipeline.svg",
+      "role": "researcher documentation",
+      "reason_retained": "Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit.",
+      "runtime_required": false,
+      "sha256": "7be3a9561b4bd3230df70675eb01a33a5bb779fc64491928c3d2cfb00a9b6018"
     },
     {
       "path": "docs/researcher_guide.md",
@@ -972,7 +979,7 @@
       "role": "verification",
       "reason_retained": "Verifies check release behavior and its current source/evidence contract.",
       "runtime_required": false,
-      "sha256": "c198dde06575f5f25271d32aba4b04481dc2e75b38f9f291eefb8de9be5569e2"
+      "sha256": "1b683d052faf7e5531339b76db9389093cb1aab5c4f5c5f11d2293edff912205"
     },
     {
       "path": "tests/test_bert_context.py",

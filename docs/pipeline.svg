@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 558" width="960" height="558" role="img" aria-labelledby="title description">
+  <title id="title">Koshirai document pipeline</title>
+  <desc id="description">PDFs and images enter the pipeline. Embedded PDF text is retained. PaddleOCR locates lines on scans, and NDLOCR-Lite, Koten, and Honkoku read the same crops. A review can attach an English translation to its original characters. A source packet and edition graph produce an annotated PDF and can be stored as PostgreSQL JSONB.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10z" fill="#52706a"/>
+    </marker>
+  </defs>
+  <rect width="960" height="558" fill="#f4f7f5" rx="16"/>
+  <g fill="none" stroke="#52706a" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M480 90v20H242v17"/>
+    <path d="M480 90v20h238v17"/>
+    <path d="M718 200v24"/>
+    <path d="M242 200v133h136"/>
+    <path d="M718 302v31H582"/>
+    <path d="M480 396v24H166v22"/>
+    <path d="M480 396v46"/>
+    <path d="M480 396v24h314v22"/>
+  </g>
+  <g fill="#fff" stroke="#66817b" stroke-width="1.5">
+    <rect x="294" y="24" width="372" height="66" rx="10"/>
+    <rect x="76" y="128" width="332" height="72" rx="10"/>
+    <rect x="552" y="128" width="332" height="72" rx="10"/>
+    <rect x="552" y="225" width="332" height="77" rx="10"/>
+    <rect x="378" y="314" width="204" height="82" rx="10" fill="#e3f1e9"/>
+    <rect x="25" y="443" width="282" height="91" rx="10"/>
+    <rect x="339" y="443" width="282" height="91" rx="10"/>
+    <rect x="653" y="443" width="282" height="91" rx="10"/>
+  </g>
+  <g text-anchor="middle" font-family="system-ui, sans-serif" fill="#17362f">
+    <g font-size="19" font-weight="700">
+      <text x="480" y="51">Source PDFs and images</text>
+      <text x="242" y="155">PDF text and coordinates</text>
+      <text x="718" y="155">PaddleOCR text rectangles</text>
+      <text x="718" y="252">Three readings per crop</text>
+      <text x="480" y="340">Edition parser</text>
+      <text x="166" y="470">observations.json</text>
+      <text x="480" y="470">graph.json</text>
+      <text x="794" y="470">reading.pdf</text>
+    </g>
+    <g font-size="14">
+      <text x="480" y="73">Original file hash and page order</text>
+      <text x="242" y="177">Reuse the embedded text layer</text>
+      <text x="718" y="177">Locate text on scanned pages</text>
+      <text x="718" y="276">NDLOCR-Lite · Koten · Honkoku</text>
+      <text x="480" y="362">Order and link regions</text>
+      <text x="480" y="381">Attach reviewed English</text>
+      <text x="166" y="493">Pages, boxes, readings and review</text>
+      <text x="166" y="515">Source packet · PostgreSQL JSONB</text>
+      <text x="480" y="493">Sections, passages and evidence links</text>
+      <text x="480" y="515">Edition graph · PostgreSQL JSONB</text>
+      <text x="794" y="493">Original pages with linked callouts</text>
+      <text x="794" y="515">OCR notes and available English</text>
+    </g>
+  </g>
+</svg>

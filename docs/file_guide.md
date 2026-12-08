@@ -85,6 +85,7 @@ Runtime files support scanning and lookup; the other categories support installa
 | [docs/native_semantics.md](../docs/native_semantics.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/notices/third_party_data.md](../docs/notices/third_party_data.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/notices/unicode.txt](../docs/notices/unicode.txt) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
+| [docs/pipeline.svg](../docs/pipeline.svg) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/researcher_guide.md](../docs/researcher_guide.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/reviewed_contributions.md](../docs/reviewed_contributions.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
 | [docs/source_coverage.md](../docs/source_coverage.md) | researcher documentation | Documents installation, evidence interpretation, contribution, source coverage, licenses or this audit. |
